@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SongManifest",
+  "type": "object",
+  "required": ["schema_version", "track", "audio_analysis", "art_direction", "lyrics"],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "track": {
+      "type": "object",
+      "required": ["title", "artist", "audio_file", "duration_sec"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "artist": { "type": "string", "minLength": 1 },
+        "album": { "type": "string" },
+        "audio_file": { "type": "string", "minLength": 1 },
+        "artwork_url": { "type": "string" },
+        "duration_sec": { "type": "number", "exclusiveMinimum": 0 },
+        "clip_start": { "type": "number", "minimum": 0 },
+        "clip_end": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "audio_analysis": {
+      "type": "object",
+      "required": ["bpm", "beats", "energy_envelope"],
+      "properties": {
+        "bpm": { "type": "number", "exclusiveMinimum": 0 },
+        "energy_avg": { "type": "number", "minimum": 0, "maximum": 1 },
+        "spectral_centroid_hz": { "type": "number", "minimum": 0 },
+        "beats": { "type": "array", "items": { "type": "number", "minimum": 0 } },
+        "onsets": { "type": "array", "items": { "type": "number", "minimum": 0 } },
+        "energy_envelope": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["t", "e"],
+            "properties": {
+              "t": { "type": "number", "minimum": 0 },
+              "e": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          }
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "start", "end"],
+            "properties": {
+              "label": { "type": "string" },
+              "start": { "type": "number", "minimum": 0 },
+              "end": { "type": "number", "minimum": 0 },
+              "energy": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          }
+        }
+      }
+    },
+    "art_direction": {
+      "type": "object",
+      "required": ["theme", "palette", "typography", "motion"],
+      "properties": {
+        "theme": {
+          "type": "string",
+          "enum": [
+            "vscode-neon-tokyo",
+            "vscode-catppuccin",
+            "vscode-dracula",
+            "vscode-gruvbox",
+            "vscode-nord-frost",
+            "vscode-monokai-pro",
+            "code-terminal",
+            "cyberpunk-glitch",
+            "editorial-film",
+            "liquid-glass",
+            "vaporwave-crt",
+            "lofi-cassette"
+          ]
+        },
+        "variant": {
+          "type": "string",
+          "enum": [
+            "vscode-cinema",
+            "git-diff-story",
+            "terminal-cli-stream",
+            "chat-compiler-split",
+            "matrix-hacker-hud",
+            "notebook-markdown"
+          ]
+        },
+        "default_variant": { "type": "string" },
+        "mood": { "type": "string" },
+        "aspect_ratio": { "type": "string", "enum": ["9:16", "16:9", "1:1"] },
+        "palette": {
+          "type": "object",
+          "required": ["bg", "surface", "text", "accent", "muted"],
+          "properties": {
+            "bg": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+            "surface": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+            "text": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+            "accent": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+            "secondary_accent": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+            "muted": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+            "syntax": {
+              "type": "object",
+              "properties": {
+                "kw": { "type": "string" },
+                "fn": { "type": "string" },
+                "id": { "type": "string" },
+                "prop": { "type": "string" },
+                "str": { "type": "string" },
+                "num": { "type": "string" },
+                "cmt": { "type": "string" }
+              }
+            }
+          }
+        },
+        "typography": {
+          "type": "object",
+          "required": ["primary_font", "accent_font", "weight"],
+          "properties": {
+            "primary_font": { "type": "string" },
+            "accent_font": { "type": "string" },
+            "weight": { "type": "integer", "minimum": 300, "maximum": 900 },
+            "letter_spacing": { "type": "string" },
+            "line_height": { "type": "number" }
+          }
+        },
+        "motion": {
+          "type": "object",
+          "required": ["curve", "beat_pulse", "particles"],
+          "properties": {
+            "curve": { "type": "string" },
+            "beat_pulse": { "type": "number", "minimum": 0, "maximum": 0.35 },
+            "particles": { "type": "string" },
+            "code_language": { "type": "string", "enum": ["ts", "py", "rs", "bash"] }
+          }
+        }
+      }
+    },
+    "lyrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["index", "start", "end", "text", "words"],
+        "properties": {
+          "index": { "type": "integer", "minimum": 0 },
+          "start": { "type": "number", "minimum": 0 },
+          "end": { "type": "number", "minimum": 0 },
+          "speak_end": { "type": "number", "minimum": 0 },
+          "text": { "type": "string" },
+          "code_line": { "type": "string" },
+          "diff_old": { "type": "string" },
+          "diagnostic": {
+            "type": "object",
+            "required": ["type", "message"],
+            "properties": {
+              "type": { "type": "string", "enum": ["err", "ok"] },
+              "word": { "type": "string" },
+              "message": { "type": "string" }
+            }
+          },
+          "is_instrumental": { "type": "boolean" },
+          "beat_snapped": { "type": "boolean" },
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["text", "start", "end"],
+              "properties": {
+                "text": { "type": "string" },
+                "start": { "type": "number", "minimum": 0 },
+                "end": { "type": "number", "minimum": 0 },
+                "emphasis": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

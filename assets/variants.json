@@ -1,0 +1,32 @@
+{
+  "vscode-cinema": {
+    "name": "VS Code Cinema",
+    "description": "Full-bleed VS Code workspace with 3D macro gimbal camera tracking the live typing cursor, phosphor OLED syntax glow, inline error/ok diagnostics, git gutter bars, and zoomed-out git push terminal outro.",
+    "best_for": ["indie pop", "romantic", "late-night coding", "emotional pop"]
+  },
+  "git-diff-story": {
+    "name": "Git Diff / PR Story",
+    "description": "Code-review diff view contrasting previous emotions (- red removed lines) against new realizations (+ green added lines), complete with commit hash header, diff counters, and 3D macro camera glide.",
+    "best_for": ["breakup", "move-on", "reflective", "ballad", "alt rock"]
+  },
+  "terminal-cli-stream": {
+    "name": "Terminal CLI Stream",
+    "description": "Full-screen zsh/tmux developer terminal streaming live commands, lyric stdout logs, animated ASCII progress bars, and real-time audio spectrum telemetry.",
+    "best_for": ["lo-fi", "chillhop", "hip-hop", "focus beats", "synth"]
+  },
+  "chat-compiler-split": {
+    "name": "Split Code + Live Output",
+    "description": "Dual-pane vertical layout: top pane types poetic syntax-highlighted code in real time while the bottom live-preview pane renders bold kinetic display typography synced to every word and beat.",
+    "best_for": ["upbeat pop", "chorus reels", "viral hooks", "R&B"]
+  },
+  "matrix-hacker-hud": {
+    "name": "Matrix / CRT Hacker HUD",
+    "description": "High-contrast CRT phosphor terminal with falling code rain, concentric beat-reactive radar rings, chromatic glitch bursts on kicks, and oversized monospace lyric statements.",
+    "best_for": ["phonk", "EDM", "cyberpunk", "hyperpop", "rap"]
+  },
+  "notebook-markdown": {
+    "name": "Interactive Notebook Cells",
+    "description": "Jupyter-inspired notebook alternating compact code cells (In [n]:) with warm editorial serif/markdown rendered output cards (Out [n]:) that glide into focus smoothly.",
+    "best_for": ["acoustic", "folk", "galau", "aesthetic study", "indie"]
+  }
+}

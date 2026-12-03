@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0.0",
+  "track": {
+    "title": "Midnight Compile",
+    "artist": "LoFi Syntax",
+    "audio_file": "audio.mp3",
+    "duration_sec": 30.0,
+    "clip_start": 0.0,
+    "clip_end": 16.0
+  },
+  "audio_analysis": {
+    "bpm": 96.0,
+    "energy_avg": 0.44,
+    "spectral_centroid_hz": 2150.0,
+    "beats": [0.0, 0.625, 1.25, 1.875, 2.5, 3.125, 3.75, 4.375, 5.0, 5.625, 6.25, 6.875, 7.5, 8.125, 8.75, 9.375, 10.0, 10.625, 11.25, 11.875, 12.5, 13.125, 13.75, 14.375, 15.0],
+    "onsets": [0.0, 1.25, 2.5, 3.75, 5.0, 6.25, 7.5, 8.75, 10.0, 11.25, 12.5, 13.75, 15.0],
+    "energy_envelope": [
+      { "t": 0.0, "e": 0.25 },
+      { "t": 2.5, "e": 0.38 },
+      { "t": 5.0, "e": 0.48 },
+      { "t": 7.5, "e": 0.62 },
+      { "t": 10.0, "e": 0.74 },
+      { "t": 12.5, "e": 0.58 },
+      { "t": 15.0, "e": 0.34 }
+    ],
+    "sections": [
+      { "label": "intro", "start": 0.0, "end": 4.0, "energy": 0.32 },
+      { "label": "chorus", "start": 4.0, "end": 12.5, "energy": 0.65 },
+      { "label": "outro", "start": 12.5, "end": 16.0, "energy": 0.38 }
+    ]
+  },
+  "art_direction": {
+    "theme": "code-terminal",
+    "mood": "focused_groove",
+    "aspect_ratio": "9:16",
+    "palette": {
+      "bg": "#0b0f17",
+      "surface": "#131924",
+      "text": "#e6edf3",
+      "accent": "#38bdf8",
+      "secondary_accent": "#a78bfa",
+      "muted": "#6e7c91"
+    },
+    "typography": {
+      "primary_font": "JetBrains Mono",
+      "accent_font": "Space Grotesk",
+      "weight": 600,
+      "letter_spacing": "-0.02em",
+      "line_height": 1.38
+    },
+    "motion": {
+      "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "beat_pulse": 0.05,
+      "particles": "matrix_rain",
+      "code_language": "ts"
+    }
+  },
+  "lyrics": [
+    {
+      "index": 0,
+      "start": 0.625,
+      "end": 4.375,
+      "text": "Writing lines while the city sleeps",
+      "code_line": "  let lines = await writeWhile(\"city sleeps\");",
+      "is_instrumental": false,
+      "beat_snapped": true,
+      "words": [
+        { "text": "Writing", "start": 0.625, "end": 1.25, "emphasis": false },
+        { "text": "lines", "start": 1.25, "end": 1.875, "emphasis": true },
+        { "text": "while", "start": 1.875, "end": 2.35, "emphasis": false },
+        { "text": "the", "start": 2.35, "end": 2.65, "emphasis": false },
+        { "text": "city", "start": 2.65, "end": 3.4, "emphasis": false },
+        { "text": "sleeps", "start": 3.4, "end": 4.2, "emphasis": true }
+      ]
+    },
+    {
+      "index": 1,
+      "start": 4.375,
+      "end": 8.75,
+      "text": "Every beat turns to neon code",
+      "code_line": "  everyBeat.map(() => turnTo(\"neon code\"));",
+      "is_instrumental": false,
+      "beat_snapped": true,
+      "words": [
+        { "text": "Every", "start": 4.375, "end": 5.0, "emphasis": false },
+        { "text": "beat", "start": 5.0, "end": 5.75, "emphasis": true },
+        { "text": "turns", "start": 5.75, "end": 6.35, "emphasis": false },
+        { "text": "to", "start": 6.35, "end": 6.75, "emphasis": false },
+        { "text": "neon", "start": 6.75, "end": 7.65, "emphasis": true },
+        { "text": "code", "start": 7.65, "end": 8.5, "emphasis": true }
+      ]
+    },
+    {
+      "index": 2,
+      "start": 8.75,
+      "end": 13.75,
+      "text": "Promise me we won't crash tonight",
+      "code_line": "  return promise.noCrash(\"tonight\");",
+      "diagnostic": { "type": "ok", "message": "✓ 0 errors • resolved: tonight" },
+      "is_instrumental": false,
+      "beat_snapped": true,
+      "words": [
+        { "text": "Promise", "start": 8.75, "end": 9.5, "emphasis": true },
+        { "text": "me", "start": 9.5, "end": 9.95, "emphasis": false },
+        { "text": "we", "start": 9.95, "end": 10.35, "emphasis": false },
+        { "text": "won't", "start": 10.35, "end": 11.1, "emphasis": false },
+        { "text": "crash", "start": 11.1, "end": 12.1, "emphasis": true },
+        { "text": "tonight", "start": 12.1, "end": 13.4, "emphasis": false }
+      ]
+    }
+  ]
+}

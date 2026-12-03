@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lytune — Multi-Variant Code-Lyric Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=DM+Sans:wght@500;700&family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Mono:wght@500;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;600;800&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Orbitron:wght@700;900&family=Oswald:wght@700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@600;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&family=VT323&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- VARIANT 1: VS CODE CINEMA -->
+  <div class="variant-host macro-viewport" id="host-vscode">
+    <div class="macro-camera" id="vscode-camera">
+      <div class="vsc-titlebar">
+        <div class="vsc-lights"><span></span><span></span><span></span></div>
+        <div id="vsc-window-title">track.ts — Lytune Studio</div>
+        <div id="vsc-bpm-tag">120 BPM</div>
+      </div>
+      <div class="vsc-tabs">
+        <div class="vsc-tab active">
+          <span style="color:var(--accent);font-weight:700;">TS</span>
+          <span id="vsc-tab-name">track.ts</span>
+          <span class="vsc-unsaved"></span>
+        </div>
+        <div class="vsc-tab"><span>TS</span><span>memory.d.ts</span><span>×</span></div>
+      </div>
+      <div class="vsc-breadcrumbs">
+        <span>Lytune</span><span>›</span><span>src</span><span>›</span>
+        <span id="vsc-crumb-file">track.ts</span><span>›</span>
+        <span class="sym" id="vsc-crumb-fn">ƒ main</span>
+      </div>
+      <div class="vsc-editor" id="vsc-editor"></div>
+      <div class="vsc-terminal">
+        <div class="vsc-term-tabs">
+          <span>PROBLEMS</span><span>OUTPUT</span><span class="active">TERMINAL</span><span>DEBUG</span>
+        </div>
+        <div class="vsc-term-lines" id="vsc-term-lines"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 2: GIT DIFF STORY -->
+  <div class="variant-host macro-viewport" id="host-diff">
+    <div class="macro-camera" id="diff-camera">
+      <div class="vsc-titlebar">
+        <div class="vsc-lights"><span></span><span></span><span></span></div>
+        <div id="diff-title">PR #42 — refactor(feelings)</div>
+        <div id="diff-bpm">120 BPM</div>
+      </div>
+      <div class="diff-header-banner">
+        <span id="diff-filename">src/track.ts</span>
+        <span><span class="diff-stat-add" id="diff-adds">+8</span><span class="diff-stat-del" id="diff-dels">-4</span></span>
+      </div>
+      <div class="vsc-editor" id="diff-editor"></div>
+      <div class="vsc-terminal">
+        <div class="vsc-term-tabs"><span class="active">GIT LOG</span><span>DIFF STATS</span></div>
+        <div class="vsc-term-lines" id="diff-term-lines"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 3: TERMINAL CLI STREAM -->
+  <div class="variant-host" id="host-cli">
+    <div class="cli-shell">
+      <div class="tmux-top">
+        <span id="cli-session">[tmux:0] lytune — zsh</span>
+        <span id="cli-bpm" style="color:var(--accent);">120 BPM</span>
+      </div>
+      <div class="cli-stream-box" id="cli-stream-box"></div>
+      <div class="cli-ascii-bar" id="cli-ascii-bar"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 4: SPLIT CODE + LIVE KINETIC OUTPUT -->
+  <div class="variant-host" id="host-split">
+    <div class="split-shell">
+      <div class="split-pane-top">
+        <div class="vsc-titlebar">
+          <div class="vsc-lights"><span></span><span></span><span></span></div>
+          <div id="split-file">track.ts</div>
+          <div id="split-bpm">120 BPM</div>
+        </div>
+        <div class="vsc-editor" id="split-editor" style="font-size:22px;padding:22px 20px;"></div>
+      </div>
+      <div class="split-pane-bottom">
+        <div class="split-preview-badge" id="split-badge">● LIVE OUTPUT • COMPILING</div>
+        <div class="split-kinetic-display" id="split-display"></div>
+        <div style="font-size:15px;color:var(--muted);" id="split-footer">00:00 / 00:30</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 5: MATRIX / CRT HACKER HUD -->
+  <div class="variant-host" id="host-matrix">
+    <div class="matrix-shell">
+      <div class="hud-frame-top">
+        <span id="matrix-track">SYS://TRACK</span>
+        <span id="matrix-telemetry">BPM 120 • SYNC</span>
+      </div>
+      <div class="matrix-center">
+        <div class="matrix-code-tag" id="matrix-code-tag"></div>
+        <div class="matrix-hero" id="matrix-hero"></div>
+        <div class="matrix-sub" id="matrix-sub"></div>
+      </div>
+      <div class="hud-frame-top" style="border-bottom:none;border-top:1px solid color-mix(in srgb, var(--accent) 40%, transparent);padding-top:12px;">
+        <span id="matrix-time">00:00</span>
+        <span id="matrix-energy">ENERGY 50%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 6: INTERACTIVE NOTEBOOK CELLS -->
+  <div class="variant-host" id="host-notebook">
+    <div class="notebook-shell">
+      <div class="nb-header">
+        <span id="nb-title">track.ipynb — Kernel: TypeScript</span>
+        <span id="nb-bpm" style="color:var(--accent);">● Idle</span>
+      </div>
+      <div id="nb-cells" style="display:flex;flex-direction:column;gap:22px;"></div>
+    </div>
+  </div>
+
+  <div class="monitor-vignette"></div>
+  <div class="scanlines"></div>
+
+  <div class="play-overlay">
+    <button class="play-btn" id="play-toggle">▶ Play / Pause</button>
+  </div>
+  <audio id="audio-el" preload="auto"></audio>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const isRenderMode = params.get("render") === "1";
+      const overrideVariant = params.get("variant");
+      const overrideTheme = params.get("theme");
+      if (isRenderMode) document.body.classList.add("render-mode");
+
+      const bgCanvas = document.getElementById("bg-canvas");
+      const bgCtx = bgCanvas.getContext("2d");
+      const audioEl = document.getElementById("audio-el");
+      const playBtn = document.getElementById("play-toggle");
+
+      let manifest = null;
+      let activeVariant = "vscode-cinema";
+      let dust = [];
+      let codeEntries = [];
+
+      function resizeCanvas() {
+        bgCanvas.width = window.innerWidth;
+        bgCanvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const easeOutCubic = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+      const lerp = (a, b, t) => a + (b - a) * clamp01(t);
+
+      function fmtTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+      }
+
+      function escapeHtml(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function toCamelSlug(title) {
+        const words = title.replace(/[^a-zA-Z0-9 ]+/g, " ").trim().split(/\s+/);
+        return words.map((w, i) => i === 0 ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1).toLowerCase()).join("") || "track";
+      }
+
+      function highlightSnippet(rawText, visibleChars, errWord) {
+        const sliced = rawText.slice(0, visibleChars);
+        if (sliced.trimStart().startsWith("//")) return `<span class="s-cmt">${escapeHtml(sliced)}</span>`;
+        const tokenRe = /(\b(?:async|function|let|const|await|if|return|while|yield|def|import|from)\b|"[^"]*"?|\b\d+\b|\/\/.*$|\b[a-zA-Z_][a-zA-Z0-9_]*(?=\s*\()|\.[a-zA-Z_][a-zA-Z0-9_]*|\b[a-zA-Z_][a-zA-Z0-9_]*\b|[^\s\w]+)/g;
+        let out = "", lastIdx = 0, match;
+        while ((match = tokenRe.exec(sliced)) !== null) {
+          if (match.index > lastIdx) out += escapeHtml(sliced.slice(lastIdx, match.index));
+          const tok = match[0];
+          let cls = "s-op";
+          if (/^(async|function|let|const|await|if|return|while|yield|def|import|from)$/.test(tok)) cls = "s-kw";
+          else if (tok.startsWith('"')) cls = "s-str";
+          else if (tok.startsWith("//")) cls = "s-cmt";
+          else if (/^\d+$/.test(tok)) cls = "s-num";
+          else if (tok.startsWith(".")) {
+            out += `<span class="s-op">.</span><span class="s-prop">${escapeHtml(tok.slice(1))}</span>`;
+            lastIdx = tokenRe.lastIndex;
+            continue;
+          } else if (sliced.slice(tokenRe.lastIndex).trimStart().startsWith("(")) cls = "s-fn";
+          else if (/^[a-zA-Z_]/.test(tok)) cls = "s-id";
+
+          const sq = errWord && tok.toLowerCase().includes(errWord.toLowerCase()) ? " squiggle-err" : "";
+          out += `<span class="${cls}${sq}">${escapeHtml(tok)}</span>`;
+          lastIdx = tokenRe.lastIndex;
+        }
+        if (lastIdx < sliced.length) out += escapeHtml(sliced.slice(lastIdx));
+        return out;
+      }
+
+      function applyTheme(art) {
+        const root = document.documentElement;
+        const p = art.palette;
+        root.style.setProperty("--bg", p.bg);
+        root.style.setProperty("--surface", p.surface);
+        root.style.setProperty("--text", p.text);
+        root.style.setProperty("--accent", p.accent);
+        root.style.setProperty("--secondary-accent", p.secondary_accent || p.accent);
+        root.style.setProperty("--muted", p.muted);
+        if (p.syntax) {
+          root.style.setProperty("--syn-kw", p.syntax.kw || p.secondary_accent || p.accent);
+          root.style.setProperty("--syn-fn", p.syntax.fn || "#4ade80");
+          root.style.setProperty("--syn-id", p.syntax.id || "#fde047");
+          root.style.setProperty("--syn-prop", p.syntax.prop || p.accent);
+          root.style.setProperty("--syn-str", p.syntax.str || "#86efac");
+          root.style.setProperty("--syn-num", p.syntax.num || "#fb923c");
+          root.style.setProperty("--syn-cmt", p.syntax.cmt || p.muted);
+        }
+        root.style.setProperty("--primary-font", `"${art.typography.primary_font}", monospace`);
+        root.style.setProperty("--accent-font", `"${art.typography.accent_font}", sans-serif`);
+      }
+
+      function buildCodeEntries(m) {
+        const fnName = toCamelSlug(m.track.title);
+        const startT = m.track.clip_start || 0;
+        const entries = [{
+          ln: 1,
+          code: `async function ${fnName}(kamu: Heart) {`,
+          text: `${m.track.title} — ${m.track.artist}`,
+          diffOld: `// old_state: ${m.track.title.toLowerCase()}`,
+          start: startT,
+          end: startT + 0.55,
+          gutter: "added",
+          words: [],
+        }];
+
+        (m.lyrics || []).forEach((line, idx) => {
+          let code = line.code_line;
+          if (!code) {
+            const words = (line.text || "").split(/\s+/).filter(Boolean);
+            if (idx % 4 === 0) code = `  let aku = await ${fnName}("${line.text}");`;
+            else if (idx % 4 === 1) code = `  ${(words[0] || "hati").toLowerCase().replace(/[^a-z]/g, "") || "hati"}.rasa(() => "${words.slice(1).join(" ")}");`;
+            else if (idx % 4 === 2) code = `  while (!selesai) await tahan("${line.text}");`;
+            else code = `  return evaluasi("${line.text}");`;
+          }
+          const words = line.words || [];
+          const speakEnd = line.speak_end || (words.length ? words[words.length - 1].end : line.end);
+          entries.push({
+            ln: idx + 2,
+            code,
+            text: line.text,
+            diffOld: line.diff_old || `  // sebelum: "${(line.text || "").toLowerCase()}"`,
+            start: line.start,
+            end: line.end,
+            speakEnd: Math.max(line.start + 0.35, Math.min(line.end, speakEnd)),
+            gutter: idx % 3 === 1 ? "modified" : "added",
+            diagnostic: line.diagnostic || null,
+            words,
+          });
+        });
+
+        const endT = m.track.clip_end || m.track.duration_sec;
+        entries.push({
+          ln: entries.length + 1,
+          code: `}`,
+          text: "",
+          diffOld: "",
+          start: Math.max(startT, endT - 2.4),
+          end: Math.max(startT, endT - 1.9),
+          gutter: "added",
+          words: [],
+        });
+        return entries;
+      }
+
+      function initDust() {
+        dust = Array.from({ length: 64 }, (_, i) => ({
+          x: ((i * 157) % 1000) / 1000,
+          y: ((i * 89) % 1000) / 1000,
+          r: 1.2 + (i % 4) * 0.8,
+          speed: 0.02 + (i % 6) * 0.014,
+          glyph: ["01", "{}", "=>", "::", "&&", "λ", "[]"][i % 7],
+        }));
+      }
+
+      function getEnergyAt(t) {
+        const env = manifest.audio_analysis.energy_envelope || [];
+        if (!env.length) return 0.5;
+        let lo = 0, hi = env.length - 1;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (env[mid].t < t) lo = mid + 1; else hi = mid;
+        }
+        return env[lo].e;
+      }
+
+      function getBeatPulse(t) {
+        const beats = manifest.audio_analysis.beats || [];
+        let last = -10;
+        for (let i = 0; i < beats.length; i++) {
+          if (beats[i] <= t) last = beats[i]; else break;
+        }
+        const dt = t - last;
+        return dt >= 0 && dt < 0.35 ? Math.exp(-dt * 10) : 0;
+      }
+
+      function drawBackground(t, energy, pulse) {
+        const w = bgCanvas.width, h = bgCanvas.height;
+        const p = manifest.art_direction.palette;
+        bgCtx.fillStyle = p.bg;
+        bgCtx.fillRect(0, 0, w, h);
+
+        const g = bgCtx.createRadialGradient(
+          w * (0.5 + 0.12 * Math.sin(t * 0.7)),
+          h * (0.45 + 0.1 * Math.cos(t * 0.6)),
+          30,
+          w * 0.5,
+          h * 0.45,
+          Math.max(w, h) * (0.55 + energy * 0.2)
+        );
+        g.addColorStop(0, `${p.accent}24`);
+        g.addColorStop(0.6, `${(p.secondary_accent || p.accent)}10`);
+        g.addColorStop(1, "transparent");
+        bgCtx.fillStyle = g;
+        bgCtx.fillRect(0, 0, w, h);
+
+        if (activeVariant === "matrix-hacker-hud") {
+          bgCtx.font = '15px "JetBrains Mono", monospace';
+          bgCtx.fillStyle = `${p.accent}48`;
+          dust.forEach((d) => {
+            const x = d.x * w;
+            const y = ((d.y + t * d.speed * 2.2) % 1) * h;
+            bgCtx.fillText(d.glyph, x, y);
+          });
+          for (let k = 0; k < 3; k++) {
+            bgCtx.beginPath();
+            bgCtx.arc(w * 0.5, h * 0.5, 160 + k * 115 + pulse * 45, 0, Math.PI * 2);
+            bgCtx.strokeStyle = `${p.accent}26`;
+            bgCtx.lineWidth = 1.5 + pulse * 2;
+            bgCtx.stroke();
+          }
+        } else {
+          bgCtx.fillStyle = `${p.text}28`;
+          dust.forEach((d) => {
+            const x = ((d.x + Math.sin(t * 0.4 + d.y * 5) * 0.02) % 1) * w;
+            const y = ((d.y + t * d.speed) % 1) * h;
+            bgCtx.beginPath();
+            bgCtx.arc(x, y, d.r, 0, Math.PI * 2);
+            bgCtx.fill();
+          });
+        }
+      }
+
+      function applyMacroCamera(activeIdx, activeChars, activeEntry, t, pulse, isOutro, clipEnd, rowStep) {
+        function targetFor(idx, chars) {
+          const rowTop = 148 + idx * rowStep;
+          const colX = 110 + Math.min(chars * 14.2, 680);
+          const zoom = idx === 0 ? 1.46 : idx % 3 === 1 ? 1.70 : idx % 3 === 2 ? 1.54 : 1.64;
+          const x = Math.min(220, 480 - colX * 0.52);
+          const y = 660 - rowTop;
+          const rx = idx % 2 === 0 ? 4.2 : -2.2;
+          const ry = idx % 3 === 0 ? -7.0 : idx % 3 === 1 ? 6.0 : -3.5;
+          const rot = idx % 2 === 0 ? -1.5 : 1.3;
+          return { zoom, x, y, rx, ry, rot };
+        }
+        const safeIdx = Math.max(0, Math.min(codeEntries.length - 1, Math.floor(activeIdx)));
+        const prevIdx = Math.max(0, safeIdx - 1);
+        const prevCam = targetFor(prevIdx, (codeEntries[prevIdx] && codeEntries[prevIdx].code.length) || 20);
+        const currCam = targetFor(safeIdx, activeChars);
+        const glide = easeOutCubic(clamp01((t - activeEntry.start) / 0.45));
+
+        let zoom = lerp(prevCam.zoom, currCam.zoom, glide);
+        let x = lerp(prevCam.x, currCam.x, glide);
+        let y = lerp(prevCam.y, currCam.y, glide);
+        let rx = lerp(prevCam.rx, currCam.rx, glide);
+        let ry = lerp(prevCam.ry, currCam.ry, glide);
+        let rot = lerp(prevCam.rot, currCam.rot, glide);
+
+        if (isOutro) {
+          const zOut = easeOutCubic((t - (clipEnd - 2.6)) / 1.1);
+          zoom = lerp(zoom, 0.90, zOut);
+          x = lerp(x, 0, zOut);
+          y = lerp(y, 150, zOut);
+          rx = lerp(rx, 1.4, zOut);
+          ry = lerp(ry, -1.4, zOut);
+          rot = lerp(rot, 0, zOut);
+        } else {
+          zoom += pulse * 0.04;
+          x += Math.sin(t * 1.1) * 10;
+          y += Math.cos(t * 0.9) * 8;
+        }
+        const root = document.documentElement;
+        root.style.setProperty("--cam-x", `${x.toFixed(1)}px`);
+        root.style.setProperty("--cam-y", `${y.toFixed(1)}px`);
+        root.style.setProperty("--cam-scale", zoom.toFixed(4));
+        root.style.setProperty("--cam-rx", `${rx.toFixed(2)}deg`);
+        root.style.setProperty("--cam-ry", `${ry.toFixed(2)}deg`);
+        root.style.setProperty("--cam-rot", `${rot.toFixed(2)}deg`);
+      }
+
+      function renderFrame(t) {
+        if (!manifest) return;
+        const energy = getEnergyAt(t);
+        const pulse = getBeatPulse(t);
+        const clipStart = manifest.track.clip_start || 0;
+        const clipEnd = manifest.track.clip_end || manifest.track.duration_sec;
+        const isOutro = t >= clipEnd - 2.6;
+        const slug = toCamelSlug(manifest.track.title);
+
+        drawBackground(t, energy, pulse);
+
+        let activeIdx = 0;
+        for (let i = 0; i < codeEntries.length; i++) {
+          if (t >= codeEntries[i].start) activeIdx = i;
+        }
+        const activeEntry = codeEntries[activeIdx];
+        const speakEnd = activeEntry.speakEnd || activeEntry.end;
+        const lineSpan = Math.max(0.35, speakEnd - activeEntry.start);
+        const typeProg = clamp01((t - activeEntry.start) / lineSpan);
+        const activeChars = Math.max(1, Math.round(activeEntry.code.length * typeProg));
+
+        if (activeVariant === "vscode-cinema") {
+          document.getElementById("vsc-editor").innerHTML = codeEntries.map((entry, idx) => {
+            if (idx > activeIdx) return `<div class="vsc-row" style="opacity:0.08;"><span class="vsc-ln">${entry.ln}</span><span class="vsc-gutter"></span><div class="vsc-code"></div></div>`;
+            const isCurr = idx === activeIdx && !isOutro;
+            const chars = idx < activeIdx ? entry.code.length : activeChars;
+            const errWord = entry.diagnostic && entry.diagnostic.type === "err" ? entry.diagnostic.word : null;
+            const html = highlightSnippet(entry.code, chars, errWord);
+            const showDiag = entry.diagnostic && (idx < activeIdx || typeProg > 0.78);
+            const diagHtml = showDiag ? `<span class="diag-pill ${entry.diagnostic.type}">${escapeHtml(entry.diagnostic.message)}</span>` : "";
+            return `<div class="vsc-row ${isCurr ? "active-line" : ""}"><span class="vsc-ln">${entry.ln}</span><span class="vsc-gutter ${entry.gutter}"></span><div class="vsc-code">${html}${isCurr ? '<span class="vsc-cursor"></span>' : ""}${diagHtml}</div></div>`;
+          }).join("");
+
+          if (isOutro) {
+            const outProg = clamp01((t - (clipEnd - 2.6)) / 2.2);
+            document.getElementById("vsc-term-lines").innerHTML = [
+              `<span class="term-user">dev@lytune</span> <span class="term-cmd">$ git add ${slug}.ts</span>`,
+              outProg > 0.25 ? `<span class="term-user">dev@lytune</span> <span class="term-cmd">$ git commit -m "feat: ${manifest.track.title.toLowerCase()}"</span>` : "",
+              outProg > 0.45 ? `<span class="term-out">[main 133f0a] 1 file changed, ${codeEntries.length} insertions(+)</span>` : "",
+              outProg > 0.65 ? `<span class="term-user">dev@lytune</span> <span class="term-cmd">$ git push -u origin main</span>` : "",
+              outProg > 0.85 ? `<span class="term-url">→ github.com/lytune/${slug}.git</span>` : "",
+            ].filter(Boolean).join("");
+          } else {
+            document.getElementById("vsc-term-lines").innerHTML = `<span class="term-user">dev@lytune</span> <span class="term-cmd">$ npm run watch --bpm=${Math.round(manifest.audio_analysis.bpm)}</span><span class="term-out">[sync] line ${activeEntry.ln}/${codeEntries.length} • energy ${Math.round(energy * 100)}%</span>`;
+          }
+          applyMacroCamera(activeIdx, activeChars, activeEntry, t, pulse, isOutro, clipEnd, 47);
+
+        } else if (activeVariant === "git-diff-story") {
+          const rows = [];
+          codeEntries.slice(1, -1).forEach((entry, i) => {
+            const realIdx = i + 1;
+            if (realIdx > activeIdx) return;
+            const isCurr = realIdx === activeIdx && !isOutro;
+            const chars = realIdx < activeIdx ? entry.code.length : activeChars;
+            rows.push(`<div class="diff-row del"><span class="diff-sign">-</span><div class="diff-code">${escapeHtml(entry.diffOld)}</div></div>`);
+            rows.push(`<div class="diff-row add"><span class="diff-sign">+</span><div class="diff-code">${highlightSnippet(entry.code, chars, null)}${isCurr ? '<span class="vsc-cursor"></span>' : ""}</div></div>`);
+          });
+          document.getElementById("diff-editor").innerHTML = rows.join("");
+          document.getElementById("diff-adds").textContent = `+${Math.max(1, activeIdx)}`;
+          document.getElementById("diff-dels").textContent = `-${Math.max(1, activeIdx)}`;
+          document.getElementById("diff-term-lines").innerHTML = `<span class="term-user">git diff</span> <span class="term-cmd">HEAD~1..HEAD -- ${slug}.ts</span><span class="term-out">commit 9a4f2c • ${manifest.track.artist} — ${manifest.track.title}</span>`;
+          applyMacroCamera(Math.min(activeIdx * 1.4, codeEntries.length - 1), activeChars, activeEntry, t, pulse, isOutro, clipEnd, 54);
+
+        } else if (activeVariant === "terminal-cli-stream") {
+          const visible = codeEntries.slice(Math.max(0, activeIdx - 5), activeIdx + 1);
+          document.getElementById("cli-stream-box").innerHTML = visible.map((entry, idx) => {
+            const isCurr = idx === visible.length - 1;
+            const chars = isCurr ? activeChars : entry.code.length;
+            return `<div class="cli-entry ${isCurr ? "curr" : ""}">
+              <span class="cli-meta">[${fmtTime(entry.start)}] stdout :: line ${entry.ln}</span>
+              <span class="cli-prompt">$</span>${highlightSnippet(entry.code.trim(), chars, null)}${isCurr ? '<span class="vsc-cursor"></span>' : ""}
+            </div>`;
+          }).join("");
+          const pct = clamp01((t - clipStart) / Math.max(1, clipEnd - clipStart));
+          const filled = Math.round(pct * 24);
+          const meter = "█".repeat(Math.round(energy * 12)) + "░".repeat(12 - Math.round(energy * 12));
+          document.getElementById("cli-ascii-bar").textContent = `PLAY [${"=".repeat(filled)}>${"-".repeat(24 - filled)}] ${fmtTime(t)}/${fmtTime(clipEnd)}  AMP [${meter}]`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.025).toFixed(4));
+
+        } else if (activeVariant === "chat-compiler-split") {
+          const windowEntries = codeEntries.slice(Math.max(0, activeIdx - 2), activeIdx + 2);
+          document.getElementById("split-editor").innerHTML = windowEntries.map((entry) => {
+            const isCurr = entry.ln === activeEntry.ln;
+            const chars = entry.ln < activeEntry.ln ? entry.code.length : isCurr ? activeChars : 0;
+            return `<div class="vsc-row ${isCurr ? "active-line" : ""}" style="opacity:${entry.ln > activeEntry.ln ? 0.2 : 1};"><span class="vsc-ln">${entry.ln}</span><div class="vsc-code">${highlightSnippet(entry.code, chars, null)}${isCurr ? '<span class="vsc-cursor"></span>' : ""}</div></div>`;
+          }).join("");
+
+          const words = activeEntry.words || [];
+          const displayHtml = words.length
+            ? words.map((w) => {
+                const active = t >= w.start;
+                const hi = w.emphasis && active ? "kw-hi" : "";
+                return `<span class="${hi}" style="opacity:${active ? 1 : 0.22};">${escapeHtml(w.text)}</span>`;
+              }).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title);
+          document.getElementById("split-display").innerHTML = displayHtml;
+          document.getElementById("split-footer").textContent = `${fmtTime(t)} / ${fmtTime(clipEnd)} • ${manifest.track.artist} — ${manifest.track.title}`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.03).toFixed(4));
+
+        } else if (activeVariant === "matrix-hacker-hud") {
+          document.getElementById("matrix-code-tag").innerHTML = `&gt; ${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`;
+          document.getElementById("matrix-hero").textContent = activeEntry.text || manifest.track.title;
+          const nextEntry = codeEntries[activeIdx + 1];
+          document.getElementById("matrix-sub").textContent = nextEntry && nextEntry.text ? `NEXT // ${nextEntry.text}` : `EOF // ${slug}.ts`;
+          document.getElementById("matrix-time").textContent = `${fmtTime(t)} / ${fmtTime(clipEnd)}`;
+          document.getElementById("matrix-energy").textContent = `ENERGY ${Math.round(energy * 100)}% • PULSE ${(pulse * 100).toFixed(0)}`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.055).toFixed(4));
+          document.documentElement.style.setProperty("--cam-rot", `${(Math.sin(t * 2) * 0.9).toFixed(2)}deg`);
+
+        } else if (activeVariant === "notebook-markdown") {
+          const prevCell = activeIdx > 1 ? codeEntries[activeIdx - 1] : null;
+          const cells = [prevCell, activeEntry].filter(Boolean);
+          document.getElementById("nb-cells").innerHTML = cells.map((entry, idx) => {
+            const isCurr = entry.ln === activeEntry.ln;
+            const chars = isCurr ? activeChars : entry.code.length;
+            const words = entry.words || [];
+            const lyricHtml = words.length
+              ? words.map((w) => w.emphasis ? `<em>${escapeHtml(w.text)}</em>` : escapeHtml(w.text)).join(" ")
+              : escapeHtml(entry.text);
+            return `<div class="nb-cell" style="opacity:${isCurr ? 1 : 0.42};">
+              <div class="nb-in"><span class="nb-tag">In [${entry.ln}]:</span><div class="vsc-code">${highlightSnippet(entry.code.trim(), chars, null)}${isCurr ? '<span class="vsc-cursor"></span>' : ""}</div></div>
+              <div class="nb-out">
+                <div class="nb-out-tag">Out [${entry.ln}] • ${fmtTime(entry.start)}</div>
+                <div class="nb-editorial-text">${lyricHtml}</div>
+              </div>
+            </div>`;
+          }).join("");
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.02).toFixed(4));
+        }
+      }
+
+      async function boot() {
+        const res = await fetch("./song_manifest.json");
+        manifest = await res.json();
+        initDust();
+
+        // Allow live URL override of theme from bundled themes.json if present
+        if (overrideTheme) {
+          try {
+            const tRes = await fetch("./themes.json");
+            if (tRes.ok) {
+              const allThemes = await tRes.json();
+              if (allThemes[overrideTheme]) {
+                manifest.art_direction = { ...manifest.art_direction, ...allThemes[overrideTheme] };
+              }
+            }
+          } catch (_) {}
+        }
+
+        const art = manifest.art_direction;
+        activeVariant = overrideVariant || art.variant || art.default_variant || "vscode-cinema";
+        applyTheme(art);
+        document.body.classList.add(`variant-${activeVariant}`);
+
+        codeEntries = buildCodeEntries(manifest);
+        const slug = toCamelSlug(manifest.track.title);
+        const bpmLabel = `${Math.round(manifest.audio_analysis.bpm)} BPM`;
+
+        document.getElementById("vsc-window-title").textContent = `${slug}.ts — Lytune Studio`;
+        document.getElementById("vsc-tab-name").textContent = `${slug}.ts`;
+        document.getElementById("vsc-crumb-file").textContent = `${slug}.ts`;
+        document.getElementById("vsc-crumb-fn").textContent = `ƒ ${slug}`;
+        document.getElementById("vsc-bpm-tag").textContent = bpmLabel;
+
+        document.getElementById("diff-title").textContent = `PR #42 — feat(${slug})`;
+        document.getElementById("diff-filename").textContent = `src/${slug}.ts`;
+        document.getElementById("diff-bpm").textContent = bpmLabel;
+
+        document.getElementById("cli-session").textContent = `[tmux:0] ${slug} — zsh`;
+        document.getElementById("cli-bpm").textContent = bpmLabel;
+        document.getElementById("split-file").textContent = `${slug}.ts`;
+        document.getElementById("split-bpm").textContent = bpmLabel;
+        document.getElementById("matrix-track").textContent = `SYS://${manifest.track.artist.toUpperCase()} — ${manifest.track.title.toUpperCase()}`;
+        document.getElementById("matrix-telemetry").textContent = `${bpmLabel} • LOCKED`;
+        document.getElementById("nb-title").textContent = `${slug}.ipynb — Kernel: TypeScript`;
+        document.getElementById("nb-bpm").textContent = `● ${bpmLabel}`;
+
+        audioEl.src = `./${manifest.track.audio_file}`;
+        window.__LYRIC_STUDIO__ = { ready: true, seekTo(timeSec) { renderFrame(timeSec); } };
+        renderFrame(manifest.track.clip_start || 0);
+
+        if (!isRenderMode) {
+          playBtn.addEventListener("click", () => audioEl.paused ? audioEl.play() : audioEl.pause());
+          function tick() {
+            if (!audioEl.paused) renderFrame(audioEl.currentTime);
+            requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        }
+      }
+
+      boot().catch((err) => console.error(err));
+    })();
+  </script>
+</body>
+</html>

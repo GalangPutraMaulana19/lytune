@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+"""
+sync_lyrics.py - Calibrate, audit, repace, and force-align lyrics in song_manifest.json.
+
+Solves common audio-lyric desync causes:
+  1. Global drift or 30s preview offset -> `--offset <sec>` or `--anchor-line <idx> --anchor-time <sec>`
+  2. Typing dragging across instrumental pauses -> `--repace` (clamps speak_end to vocal syllable pace)
+  3. Missing/inaccurate LRC -> `--whisper-align --audio <file>` (uses faster-whisper / whisper if installed)
+  4. Quick timing inspection -> `--audit`
+"""
+
+from __future__ import annotations
+
+import argparse
+import difflib
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+
+VOWEL_RE = re.compile(r"[aeiouyAEIOUY]+")
+
+
+def estimate_syllables(word: str) -> int:
+    cleaned = re.sub(r"[^a-zA-Z]", "", word)
+    if not cleaned:
+        return 1
+    return max(1, len(VOWEL_RE.findall(cleaned)))
+
+
+def shift_manifest(manifest: dict[str, Any], delta: float) -> int:
+    """Shift all lyric line and word timestamps by `delta` seconds."""
+    duration = float(manifest.get("track", {}).get("duration_sec", 9999.0))
+    kept: list[dict[str, Any]] = []
+    for line in manifest.get("lyrics", []):
+        new_start = round(float(line["start"]) + delta, 3)
+        new_end = round(float(line["end"]) + delta, 3)
+        if new_end <= 0.05 or new_start >= duration - 0.05:
+            continue
+        line["start"] = max(0.0, new_start)
+        line["end"] = min(duration, max(line["start"] + 0.25, new_end))
+        if "speak_end" in line:
+            line["speak_end"] = round(
+                min(line["end"], max(line["start"] + 0.25, float(line["speak_end"]) + delta)), 3
+            )
+        new_words = []
+        for w in line.get("words", []):
+            ws = max(line["start"], round(float(w["start"]) + delta, 3))
+            we = min(line["end"], max(ws + 0.06, round(float(w["end"]) + delta, 3)))
+            w["start"] = ws
+            w["end"] = we
+            new_words.append(w)
+        line["words"] = new_words
+        line["index"] = len(kept)
+        kept.append(line)
+    manifest["lyrics"] = kept
+    return len(kept)
+
+
+def repace_vocals(manifest: dict[str, Any], sec_per_syllable: float = 0.24) -> None:
+    """Clamp each line's speak_end and word slots to natural singing pace."""
+    for line in manifest.get("lyrics", []):
+        if line.get("is_instrumental"):
+            continue
+        start = float(line["start"])
+        end = float(line["end"])
+        words = line.get("words", [])
+        if not words:
+            tokens = (line.get("text") or "").split()
+            words = [{"text": tok, "start": start, "end": end, "emphasis": False} for tok in tokens]
+        syllables = [estimate_syllables(w["text"]) for w in words]
+        weights = [s + 0.25 * len(w["text"]) for s, w in zip(syllables, words)]
+        total_w = sum(weights) or 1.0
+        natural = max(0.85, sum(syllables) * sec_per_syllable + 0.30)
+        span = min(max(0.35, (end - start) * 0.90), natural)
+
+        cursor = start
+        for w, wt in zip(words, weights):
+            dur = span * (wt / total_w)
+            w["start"] = round(cursor, 3)
+            w["end"] = round(min(end, max(cursor + 0.07, cursor + dur)), 3)
+            cursor = w["end"]
+        line["words"] = words
+        line["speak_end"] = round(words[-1]["end"], 3) if words else round(min(end, start + span), 3)
+
+
+def detect_whisper_device(requested: str = "auto") -> tuple[str, str]:
+    """Select GPU (cuda/float16) automatically on Colab/CUDA machines, else cpu/int8."""
+    if requested == "cpu":
+        return "cpu", "int8"
+    if requested == "cuda":
+        return "cuda", "float16"
+    try:
+        import ctranslate2  # type: ignore
+
+        if ctranslate2.get_cuda_device_count() > 0:
+            return "cuda", "float16"
+    except Exception:
+        pass
+    try:
+        import torch  # type: ignore
+
+        if torch.cuda.is_available():
+            return "cuda", "float16"
+    except Exception:
+        pass
+    return "cpu", "int8"
+
+
+def whisper_align(manifest: dict[str, Any], audio_path: Path, model_size: str = "base", device_pref: str = "auto") -> bool:
+    """Align manifest lyrics to real spoken word timestamps using faster-whisper or openai-whisper."""
+    spoken_words: list[dict[str, Any]] = []
+    try:
+        from faster_whisper import WhisperModel  # type: ignore
+
+        dev, ctype = detect_whisper_device(device_pref)
+        print(f"[whisper] Using faster-whisper ({model_size}) on {dev} ({ctype})...", flush=True)
+        model = WhisperModel(model_size, device=dev, compute_type=ctype)
+        segments, _ = model.transcribe(str(audio_path), word_timestamps=True)
+        for seg in segments:
+            for w in getattr(seg, "words", []) or []:
+                spoken_words.append(
+                    {"word": w.word.strip().lower(), "start": float(w.start), "end": float(w.end)}
+                )
+    except ImportError:
+        try:
+            import whisper  # type: ignore
+
+            model = whisper.load_model(model_size)
+            res = model.transcribe(str(audio_path), word_timestamps=True)
+            for seg in res.get("segments", []):
+                for w in seg.get("words", []):
+                    spoken_words.append(
+                        {"word": w["word"].strip().lower(), "start": float(w["start"]), "end": float(w["end"])}
+                    )
+        except ImportError:
+            print(
+                "[error] Whisper not installed. Install with: pip install faster-whisper",
+                file=sys.stderr,
+            )
+            return False
+
+    if not spoken_words:
+        print("[warn] Whisper returned no spoken words.", file=sys.stderr)
+        return False
+
+    clean = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
+    spoken_norm = [clean(w["word"]) for w in spoken_words]
+    search_cursor = 0
+
+    for line in manifest.get("lyrics", []):
+        tokens = [clean(w["text"]) for w in line.get("words", []) if clean(w["text"])]
+        if not tokens:
+            continue
+        best_i = -1
+        best_score = 0.0
+        win_len = len(tokens)
+        limit = min(len(spoken_norm), search_cursor + 45)
+        for i in range(search_cursor, max(search_cursor + 1, limit - win_len + 1)):
+            cand = " ".join(spoken_norm[i : i + win_len])
+            ref = " ".join(tokens)
+            score = difflib.SequenceMatcher(None, ref, cand).ratio()
+            if score > best_score:
+                best_score = score
+                best_i = i
+        if best_i >= 0 and best_score >= 0.45:
+            matched_slice = spoken_words[best_i : min(len(spoken_words), best_i + win_len)]
+            line["start"] = round(matched_slice[0]["start"], 3)
+            line["speak_end"] = round(matched_slice[-1]["end"], 3)
+            search_cursor = best_i + max(1, win_len // 2)
+
+    # Fix end timestamps sequentially and repace words inside matched [start, speak_end]
+    lines = manifest.get("lyrics", [])
+    duration = float(manifest.get("track", {}).get("duration_sec", 30.0))
+    for i, line in enumerate(lines):
+        next_start = lines[i + 1]["start"] if i + 1 < len(lines) else duration
+        line["end"] = round(max(line["start"] + 0.35, next_start), 3)
+    repace_vocals(manifest)
+    return True
+
+
+def audit_manifest(manifest: dict[str, Any]) -> None:
+    """Print human-readable timing table and highlight potential sync issues."""
+    track = manifest.get("track", {})
+    c_start = float(track.get("clip_start", 0.0))
+    c_end = float(track.get("clip_end", track.get("duration_sec", 0.0)))
+    print(f"Track: {track.get('artist')} - {track.get('title')} | Window: {c_start:.2f}s -> {c_end:.2f}s")
+    print("-" * 86)
+    for line in manifest.get("lyrics", []):
+        st = float(line["start"])
+        se = float(line.get("speak_end", line["end"]))
+        en = float(line["end"])
+        in_win = "IN " if (en > c_start and st < c_end) else "OUT"
+        flag = ""
+        if (en - st) > 6.0 and (se - st) > 5.0:
+            flag = " [WARN: slow typing span -> run --repace]"
+        elif (en - st) < 0.4:
+            flag = " [WARN: very short line]"
+        print(f"#{line['index']:02d} [{in_win}] {st:6.2f}s -> {se:6.2f}s (hold {en:6.2f}s) | {line['text']}{flag}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Audit, shift, repace, or Whisper-align song_manifest.json lyrics.")
+    parser.add_argument("manifest", type=Path, help="Path to song_manifest.json.")
+    parser.add_argument("--audit", action="store_true", help="Print timing audit table.")
+    parser.add_argument("--offset", type=float, default=0.0, help="Global shift in seconds (+ delays, - advances).")
+    parser.add_argument("--anchor-line", type=int, help="Line index to lock onto --anchor-time.")
+    parser.add_argument("--anchor-time", type=float, help="Target timestamp in seconds for --anchor-line.")
+    parser.add_argument("--repace", action="store_true", help="Clamp speak_end and word timings to natural vocal pace.")
+    parser.add_argument("--whisper-align", action="store_true", help="Force-align lyrics using faster-whisper/whisper.")
+    parser.add_argument("--audio", type=Path, help="Audio path (required with --whisper-align).")
+    parser.add_argument("--model", type=str, default="base", help="Whisper model size (tiny/base/small).")
+    parser.add_argument("--device", type=str, default="auto", choices=["auto", "cpu", "cuda"], help="Whisper compute device.")
+    parser.add_argument("--out", type=Path, help="Output manifest path (defaults to in-place overwrite).")
+    args = parser.parse_args()
+
+    manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+    modified = False
+
+    if args.anchor_line is not None and args.anchor_time is not None:
+        lines = manifest.get("lyrics", [])
+        if 0 <= args.anchor_line < len(lines):
+            delta = args.anchor_time - float(lines[args.anchor_line]["start"])
+            kept = shift_manifest(manifest, delta)
+            print(f"[sync] Anchored line #{args.anchor_line} -> {args.anchor_time:.2f}s (delta {delta:+.3f}s, {kept} lines kept)")
+            modified = True
+        else:
+            print(f"[error] --anchor-line {args.anchor_line} out of range (0..{len(lines)-1})", file=sys.stderr)
+            return 1
+
+    if args.offset != 0.0:
+        kept = shift_manifest(manifest, args.offset)
+        print(f"[sync] Shifted all lyrics by {args.offset:+.3f}s ({kept} lines kept)")
+        modified = True
+
+    if args.whisper_align:
+        if not args.audio or not args.audio.exists():
+            print("[error] Provide valid --audio path for --whisper-align.", file=sys.stderr)
+            return 1
+        if whisper_align(manifest, args.audio, model_size=args.model, device_pref=args.device):
+            print("[sync] Whisper forced alignment completed.")
+            modified = True
+        else:
+            return 1
+
+    if args.repace:
+        repace_vocals(manifest)
+        print("[sync] Repaced vocal speak_end & word slots.")
+        modified = True
+
+    if modified:
+        out_path = args.out or args.manifest
+        out_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"[saved] {out_path}")
+
+    if args.audit or not modified:
+        audit_manifest(manifest)
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
