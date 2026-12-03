@@ -27,6 +27,10 @@ DEFAULT_COMBOS = [
     "chat-compiler-split:vscode-monokai-pro",
     "matrix-hacker-hud:cyberpunk-glitch",
     "notebook-markdown:vscode-nord-frost",
+    "api-postman-response:vscode-catppuccin",
+    "git-blame-timeline:lofi-cassette",
+    "ai-chat-prompt:vaporwave-crt",
+    "spotify-code-card:liquid-glass",
 ]
 
 

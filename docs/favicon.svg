@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Lytune favicon">
+  <title>Lytune</title>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#070b10"/>
+  <path d="M14 15 L19 11 L22 11 L22 45 L51 45 C52.7 45 54 46.3 54 48 L54 50 C54 51.7 52.7 53 51 53 L17 53 C15.3 53 14 51.7 14 50 Z" fill="#38bdf8"/>
+  <rect x="27" y="29" width="7" height="12" rx="2.5" fill="#38bdf8"/>
+  <rect x="37" y="14" width="7" height="27" rx="2.5" fill="#f472b6"/>
+  <rect x="47" y="23" width="7" height="18" rx="2.5" fill="#38bdf8"/>
+</svg>

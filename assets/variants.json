@@ -28,5 +28,25 @@
     "name": "Interactive Notebook Cells",
     "description": "Jupyter-inspired notebook alternating compact code cells (In [n]:) with warm editorial serif/markdown rendered output cards (Out [n]:) that glide into focus smoothly.",
     "best_for": ["acoustic", "folk", "galau", "aesthetic study", "indie"]
+  },
+  "api-postman-response": {
+    "name": "API JSON Inspector",
+    "description": "REST API client UI (POST /api/v1/feelings -> 200 OK) streaming live syntax-highlighted JSON lyric payloads, HTTP status badges, and beat-reactive latency telemetry.",
+    "best_for": ["backend dev memes", "indie pop", "synth pop", "upbeat"]
+  },
+  "git-blame-timeline": {
+    "name": "Git Commit Graph Timeline",
+    "description": "Vertical glowing Git branch graph (HEAD -> main) where each lyric lands as a timestamped commit node with short SHA hash, conventional tag, and smooth vertical scroll.",
+    "best_for": ["storytelling", "nostalgia", "indie rock", "reflective"]
+  },
+  "ai-chat-prompt": {
+    "name": "AI Coding Agent Stream",
+    "description": "Modern AI assistant thread pairing a concise lyric prompt with a streaming syntax-highlighted code block, live token-speed indicator, and animated cursor.",
+    "best_for": ["viral tech reels", "lo-fi coding", "modern pop", "synthwave"]
+  },
+  "spotify-code-card": {
+    "name": "Liquid Glass Player + Code Pill",
+    "description": "Frosted glass music player card with BPM-synced rotating vinyl ring, bold word-highlighted lyrics, audio visualizer bars, and a translucent floating poetic code pill.",
+    "best_for": ["R&B", "dream pop", "chill", "mainstream reels", "ballad"]
   }
 }

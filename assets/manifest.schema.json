@@ -83,7 +83,11 @@
             "terminal-cli-stream",
             "chat-compiler-split",
             "matrix-hacker-hud",
-            "notebook-markdown"
+            "notebook-markdown",
+            "api-postman-response",
+            "git-blame-timeline",
+            "ai-chat-prompt",
+            "spotify-code-card"
           ]
         },
         "default_variant": { "type": "string" },

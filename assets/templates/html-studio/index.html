@@ -127,6 +127,72 @@
     </div>
   </div>
 
+  <!-- VARIANT 7: API POSTMAN / JSON RESPONSE -->
+  <div class="variant-host" id="host-api">
+    <div class="api-shell">
+      <div class="api-url-bar">
+        <span class="api-method">POST</span>
+        <span id="api-endpoint" style="color:var(--text);">https://api.lytune.dev/v1/track</span>
+      </div>
+      <div class="api-status-row">
+        <span>Status: <span class="api-status-ok">200 OK</span></span>
+        <span id="api-latency">120 ms • application/json</span>
+      </div>
+      <div class="api-body-card" id="api-body-card"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 8: GIT BLAME / COMMIT GRAPH TIMELINE -->
+  <div class="variant-host" id="host-timeline">
+    <div class="timeline-shell">
+      <div class="git-branch-header">
+        <span class="git-head-pill" id="tl-branch">HEAD → main</span>
+        <span id="tl-meta" style="color:var(--muted);">lytune.git • 120 BPM</span>
+      </div>
+      <div class="git-graph-list" id="tl-list"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 9: AI CODING AGENT STREAM -->
+  <div class="variant-host" id="host-aichat">
+    <div class="aichat-shell">
+      <div class="ai-topbar">
+        <span id="ai-model">◆ Lytune Code Agent</span>
+        <span id="ai-toks" style="color:var(--accent);">● 48 tok/s</span>
+      </div>
+      <div class="ai-user-bubble" id="ai-user-prompt"></div>
+      <div class="ai-assistant-card">
+        <div class="ai-card-head">
+          <span id="ai-lang">typescript • streaming</span>
+          <span id="ai-time">00:00</span>
+        </div>
+        <div class="ai-code-stream" id="ai-code-stream"></div>
+        <div class="ai-lyric-caption" id="ai-lyric-caption"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 10: SPOTIFY LIQUID GLASS + FLOATING CODE PILL -->
+  <div class="variant-host" id="host-spotify">
+    <div class="spotify-shell">
+      <div class="sp-vinyl-wrap">
+        <div class="sp-vinyl" id="sp-vinyl"></div>
+        <div class="sp-track-info">
+          <div class="sp-title" id="sp-title">Track</div>
+          <div class="sp-artist" id="sp-artist">Artist</div>
+        </div>
+      </div>
+      <div class="sp-glass-card">
+        <div class="sp-lyric-main" id="sp-lyric-main"></div>
+      </div>
+      <div class="sp-code-pill" id="sp-code-pill"></div>
+      <div class="sp-progress-wrap">
+        <div class="sp-bar"><div class="sp-bar-fill" id="sp-bar-fill" style="width:0%"></div></div>
+        <div class="sp-times"><span id="sp-t-curr">00:00</span><span id="sp-t-end">00:30</span></div>
+      </div>
+    </div>
+  </div>
+
   <div class="monitor-vignette"></div>
   <div class="scanlines"></div>
 
@@ -534,6 +600,75 @@
             </div>`;
           }).join("");
           document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.02).toFixed(4));
+
+        } else if (activeVariant === "api-postman-response") {
+          const jsonText = [
+            `{`,
+            `  "track": "${manifest.track.title}",`,
+            `  "artist": "${manifest.track.artist}",`,
+            `  "line": ${activeEntry.ln},`,
+            `  "lyric": "${(activeEntry.text || manifest.track.title).replace(/"/g, '\\"')}",`,
+            `  "code": "${activeEntry.code.trim().replace(/"/g, '\\"')}",`,
+            `  "energy": ${Math.round(energy * 100)},`,
+            `  "status": "${isOutro ? "COMMITTED" : "STREAMING"}"`,
+            `}`
+          ].join("\n");
+          const visibleJsonChars = Math.max(40, Math.round(jsonText.length * Math.min(1, 0.32 + typeProg * 0.68)));
+          document.getElementById("api-body-card").innerHTML = `${highlightSnippet(jsonText, visibleJsonChars, null)}<span class="vsc-cursor"></span>`;
+          document.getElementById("api-latency").textContent = `${Math.round(manifest.audio_analysis.bpm + pulse * 18)} ms • application/json`;
+          document.documentElement.style.setProperty("--cam-ry", `${(Math.sin(t * 0.9) * 4.5).toFixed(2)}deg`);
+          document.documentElement.style.setProperty("--cam-rx", `${(Math.cos(t * 0.7) * 2.5).toFixed(2)}deg`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.03).toFixed(4));
+
+        } else if (activeVariant === "git-blame-timeline") {
+          const shas = ["a3f91c", "7b2e04", "d91c8a", "4e0f72", "91ab3d", "c54e10", "2f8d6b", "e71a90", "5c3b28", "80de14"];
+          const visible = codeEntries.slice(Math.max(1, activeIdx - 2), activeIdx + 1);
+          const cards = visible.map((entry, idx) => {
+            const isCurr = idx === visible.length - 1;
+            const chars = isCurr ? activeChars : entry.code.length;
+            const sha = shas[entry.ln % shas.length];
+            const tag = entry.ln % 2 === 0 ? "feat(rasa):" : "fix(hati):";
+            return `<div class="git-node-card ${isCurr ? "curr" : ""}">
+              <span class="git-node-dot"></span>
+              <div><span class="git-sha">${sha}</span><span style="color:var(--muted);font-size:14px;">${tag} • ${fmtTime(entry.start)}</span></div>
+              <div class="git-msg">${escapeHtml(entry.text || manifest.track.title)}</div>
+              <div class="git-subcode">${highlightSnippet(entry.code.trim(), chars, null)}${isCurr ? '<span class="vsc-cursor"></span>' : ""}</div>
+            </div>`;
+          }).join("");
+          document.getElementById("tl-list").innerHTML = `<div class="git-graph-rail"></div>${cards}`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.025).toFixed(4));
+
+        } else if (activeVariant === "ai-chat-prompt") {
+          const prevLine = activeIdx > 1 ? codeEntries[activeIdx - 1] : null;
+          document.getElementById("ai-user-prompt").textContent = `// express "${activeEntry.text || manifest.track.title}" in code`;
+          const snippet = prevLine ? `${prevLine.code.trim()}\n${activeEntry.code.trim()}` : activeEntry.code.trim();
+          const prevLen = prevLine ? prevLine.code.trim().length + 1 : 0;
+          document.getElementById("ai-code-stream").innerHTML = `${highlightSnippet(snippet, prevLen + activeChars, null)}<span class="vsc-cursor"></span>`;
+          const words = activeEntry.words || [];
+          document.getElementById("ai-lyric-caption").innerHTML = words.length
+            ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.25};color:${w.emphasis && t >= w.start ? "var(--accent)" : "var(--text)"};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title);
+          document.getElementById("ai-toks").textContent = `● ${Math.round(38 + energy * 45 + pulse * 15)} tok/s`;
+          document.getElementById("ai-time").textContent = fmtTime(t);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.028).toFixed(4));
+
+        } else if (activeVariant === "spotify-code-card") {
+          const deg = (t * (manifest.audio_analysis.bpm / 60) * 32) % 360;
+          document.getElementById("sp-vinyl").style.transform = `rotate(${deg.toFixed(1)}deg) scale(${(1 + pulse * 0.06).toFixed(3)})`;
+          const words = activeEntry.words || [];
+          document.getElementById("sp-lyric-main").innerHTML = words.length
+            ? words.map((w) => {
+                const spoken = t >= w.start;
+                const hi = w.emphasis && spoken ? "sp-hi" : "";
+                return `<span class="${hi}" style="opacity:${spoken ? 1 : 0.28};">${escapeHtml(w.text)}</span>`;
+              }).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title);
+          document.getElementById("sp-code-pill").innerHTML = `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`;
+          const pct = clamp01((t - clipStart) / Math.max(1, clipEnd - clipStart)) * 100;
+          document.getElementById("sp-bar-fill").style.width = `${pct.toFixed(1)}%`;
+          document.getElementById("sp-t-curr").textContent = fmtTime(t);
+          document.getElementById("sp-t-end").textContent = fmtTime(clipEnd);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.025).toFixed(4));
         }
       }
 
@@ -582,6 +717,10 @@
         document.getElementById("matrix-telemetry").textContent = `${bpmLabel} • LOCKED`;
         document.getElementById("nb-title").textContent = `${slug}.ipynb — Kernel: TypeScript`;
         document.getElementById("nb-bpm").textContent = `● ${bpmLabel}`;
+        document.getElementById("api-endpoint").textContent = `https://api.lytune.dev/v1/${slug}`;
+        document.getElementById("tl-meta").textContent = `${slug}.git • ${bpmLabel}`;
+        document.getElementById("sp-title").textContent = manifest.track.title;
+        document.getElementById("sp-artist").textContent = manifest.track.artist;
 
         audioEl.src = `./${manifest.track.audio_file}`;
         window.__LYRIC_STUDIO__ = { ready: true, seekTo(timeSec) { renderFrame(timeSec); } };

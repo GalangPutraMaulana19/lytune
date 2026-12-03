@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Lytune monochrome white mark">
+  <title>Lytune</title>
+  <path d="M44 58 L62 44 L76 44 L76 180 L202 180 C207.5 180 212 184.5 212 190 L212 202 C212 207.5 207.5 212 202 212 L54 212 C48.5 212 44 207.5 44 202 Z" fill="#f8fafc"/>
+  <rect x="100" y="112" width="28" height="52" rx="8" fill="#f8fafc"/>
+  <rect x="142" y="52" width="28" height="112" rx="8" fill="#f8fafc"/>
+  <rect x="184" y="88" width="28" height="76" rx="8" fill="#f8fafc"/>
+</svg>

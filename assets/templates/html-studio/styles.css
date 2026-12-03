@@ -4,7 +4,7 @@
   --text: #e2e8f0;
   --accent: #38bdf8;
   --secondary-accent: #f472b6;
-  --muted: #5c6f84;
+  --muted: #94a3b8;
   --syn-kw: #f472b6;
   --syn-fn: #4ade80;
   --syn-id: #fde047;
@@ -116,7 +116,11 @@ body.variant-git-diff-story #host-diff,
 body.variant-terminal-cli-stream #host-cli,
 body.variant-chat-compiler-split #host-split,
 body.variant-matrix-hacker-hud #host-matrix,
-body.variant-notebook-markdown #host-notebook {
+body.variant-notebook-markdown #host-notebook,
+body.variant-api-postman-response #host-api,
+body.variant-git-blame-timeline #host-timeline,
+body.variant-ai-chat-prompt #host-aichat,
+body.variant-spotify-code-card #host-spotify {
   display: block;
 }
 
@@ -491,6 +495,277 @@ body.variant-notebook-markdown #host-notebook {
   color: var(--accent);
   font-style: italic;
 }
+
+/* =========================================================
+   VARIANT 7: API POSTMAN / JSON RESPONSE INSPECTOR
+   ========================================================= */
+.api-shell {
+  width: 100%;
+  height: 100%;
+  padding: 120px 44px 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+  perspective: 1100px;
+}
+.api-url-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
+  font-size: 18px;
+}
+.api-method {
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 800;
+  font-size: 15px;
+}
+.api-status-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--muted);
+  padding: 0 6px;
+}
+.api-status-ok { color: #4ade80; font-weight: 700; }
+.api-body-card {
+  border-radius: 18px;
+  padding: 30px 28px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border: 1px solid color-mix(in srgb, var(--secondary-accent) 34%, transparent);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+  font-size: 24px;
+  line-height: 1.58;
+  white-space: pre-wrap;
+  word-break: break-word;
+  transform: rotateY(var(--cam-ry)) rotateX(var(--cam-rx)) scale(var(--cam-scale));
+}
+
+/* =========================================================
+   VARIANT 8: GIT BLAME / COMMIT GRAPH TIMELINE
+   ========================================================= */
+.timeline-shell {
+  width: 100%;
+  height: 100%;
+  padding: 115px 46px 195px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+  transform: scale(var(--cam-scale));
+}
+.git-branch-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  font-size: 15px;
+}
+.git-head-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+.git-graph-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 20px;
+  position: relative;
+  padding-left: 34px;
+}
+.git-graph-rail {
+  position: absolute;
+  left: 11px;
+  top: 12px;
+  bottom: 12px;
+  width: 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, transparent, var(--secondary-accent), var(--accent));
+}
+.git-node-card {
+  position: relative;
+  padding: 20px 24px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  opacity: 0.48;
+}
+.git-node-card.curr {
+  opacity: 1;
+  border-color: var(--accent);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 28px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.git-node-dot {
+  position: absolute;
+  left: -31px;
+  top: 26px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--muted);
+  border: 3px solid var(--bg);
+}
+.git-node-card.curr .git-node-dot {
+  background: var(--accent);
+  box-shadow: 0 0 18px var(--accent);
+}
+.git-sha { font-size: 14px; color: var(--secondary-accent); margin-right: 10px; font-weight: 700; }
+.git-msg { font-family: var(--accent-font); font-size: 32px; font-weight: 700; margin: 6px 0 8px; line-height: 1.2; }
+.git-subcode { font-size: 18px; opacity: 0.9; }
+
+/* =========================================================
+   VARIANT 9: AI CODING AGENT STREAM
+   ========================================================= */
+.aichat-shell {
+  width: 100%;
+  height: 100%;
+  padding: 115px 44px 195px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+  transform: scale(var(--cam-scale));
+}
+.ai-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  color: var(--muted);
+  padding: 0 6px;
+}
+.ai-user-bubble {
+  align-self: flex-end;
+  max-width: 88%;
+  padding: 18px 24px;
+  border-radius: 20px 20px 6px 20px;
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  font-family: var(--accent-font);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ai-assistant-card {
+  border-radius: 20px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border: 1px solid color-mix(in srgb, var(--secondary-accent) 36%, transparent);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+}
+.ai-card-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 22px;
+  background: rgba(0, 0, 0, 0.32);
+  font-size: 14px;
+  color: var(--accent);
+}
+.ai-code-stream {
+  padding: 28px 24px;
+  font-size: 25px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.ai-lyric-caption {
+  padding: 18px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--accent-font);
+  font-size: 38px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* =========================================================
+   VARIANT 10: SPOTIFY LIQUID GLASS + FLOATING CODE PILL
+   ========================================================= */
+.spotify-shell {
+  width: 100%;
+  height: 100%;
+  padding: 120px 48px 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 26px;
+  transform: scale(var(--cam-scale));
+}
+.sp-vinyl-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.sp-vinyl {
+  width: 186px;
+  height: 186px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center, var(--bg) 0 22%, var(--accent) 23% 26%, #111827 27% 44%, rgba(255,255,255,0.08) 45% 46%, #0b0f19 47% 72%, color-mix(in srgb, var(--secondary-accent) 40%, #0b0f19) 73% 100%);
+  border: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 0 55px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.sp-track-info { text-align: center; }
+.sp-title { font-family: var(--accent-font); font-size: 30px; font-weight: 800; }
+.sp-artist { font-size: 16px; color: var(--muted); margin-top: 4px; }
+.sp-glass-card {
+  width: 100%;
+  padding: 40px 32px;
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--surface) 62%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(22px);
+  text-align: center;
+  box-shadow: 0 26px 80px rgba(0, 0, 0, 0.55);
+}
+.sp-lyric-main {
+  font-family: var(--accent-font);
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.sp-lyric-main .sp-hi {
+  color: var(--accent);
+  text-shadow: 0 0 26px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.sp-code-pill {
+  width: 100%;
+  padding: 18px 22px;
+  border-radius: 14px;
+  background: rgba(5, 8, 16, 0.78);
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent);
+  font-size: 20px;
+  text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sp-progress-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sp-bar { width: 100%; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.sp-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--secondary-accent)); }
+.sp-times { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
 
 .play-overlay { position: fixed; bottom: 24px; right: 24px; z-index: 20; }
 body.render-mode .play-overlay { display: none; }
