@@ -261,7 +261,7 @@ def prepare_project(
     sync_cmd = [sys.executable, str(ROOT / "scripts/sync_lyrics.py"), str(manifest_path), "--repace"]
     if whisper_sync:
         sync_cmd += ["--whisper-align", "--audio", str(audio_path), "--model", whisper_model]
-    run_step(sync_cmd)
+    sync_out = run_step(sync_cmd)
     run_step([sys.executable, str(ROOT / "scripts/validate_manifest.py"), str(manifest_path)])
 
     if progress is not None:
@@ -279,9 +279,15 @@ def prepare_project(
     c1 = manifest["track"]["clip_end"]
     bpm = manifest["audio_analysis"]["bpm"]
     n_lines = len(manifest.get("lyrics", []))
+    note = ""
+    if n_lines == 0 and whisper_sync:
+        for ln in sync_out.splitlines():
+            if "[whisper]" in ln:
+                note = f" | {ln.replace('[whisper]', '').strip()}"
+                break
     status = (
         f"Ready: {final_artist} - {final_title} | {bpm} BPM | {n_lines} lines | "
-        f"{c0:.1f}s -> {c1:.1f}s ({c1 - c0:.1f}s)"
+        f"{c0:.1f}s -> {c1:.1f}s ({c1 - c0:.1f}s){note}"
     )
     return str(audio_path), manifest_to_rows(manifest), status
 

@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import difflib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -131,6 +132,16 @@ def _transcribe_with_faster_whisper(audio_path: Path, model_size: str, dev: str,
             spoken_words.append(item)
             seg_words.append({"text": wt, "start": ws, "end": we, "emphasis": len(wt) >= 6})
         txt = getattr(seg, "text", "").strip()
+        if txt and not seg_words:
+            toks = txt.split()
+            st = max(0.0, round(float(getattr(seg, "start", 0.0)), 3))
+            en = max(st + 0.35, round(float(getattr(seg, "end", st + 0.5)), 3))
+            step = (en - st) / max(1, len(toks))
+            for i, tok in enumerate(toks):
+                ws = round(st + i * step, 3)
+                we = round(max(ws + 0.05, st + (i + 1) * step), 3)
+                spoken_words.append({"word": tok.lower(), "text": tok, "start": ws, "end": we})
+                seg_words.append({"text": tok, "start": ws, "end": we, "emphasis": len(tok) >= 6})
         if txt and seg_words:
             seg_lines.append({
                 "start": round(seg_words[0]["start"], 3),
@@ -140,6 +151,25 @@ def _transcribe_with_faster_whisper(audio_path: Path, model_size: str, dev: str,
                 "words": seg_words,
             })
     return spoken_words, seg_lines
+
+
+def _cuda_env() -> dict[str, str]:
+    """Build subprocess env with pip-bundled nvidia/*/lib paths in LD_LIBRARY_PATH on Linux."""
+    env = os.environ.copy()
+    if sys.platform.startswith("linux"):
+        extra: list[str] = []
+        for sp in sys.path:
+            if not sp:
+                continue
+            nv_root = Path(sp) / "nvidia"
+            if nv_root.is_dir():
+                for lib_dir in nv_root.glob("*/lib"):
+                    if lib_dir.is_dir():
+                        extra.append(str(lib_dir))
+        if extra:
+            prev = env.get("LD_LIBRARY_PATH", "")
+            env["LD_LIBRARY_PATH"] = ":".join(extra + ([prev] if prev else []))
+    return env
 
 
 def _transcribe_cuda_isolated(audio_path: Path, model_size: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -157,6 +187,7 @@ def _transcribe_cuda_isolated(audio_path: Path, model_size: str) -> tuple[list[d
             ],
             capture_output=True,
             text=True,
+            env=_cuda_env(),
         )
         if res.returncode != 0 or not out_json.exists():
             err = (res.stderr or res.stdout or f"exit code {res.returncode}").strip()
@@ -338,7 +369,7 @@ def main() -> int:
             print("[sync] Whisper forced alignment completed.")
             modified = True
         else:
-            print("[warn] Whisper alignment skipped; continuing with existing timings.", file=sys.stderr)
+            print("[whisper] Skipped or no vocals detected; keeping existing timings.")
 
     if args.repace:
         repace_vocals(manifest)
