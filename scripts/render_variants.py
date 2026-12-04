@@ -15,6 +15,8 @@ Example:
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -31,6 +33,46 @@ DEFAULT_COMBOS = [
     "git-blame-timeline:lofi-cassette",
     "ai-chat-prompt:vaporwave-crt",
     "spotify-code-card:liquid-glass",
+    "vim-neovim-zen:vscode-catppuccin",
+    "docker-ci-pipeline:vscode-neon-tokyo",
+    "sql-database-query:vscode-nord-frost",
+    "debugger-stacktrace:vscode-dracula",
+    "macos-spotlight-cmd:liquid-glass",
+    "bsod-kernel-panic:cyberpunk-glitch",
+    "slack-dev-thread:vscode-monokai-pro",
+    "audio-oscilloscope-ide:vaporwave-crt",
+    "kanban-sprint-board:editorial-film",
+    "retro-bios-boot:vscode-gruvbox",
+    "chrome-devtools-network:vscode-neon-tokyo",
+    "kubernetes-pod-monitor:code-terminal",
+    "figma-design-inspect:liquid-glass",
+    "regex-live-matcher:vscode-dracula",
+    "htop-system-monitor:vscode-gruvbox",
+    "github-contrib-heatmap:vscode-catppuccin",
+    "markdown-docs-preview:editorial-film",
+    "apple-music-code-stage:liquid-glass",
+    "hex-memory-dumper:cyberpunk-glitch",
+    "circuit-pcb-trace:vscode-nord-frost",
+    "npm-package-installer:vscode-monokai-pro",
+    "websocket-packet-sniffer:vscode-neon-tokyo",
+    "swagger-openapi-spec:vscode-catppuccin",
+    "cassette-tape-deck:lofi-cassette",
+    "shader-audio-orb:vaporwave-crt",
+    "redis-cache-monitor:vscode-dracula",
+    "terraform-plan-diff:vscode-catppuccin",
+    "blender-node-graph:cyberpunk-glitch",
+    "ascii-donut-terminal:code-terminal",
+    "polaroid-exif-frame:editorial-film",
+    "drum-machine-sequencer:lofi-cassette",
+    "stock-ticker-bloomberg:vscode-gruvbox",
+    "macos-notification-stack:liquid-glass",
+    "github-pr-checks:vscode-neon-tokyo",
+    "gameboy-pixel-hud:vscode-gruvbox",
+    "ssh-server-motd:vscode-nord-frost",
+    "piano-roll-midi:vaporwave-crt",
+    "qr-matrix-badge:vscode-monokai-pro",
+    "browser-console-repl:vscode-dracula",
+    "zen-typewriter-minimal:editorial-film",
 ]
 
 
@@ -50,17 +92,28 @@ def main() -> int:
     parser.add_argument("--height", type=int, default=1920)
     parser.add_argument("--fps", type=int, default=30)
     parser.add_argument("--max-duration", type=float, default=30.0)
+    parser.add_argument("--workers", type=int, default=1, help="Number of parallel variant workers (default: 1).")
     parser.add_argument("--keyframes-only", action="store_true", help="Export QA keyframes per combo instead of MP4s.")
     args = parser.parse_args()
 
     render_script = Path(__file__).resolve().parent / "render_html_to_mp4.py"
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
+    # Copy themes.json once up-front to avoid parallel file-copy races
+    themes_src = Path(__file__).resolve().parent.parent / "assets" / "themes.json"
+    if themes_src.exists():
+        shutil.copy2(themes_src, args.studio_dir / "themes.json")
+
+    valid_combos: list[tuple[str, str]] = []
     for combo in args.combos:
         if ":" not in combo:
             print(f"[warn] Skipping invalid combo '{combo}' (expected variant:theme)", file=sys.stderr)
             continue
-        variant, theme = combo.split(":", 1)
+        v, t = combo.split(":", 1)
+        valid_combos.append((v, t))
+
+    def compile_one(item: tuple[str, str]) -> None:
+        variant, theme = item
         out_target = (
             args.out_dir / f"{variant}__{theme}"
             if args.keyframes_only
@@ -85,7 +138,15 @@ def main() -> int:
             cmd.append("--keyframes-only")
         subprocess.run(cmd, check=True)
 
-    print(f"\n[done] Compiled {len(args.combos)} variant(s) -> {args.out_dir}", flush=True)
+    workers = max(1, int(args.workers))
+    if workers == 1:
+        for item in valid_combos:
+            compile_one(item)
+    else:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+            list(pool.map(compile_one, valid_combos))
+
+    print(f"\n[done] Compiled {len(valid_combos)} variant(s) -> {args.out_dir}", flush=True)
     return 0
 
 

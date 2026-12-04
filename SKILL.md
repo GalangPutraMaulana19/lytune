@@ -1,7 +1,7 @@
 ---
 name: lyric-code-studio
 description: >-
-  Generate code-driven music and lyric video content (Reels/TikTok 9:16, YouTube 16:9, Square 1:1, or interactive web players) locally or on Google Colab from a local audio file (.mp3/.wav/.flac/.m4a) OR by searching for a song title and artist automatically. Supports 10 distinct code-lyric visual variants (VS Code Cinema 3D macro, Git Diff Story, Terminal CLI Stream, Split Code+Kinetic Output, Matrix CRT HUD, Jupyter Notebook Editorial, API Postman JSON, Git Commit Timeline, AI Coding Agent Stream, Liquid Glass Vinyl+Code) × 12 curated color themes, Whisper/offset vocal sync calibration, and lightweight 30-second default compilation. Make sure to use this skill whenever the user asks to create music/song content using code, coding-themed lyric videos, kinetic typography edits, audio visualizers, or wants to turn an MP3 or song title into a stylized programmed video.
+  Generate code-driven music and lyric video content (Reels/TikTok 9:16, YouTube 16:9, Square 1:1, or interactive web players) locally or on Google Colab from a local audio file (.mp3/.wav/.flac/.m4a) OR by searching for a song title and artist automatically. Supports 50 distinct code-lyric visual variants × 12 curated color themes (600 combinations), CDP-accelerated rendering, Whisper/offset vocal sync calibration, and lightweight 30-second default compilation. Make sure to use this skill whenever the user asks to create music/song content using code, coding-themed lyric videos, kinetic typography edits, audio visualizers, or wants to turn an MP3 or song title into a stylized programmed video.
 ---
 
 # Lytune — Lyric Code Studio
@@ -27,9 +27,9 @@ This skill is designed to be **flexible**: run it locally (Windows/macOS/Linux),
    - **Lightweight Default**: `--clip-duration 30` (auto-selects the highest-energy 30s chorus highlight so compiling stays fast). Pass `--clip-duration 0` for the full track, or `--clip-start` / `--clip-end` for an exact window.
    - **Aspect Ratios**: `9:16` (`1080x1920`, Reels/TikTok/Shorts), `16:9` (`1920x1080`, YouTube), `1:1` (`1080x1080`, Feed).
 
-4. **Visual Variant × Theme Pairing (10 Variants × 12 Themes = 120 Combinations)**:
+4. **Visual Variant × Theme Pairing (50 Variants × 12 Themes = 600 Combinations)**:
    - Mix and match freely—or customize colors/fonts/code language (`ts`, `py`, `rs`, `bash`) directly in `song_manifest.json`!
-   - **10 Visual Variants (`assets/variants.json`)**:
+   - **50 Visual Variants (`assets/variants.json`)**:
      - `vscode-cinema` — Full-bleed VS Code workspace with 3D macro gimbal camera tracking character-by-character typing, phosphor OLED syntax glow, inline error/ok diagnostics, and zoomed-out `git push` terminal outro.
      - `git-diff-story` — Code-review PR Diff (`- old feelings` red strikethrough vs `+ new realizations` green added lines) with 3D macro camera glide.
      - `terminal-cli-stream` — Live `zsh/tmux` terminal streaming lyric commands/stdout logs with animated ASCII progress & amplitude bars.
@@ -40,6 +40,46 @@ This skill is designed to be **flexible**: run it locally (Windows/macOS/Linux),
      - `git-blame-timeline` — Vertical glowing Git branch graph (`HEAD -> main`) rendering each lyric as a commit node with short SHA hash.
      - `ai-chat-prompt` — AI coding assistant thread with user prompt bubble, streaming code block, and live `tok/s` counter.
      - `spotify-code-card` — Frosted liquid glass player card with BPM-synced spinning vinyl ring, word-highlighted lyrics, and floating code pill.
+     - `vim-neovim-zen` — Minimalist Neovim buffer with relative line numbers, modal block cursor, floating lyric banner, and two-row lualine bar.
+     - `docker-ci-pipeline` — Multi-stage CI/CD pipeline runner with 4-step live stepper, scrolling build logs, and progress bar.
+     - `sql-database-query` — Live-typing SQL query paired with an interactive result table, highlighted active row, and energy meter.
+     - `debugger-stacktrace` — IDE step-debugger paused at lyric breakpoints with live watch locals and synchronized call-stack frames.
+     - `macos-spotlight-cmd` — Frosted-glass Spotlight/Raycast command palette with word-highlighted lyric query and live action code.
+     - `bsod-kernel-panic` — Theme-adaptive kernel panic crash screen with chromatic glitch lyric headlines and deterministic core-dump bar.
+     - `slack-dev-thread` — Engineering channel thread with avatar chips, lyric messages, embedded code blocks, and beat-reactive reactions.
+     - `audio-oscilloscope-ide` — Dual-trace harmonic oscilloscope and 32-band spectrum canvas paired with bold lyrics and live code.
+     - `kanban-sprint-board` — Linear-style sprint issue card with priority badge, live-typed code snippet, and 3-column lane tracker.
+     - `retro-bios-boot` — Double-bordered CRT Award BIOS screen with POST diagnostics (`[ OK ]`/`[LOAD]`) and thick block cursor.
+     - `chrome-devtools-network` — DevTools Network waterfall with staggered timing bars and live payload/code preview.
+     - `kubernetes-pod-monitor` — Kubernetes `k9s` cluster monitor with live pod status table and streaming `kubectl logs -f`.
+     - `figma-design-inspect` — Figma selection canvas with corner handles, redline dimensions, and Dev Mode code inspect drawer.
+     - `regex-live-matcher` — Regex101 live debugger highlighting matched lyric tokens in glowing pills alongside captured groups.
+     - `htop-system-monitor` — Linux `htop` ASCII telemetry meters (`CPU0`, `CPU1`, `BEAT`, `SYNC`) and active process table.
+     - `github-contrib-heatmap` — Deterministic 16×7 beat-reactive GitHub contribution grid and pinned lyric commit card.
+     - `markdown-docs-preview` — Dual-pane MDX source above warm editorial serif rendered preview and hairline progress bar.
+     - `apple-music-code-stage` — Full-bleed kinetic focus lyrics with softly faded neighbor lines and bottom floating code pill.
+     - `hex-memory-dumper` — Hex editor decoding lyric characters into live hex offsets, byte pairs, ASCII, and disassembly opcodes.
+     - `circuit-pcb-trace` — Deterministic 45° PCB copper traces and beat signal pulses routing into a central lyric microchip.
+     - `npm-package-installer` — CLI dependency tree resolving each lyric phrase as an installed `@lytune/...` package node.
+     - `websocket-packet-sniffer` — Bidirectional WebSocket inspector alternating `▲ OUT` / `▼ IN` frames and expanded payload view.
+     - `swagger-openapi-spec` — Interactive GraphQL / OpenAPI playground with live query editor and glowing `200 OK` lyric response.
+     - `cassette-tape-deck` — Retro analog cassette deck with BPM-synced spinning reels, 16-bar VU meter, and code strip.
+     - `shader-audio-orb` — Concentric audio-reactive wireframe orb with radial beat spikes on canvas and floating code pill.
+     - `redis-cache-monitor` — Redis CLI monitor with hit-rate telemetry, active key/TTL inspection, and streaming `MONITOR` commands.
+     - `terraform-plan-diff` — Infrastructure-as-code plan rendering each lyric as a live-typed HCL resource block.
+     - `blender-node-graph` — Shader node graph with glowing cubic Bézier wires connecting Audio, Lyric Shader, and Code nodes.
+     - `ascii-donut-terminal` — Deterministic 3D ASCII torus rotating to BPM and energy alongside bold lyrics and code.
+     - `polaroid-exif-frame` — 35mm darkroom matte card pairing editorial serif lyrics with EXIF telemetry and code strip.
+     - `drum-machine-sequencer` — Hardware TR-808 4×16 beat-synced step sequencer with sweeping playhead and LCD lyric screen.
+     - `stock-ticker-bloomberg` — Quant ticker dashboard with live energy area sparkline, order-book ticks, and code formula.
+     - `macos-notification-stack` — Lockscreen clock with stacked frosted-glass notification cards expanding the active lyric and code.
+     - `github-pr-checks` — GitHub PR merge card tracking 4 live CI status checks and typing implementation code.
+     - `gameboy-pixel-hud` — Retro 8-bit RPG HUD with HP/MP bars, dialogue box, and `[EQUIP CODE]` panel.
+     - `ssh-server-motd` — Remote SSH login banner with system MOTD stats, featured lyric quote, and live shell prompt.
+     - `piano-roll-midi` — DAW MIDI piano roll scrolling deterministic notes across a glowing playhead + live code.
+     - `qr-matrix-badge` — Cybernetic pass card with deterministic 11×11 data matrix hashed from each lyric line.
+     - `browser-console-repl` — Interactive browser console REPL alternating evaluated code inputs and lyric string outputs.
+     - `zen-typewriter-minimal` — Ultra-minimal Swiss layout with generous whitespace, hairline progress bar, and quiet code line.
    - **12 Theme Palettes (`assets/themes.json`)**:
      - Dev/IDE: `vscode-neon-tokyo`, `vscode-catppuccin`, `vscode-dracula`, `vscode-gruvbox`, `vscode-nord-frost`, `vscode-monokai-pro`, `code-terminal`.
      - Artistic Mood: `cyberpunk-glitch`, `editorial-film`, `liquid-glass`, `vaporwave-crt`, `lofi-cassette`.
@@ -136,9 +176,9 @@ For React/TypeScript video codebases instead of HTML5 Studio, use `assets/templa
 | [references/architecture.md](./references/architecture.md) | `song_manifest.json` contract & pipeline architecture |
 | [references/visual-direction-matrix.md](./references/visual-direction-matrix.md) | Mapping song mood/BPM/genre to variants & palettes |
 | [references/typography-pairing.md](./references/typography-pairing.md) | Font pairings, sizing, and 9:16 / 16:9 safe zones |
-| [references/engine-html-canvas.md](./references/engine-html-canvas.md) | Customizing the 6-variant HTML Studio renderer |
+| [references/engine-html-canvas.md](./references/engine-html-canvas.md) | Customizing the 50-variant HTML Studio renderer |
 | [references/engine-remotion.md](./references/engine-remotion.md) | Building modular Remotion React compositions |
 | [references/troubleshooting.md](./references/troubleshooting.md) | Fixing sync drift, Colab/Linux sandbox flags, fonts, or clipping |
-| `assets/variants.json` & `assets/themes.json` | Catalog of 6 visual variants & 12 curated color themes |
+| `assets/variants.json` & `assets/themes.json` | Catalog of 50 visual variants & 12 curated color themes |
 | `assets/manifest.schema.json` | JSON Schema validated by `scripts/validate_manifest.py` |
 | `examples/sample-manifest-code-lofi.json` | Reference manifest with `code_line` & `diagnostic` fields |

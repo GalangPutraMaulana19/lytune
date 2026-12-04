@@ -306,24 +306,36 @@ def load_theme_preset(theme_id: str, themes_file: Path) -> dict[str, Any]:
 
 
 def find_best_clip_window(envelope: list[dict[str, float]], duration: float, clip_duration: float = 30.0) -> tuple[float, float]:
-    """Select the highest-energy window of length `clip_duration` (default 30s) for fast compiles."""
+    """Select the highest-energy window of length `clip_duration` (default 30s) in O(N) time."""
     if clip_duration <= 0 or duration <= clip_duration + 0.5:
         return 0.0, round(duration, 3)
     if not envelope:
         start = max(0.0, (duration - clip_duration) * 0.35)
         return round(start, 3), round(min(duration, start + clip_duration), 3)
 
+    n = len(envelope)
+    pts = envelope if all(envelope[i]["t"] <= envelope[i + 1]["t"] for i in range(n - 1)) else sorted(envelope, key=lambda p: p["t"])
+    prefix = [0.0] * (n + 1)
+    for i, p in enumerate(pts):
+        prefix[i + 1] = prefix[i] + p["e"]
+
     best_start = 0.0
     best_score = -1.0
-    step = 1.0
+    lo = 0
+    hi = 0
     t = 0.0
     while t + clip_duration <= duration:
-        pts = [p["e"] for p in envelope if t <= p["t"] <= t + clip_duration]
-        score = (sum(pts) / len(pts)) if pts else 0.0
+        end_t = t + clip_duration
+        while lo < n and pts[lo]["t"] < t:
+            lo += 1
+        while hi < n and pts[hi]["t"] <= end_t:
+            hi += 1
+        cnt = hi - lo
+        score = ((prefix[hi] - prefix[lo]) / cnt) if cnt > 0 else 0.0
         if score > best_score:
             best_score = score
             best_start = t
-        t += step
+        t += 1.0
     return round(best_start, 3), round(min(duration, best_start + clip_duration), 3)
 
 

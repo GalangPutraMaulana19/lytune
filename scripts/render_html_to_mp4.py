@@ -13,6 +13,7 @@ for visual QA before committing to a full 60fps video render.
 from __future__ import annotations
 
 import argparse
+import base64
 import functools
 import http.server
 import json
@@ -22,6 +23,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from pathlib import Path
 
 
@@ -55,6 +57,10 @@ def main() -> int:
     parser.add_argument("--variant", type=str, default="", help="Override visual variant via URL query.")
     parser.add_argument("--theme", type=str, default="", help="Override theme palette via URL query.")
     parser.add_argument("--max-duration", type=float, default=30.0, help="Cap render length in seconds (default 30s; 0 = uncapped).")
+    parser.add_argument("--preset", type=str, default="fast", help="FFmpeg libx264 preset (default: fast).")
+    parser.add_argument("--crf", type=int, default=18, help="FFmpeg libx264 CRF quality (default: 18).")
+    parser.add_argument("--jpeg-quality", type=int, default=92, help="JPEG capture quality 1-100 (default: 92).")
+    parser.add_argument("--no-cdp", action="store_true", help="Disable Chromium CDP fast capture and use Playwright screenshot().")
     parser.add_argument("--keyframes-only", action="store_true", help="Only capture 5 representative PNG keyframes for QA.")
     parser.add_argument("--lossless-png", action="store_true", help="Use temp PNG files instead of fast in-memory JPEG pipe.")
     args = parser.parse_args()
@@ -91,13 +97,14 @@ def main() -> int:
     url = f"http://127.0.0.1:{port}/index.html?{'&'.join(q)}"
 
     try:
+        t_start = time.perf_counter()
         with sync_playwright() as p:
             launch_args = []
             if sys.platform != "win32":
                 launch_args = ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"]
             browser = p.chromium.launch(headless=True, args=launch_args)
             page = browser.new_page(viewport={"width": args.width, "height": args.height}, device_scale_factor=1)
-            page.goto(url, wait_until="networkidle")
+            page.goto(url, wait_until="domcontentloaded")
             page.wait_for_function("() => window.__LYRIC_STUDIO__ && window.__LYRIC_STUDIO__.ready === true")
             page.evaluate("() => document.fonts.ready")
 
@@ -112,9 +119,10 @@ def main() -> int:
                     ("05_scene_e", clip_start + clip_duration * 0.75),
                 ]
                 for label, t in samples:
-                    page.evaluate(f"() => window.__LYRIC_STUDIO__.seekTo({t:.4f})")
+                    page.evaluate("t => window.__LYRIC_STUDIO__.seekTo(t)", t)
                     page.screenshot(path=str(out_dir / f"{label}.png"))
-                print(f"Exported {len(samples)} QA keyframes -> {out_dir}", flush=True)
+                elapsed = time.perf_counter() - t_start
+                print(f"Exported {len(samples)} QA keyframes in {elapsed:.2f}s -> {out_dir}", flush=True)
                 browser.close()
                 return 0
 
@@ -126,7 +134,7 @@ def main() -> int:
                     tmp_path = Path(tmp_dir)
                     for frame_idx in range(total_frames):
                         t = clip_start + (frame_idx / args.fps)
-                        page.evaluate(f"() => window.__LYRIC_STUDIO__.seekTo({t:.4f})")
+                        page.evaluate("t => window.__LYRIC_STUDIO__.seekTo(t)", t)
                         page.screenshot(path=str(tmp_path / f"frame_{frame_idx:06d}.png"))
                         if frame_idx % (args.fps * 5) == 0:
                             pct = (frame_idx / max(1, total_frames)) * 100
@@ -137,18 +145,25 @@ def main() -> int:
                         "-i", str(tmp_path / "frame_%06d.png"),
                         "-ss", f"{clip_start:.3f}", "-t", f"{clip_duration:.3f}",
                         "-i", str(args.audio),
-                        "-c:v", "libx264", "-preset", "medium", "-crf", "16",
+                        "-c:v", "libx264", "-preset", args.preset, "-crf", str(args.crf),
                         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k", "-shortest",
                         str(args.out),
                     ]
                     subprocess.run(ffmpeg_cmd, check=True)
             else:
+                cdp = None
+                if not args.no_cdp:
+                    try:
+                        cdp = page.context.new_cdp_session(page)
+                    except Exception:
+                        cdp = None
+
                 ffmpeg_cmd = [
                     "ffmpeg", "-y",
                     "-f", "image2pipe", "-vcodec", "mjpeg", "-framerate", str(args.fps), "-i", "-",
                     "-ss", f"{clip_start:.3f}", "-t", f"{clip_duration:.3f}",
                     "-i", str(args.audio),
-                    "-c:v", "libx264", "-preset", "medium", "-crf", "17",
+                    "-c:v", "libx264", "-preset", args.preset, "-crf", str(args.crf),
                     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k", "-shortest",
                     str(args.out),
                 ]
@@ -156,8 +171,12 @@ def main() -> int:
                 assert proc.stdin is not None
                 for frame_idx in range(total_frames):
                     t = clip_start + (frame_idx / args.fps)
-                    page.evaluate(f"() => window.__LYRIC_STUDIO__.seekTo({t:.4f})")
-                    frame_bytes = page.screenshot(type="jpeg", quality=94)
+                    page.evaluate("t => window.__LYRIC_STUDIO__.seekTo(t)", t)
+                    if cdp is not None:
+                        res = cdp.send("Page.captureScreenshot", {"format": "jpeg", "quality": args.jpeg_quality})
+                        frame_bytes = base64.b64decode(res["data"])
+                    else:
+                        frame_bytes = page.screenshot(type="jpeg", quality=args.jpeg_quality)
                     proc.stdin.write(frame_bytes)
                     if frame_idx % (args.fps * 5) == 0:
                         pct = (frame_idx / max(1, total_frames)) * 100
@@ -168,7 +187,8 @@ def main() -> int:
                 if ret != 0:
                     raise subprocess.CalledProcessError(ret, ffmpeg_cmd)
 
-            print(f"Rendered final video -> {args.out}", flush=True)
+            elapsed = max(0.001, time.perf_counter() - t_start)
+            print(f"Rendered final video ({total_frames} frames in {elapsed:.2f}s, {total_frames / elapsed:.1f} fps) -> {args.out}", flush=True)
     finally:
         server.shutdown()
 

@@ -6,10 +6,6 @@
   <title>Lytune — Multi-Variant Code-Lyric Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=DM+Sans:wght@500;700&family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Mono:wght@500;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;600;800&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Orbitron:wght@700;900&family=Oswald:wght@700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@600;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&family=VT323&display=swap"
-    rel="stylesheet"
-  />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -193,6 +189,632 @@
     </div>
   </div>
 
+  <!-- VARIANT 11: NEOVIM MODAL ZEN -->
+  <div class="variant-host" id="host-neovim">
+    <div class="neovim-shell">
+      <div class="nvim-bufferline">
+        <div class="nvim-tab active"><span class="nvim-icon"></span><span id="nvim-tab">track.ts</span><span class="nvim-dot">●</span></div>
+        <div class="nvim-tab"><span></span><span>feelings.d.ts</span></div>
+        <div class="nvim-bpm" id="nvim-bpm">120 BPM</div>
+      </div>
+      <div class="nvim-buffer" id="nvim-buffer"></div>
+      <div class="nvim-lyric-bar" id="nvim-lyric-bar"></div>
+      <div class="nvim-status">
+        <div class="nvim-lualine">
+          <span class="nvim-mode" id="nvim-mode">INSERT</span>
+          <span class="nvim-branch"> main</span>
+          <span class="nvim-file" id="nvim-file">src/track.ts</span>
+          <span class="nvim-pos" id="nvim-pos">1:1 • 0%</span>
+        </div>
+        <div class="nvim-cmd" id="nvim-cmd">:w | !lytune --sync</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 12: DOCKER / CI-CD PIPELINE -->
+  <div class="variant-host" id="host-cicd">
+    <div class="cicd-shell">
+      <div class="ci-header">
+        <div>
+          <div class="ci-workflow" id="ci-workflow">deploy / track.yml</div>
+          <div class="ci-sub" id="ci-sub">runner: ubuntu-24.04 • main</div>
+        </div>
+        <span class="ci-status" id="ci-status">● RUNNING</span>
+      </div>
+      <div class="ci-stepper" id="ci-stepper"></div>
+      <div class="ci-logs" id="ci-logs"></div>
+      <div class="ci-progress-card">
+        <div class="ci-progress-meta"><span id="ci-footer">Job 1/4</span><span id="ci-pct">0%</span></div>
+        <div class="ci-bar"><div class="ci-progress-fill" id="ci-progress-fill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 13: SQL DATABASE QUERY & RESULT TABLE -->
+  <div class="variant-host" id="host-sql">
+    <div class="sql-shell">
+      <div class="sql-header">
+        <span id="sql-conn">pg://lytune@localhost:5432/feelings</span>
+        <span id="sql-ms" style="color:var(--accent);">12 ms</span>
+      </div>
+      <div class="sql-query-card">
+        <div class="sql-query-label">QUERY.SQL</div>
+        <div class="sql-query" id="sql-query"></div>
+      </div>
+      <div class="sql-table-wrap">
+        <div class="sql-table-head">
+          <span>id</span><span>lyric</span><span>expression</span><span>amp</span>
+        </div>
+        <div class="sql-table-body" id="sql-table-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 14: LIVE DEBUGGER & WATCH PANEL -->
+  <div class="variant-host" id="host-debugger">
+    <div class="dbg-shell">
+      <div class="dbg-toolbar">
+        <span class="dbg-state" id="dbg-state">⏸ PAUSED ON BREAKPOINT</span>
+        <span class="dbg-actions">▶ ↷ ↓ ↑ ↻</span>
+        <span id="dbg-bpm" style="color:var(--accent);">120 BPM</span>
+      </div>
+      <div class="dbg-source" id="dbg-source"></div>
+      <div class="dbg-panels">
+        <div class="dbg-panel">
+          <div class="dbg-panel-title">WATCH &amp; LOCALS</div>
+          <div class="dbg-panel-body" id="dbg-watch"></div>
+        </div>
+        <div class="dbg-panel">
+          <div class="dbg-panel-title">CALL STACK</div>
+          <div class="dbg-panel-body" id="dbg-stack"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 15: MACOS SPOTLIGHT / RAYCAST COMMAND PALETTE -->
+  <div class="variant-host" id="host-spotlight">
+    <div class="spot-shell">
+      <div class="spot-modal">
+        <div class="spot-search-row">
+          <span class="spot-icon">⌘</span>
+          <div class="spot-input" id="spot-input"></div>
+          <span class="spot-bpm" id="spot-bpm">120 BPM</span>
+        </div>
+        <div class="spot-actions" id="spot-actions"></div>
+        <div class="spot-footer">
+          <span id="spot-meta">Lytune Palette</span>
+          <span>↵ Execute • ⌘K Actions</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 16: KERNEL PANIC / BSOD GLITCH CRASH -->
+  <div class="variant-host" id="host-panic">
+    <div class="panic-shell">
+      <div class="panic-top">
+        <div class="panic-sad">:(</div>
+        <div class="panic-code" id="panic-code">KERNEL_PANIC // EMOTION_OVERFLOW</div>
+      </div>
+      <div class="panic-hero" id="panic-hero"></div>
+      <div class="panic-codebox" id="panic-codebox"></div>
+      <div class="panic-dump-wrap">
+        <div class="panic-dump-label" id="panic-dump-label">DUMPING MEMORY... 0%</div>
+        <div class="panic-dump-bar"><div class="panic-dump-fill" id="panic-dump-fill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 17: SLACK / DISCORD DEV THREAD -->
+  <div class="variant-host" id="host-chat">
+    <div class="chat-shell">
+      <div class="chat-topbar">
+        <span class="chat-channel" id="chat-channel"># late-night-commits</span>
+        <span id="chat-bpm" style="color:var(--accent);">● 3 online • 120 BPM</span>
+      </div>
+      <div class="chat-messages" id="chat-messages"></div>
+      <div class="chat-composer">
+        <span class="chat-typing" id="chat-typing">dev is typing...</span>
+        <span class="chat-send">↵ Send</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 18: SYNTH OSCILLOSCOPE + LIVE CODE -->
+  <div class="variant-host" id="host-oscilloscope">
+    <div class="osc-shell">
+      <div class="osc-hud">
+        <span id="osc-title">SYNTH://TRACK</span>
+        <span id="osc-telemetry">120 BPM • 44.1kHz</span>
+      </div>
+      <div class="osc-scope-window">
+        <canvas id="osc-canvas"></canvas>
+      </div>
+      <div class="osc-lyric" id="osc-lyric"></div>
+      <div class="osc-code" id="osc-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 19: KANBAN / LINEAR ISSUE TRACKER -->
+  <div class="variant-host" id="host-kanban">
+    <div class="kanban-shell">
+      <div class="kb-header">
+        <span id="kb-board">LYT-SPRINT • Active Cycle</span>
+        <span id="kb-bpm" style="color:var(--accent);">120 BPM</span>
+      </div>
+      <div class="kb-card">
+        <div class="kb-card-top">
+          <span class="kb-key" id="kb-key">LYT-01</span>
+          <span class="kb-status" id="kb-status">● In Progress</span>
+          <span class="kb-priority" id="kb-priority">P1 High</span>
+        </div>
+        <div class="kb-title" id="kb-title"></div>
+        <div class="kb-code" id="kb-code"></div>
+        <div class="kb-meta" id="kb-meta"></div>
+      </div>
+      <div class="kb-lanes" id="kb-lanes"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 20: RETRO BIOS / POST BOOT SCREEN -->
+  <div class="variant-host" id="host-bios">
+    <div class="bios-shell">
+      <div class="bios-frame">
+        <div class="bios-header">
+          <span id="bios-header">LYTUNE AWARD BIOS v4.20</span>
+          <span id="bios-bpm">CLK 120MHz</span>
+        </div>
+        <div class="bios-specs" id="bios-specs"></div>
+        <div class="bios-post" id="bios-post"></div>
+        <div class="bios-footer">
+          <span>F1:Help  F2:Sync  F10:Save&amp;Exit</span>
+          <span id="bios-time">00:00 / 00:30</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 21: CHROME DEVTOOLS NETWORK WATERFALL -->
+  <div class="variant-host" id="host-devtools">
+    <div class="devtools-shell">
+      <div class="dt-topbar">
+        <span class="dt-tab active">Network</span>
+        <span class="dt-tab">Fetch/XHR</span>
+        <span id="dt-meta" class="dt-meta">200 OK • 120 BPM</span>
+      </div>
+      <div class="dt-table">
+        <div class="dt-head"><span>Name</span><span>Status</span><span>Waterfall</span></div>
+        <div class="dt-rows" id="dt-rows"></div>
+      </div>
+      <div class="dt-preview" id="dt-preview"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 22: KUBERNETES K9S POD MONITOR -->
+  <div class="variant-host" id="host-k8s">
+    <div class="k8s-shell">
+      <div class="k8s-header">
+        <span id="k8s-ctx">ctx: lytune-prod • ns: vocals</span>
+        <span id="k8s-stats" style="color:var(--accent);">CPU 60% • MEM 512Mi</span>
+      </div>
+      <div class="k8s-pods-card">
+        <div class="k8s-pods-head"><span>NAME</span><span>READY</span><span>STATUS</span><span>AGE</span></div>
+        <div id="k8s-pods" class="k8s-pods"></div>
+      </div>
+      <div class="k8s-logs-card">
+        <div class="k8s-logs-head">$ kubectl logs -f deploy/lyric-sync</div>
+        <div id="k8s-logs" class="k8s-logs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 23: FIGMA DESIGN CANVAS + DEV INSPECT -->
+  <div class="variant-host" id="host-figma">
+    <div class="figma-shell">
+      <div class="fg-topbar">
+        <span id="fg-crumb">Lytune / Frame 01</span>
+        <span id="fg-bpm" style="color:var(--accent);">120 BPM</span>
+      </div>
+      <div class="fg-canvas-area">
+        <div class="fg-artboard">
+          <span class="fg-handle tl"></span><span class="fg-handle tr"></span>
+          <span class="fg-handle bl"></span><span class="fg-handle br"></span>
+          <div class="fg-size" id="fg-size">1080 × 1920 • Auto Layout</div>
+          <div class="fg-lyric" id="fg-lyric"></div>
+        </div>
+      </div>
+      <div class="fg-inspect">
+        <div class="fg-inspect-head"><span>DEV MODE • INSPECT</span><span>TypeScript / CSS</span></div>
+        <div class="fg-code" id="fg-code"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 24: REGEX101 LIVE MATCHER -->
+  <div class="variant-host" id="host-regex">
+    <div class="regex-shell">
+      <div class="rx-pattern-bar">
+        <span class="rx-slash">/</span>
+        <span id="rx-pattern" class="rx-pattern">(?&lt;feelings&gt;\w+)/gi</span>
+        <span id="rx-count" class="rx-count">0 matches</span>
+      </div>
+      <div class="rx-box">
+        <div class="rx-label">TEST STRING</div>
+        <div class="rx-text" id="rx-text"></div>
+      </div>
+      <div class="rx-groups" id="rx-groups"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 25: LINUX HTOP / BTOP TELEMETRY -->
+  <div class="variant-host" id="host-htop">
+    <div class="htop-shell">
+      <div class="ht-meters" id="ht-meters"></div>
+      <div class="ht-hero" id="ht-hero"></div>
+      <div class="ht-table">
+        <div class="ht-head"><span>PID</span><span>USER</span><span>CPU%</span><span>COMMAND</span></div>
+        <div class="ht-procs" id="ht-procs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 26: GITHUB CONTRIBUTION HEATMAP -->
+  <div class="variant-host" id="host-heatmap">
+    <div class="heatmap-shell">
+      <div class="gh-header">
+        <span id="gh-repo">@lytune / track</span>
+        <span id="gh-stats" style="color:var(--accent);">120 commits • streak 30d</span>
+      </div>
+      <div class="gh-grid-card">
+        <div class="gh-grid" id="gh-grid"></div>
+      </div>
+      <div class="gh-card" id="gh-card"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 27: MDX EDITORIAL DOCS SPLIT -->
+  <div class="variant-host" id="host-mdx">
+    <div class="mdx-shell">
+      <div class="mdx-src-card">
+        <div class="mdx-label">TRACK.MDX</div>
+        <div class="mdx-src" id="mdx-src"></div>
+      </div>
+      <div class="mdx-out-card">
+        <div class="mdx-label">RENDERED PREVIEW</div>
+        <div class="mdx-out" id="mdx-out"></div>
+        <div class="mdx-bar-wrap"><div class="mdx-bar" id="mdx-bar"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 28: APPLE MUSIC KINETIC FOCUS LYRICS + CODE -->
+  <div class="variant-host" id="host-kinetic">
+    <div class="kinetic-shell">
+      <div class="kin-head" id="kin-head">Track — Artist</div>
+      <div class="kin-stage">
+        <div class="kin-line prev" id="kin-prev"></div>
+        <div class="kin-line curr" id="kin-curr"></div>
+        <div class="kin-line next" id="kin-next"></div>
+      </div>
+      <div class="kin-code" id="kin-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 29: HEX EDITOR / DISASSEMBLER -->
+  <div class="variant-host" id="host-hex">
+    <div class="hex-shell">
+      <div class="hex-topbar">
+        <span id="hex-head">MEM://0x00400000</span>
+        <span id="hex-bpm" style="color:var(--accent);">120 BPM</span>
+      </div>
+      <div class="hex-lyric" id="hex-lyric"></div>
+      <div class="hex-rows" id="hex-rows"></div>
+      <div class="hex-code" id="hex-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 30: PCB CIRCUIT BOARD TRACE -->
+  <div class="variant-host" id="host-pcb">
+    <div class="pcb-shell">
+      <div class="pcb-board">
+        <canvas id="pcb-canvas"></canvas>
+        <div class="pcb-chip" id="pcb-chip">
+          <div class="pcb-ic" id="pcb-ic">IC-01 • LYTUNE</div>
+          <div class="pcb-lyric" id="pcb-lyric"></div>
+          <div class="pcb-code" id="pcb-code"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 31: NPM PACKAGE INSTALLER TREE -->
+  <div class="variant-host" id="host-npm">
+    <div class="npm-shell">
+      <div class="npm-cmdbar">
+        <span id="npm-cmd">$ npm install @lytune/track</span>
+        <span id="npm-spinner" style="color:var(--accent);">⠋ resolving</span>
+      </div>
+      <div class="npm-tree" id="npm-tree"></div>
+      <div class="npm-hero" id="npm-hero"></div>
+      <div class="npm-code" id="npm-code"></div>
+      <div class="npm-summary" id="npm-summary">added 1 package in 120ms</div>
+    </div>
+  </div>
+
+  <!-- VARIANT 32: WEBSOCKET PACKET SNIFFER -->
+  <div class="variant-host" id="host-ws">
+    <div class="ws-shell">
+      <div class="ws-topbar">
+        <span id="ws-url">wss://stream.lytune.dev/live</span>
+        <span id="ws-status" style="color:#4ade80;">● 101 SWITCHING PROTOCOLS</span>
+      </div>
+      <div class="ws-frames" id="ws-frames"></div>
+      <div class="ws-payload" id="ws-payload"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 33: GRAPHQL / OPENAPI PLAYGROUND -->
+  <div class="variant-host" id="host-gql">
+    <div class="gql-shell">
+      <div class="gql-topbar">
+        <span id="gql-op">query StreamLyrics</span>
+        <span id="gql-bpm" style="color:var(--accent);">120 BPM</span>
+      </div>
+      <div class="gql-query" id="gql-query"></div>
+      <div class="gql-res" id="gql-res"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 34: ANALOG CASSETTE TAPE DECK + CODE -->
+  <div class="variant-host" id="host-cassette">
+    <div class="cass-shell">
+      <div class="cass-deck">
+        <div class="cass-label" id="cass-label">SIDE A • LYTUNE CHROME 90</div>
+        <div class="cass-window">
+          <div class="cass-reel" id="cass-reel-l"></div>
+          <div class="cass-tape-bridge"></div>
+          <div class="cass-reel" id="cass-reel-r"></div>
+        </div>
+        <div class="cass-vu" id="cass-vu"></div>
+      </div>
+      <div class="cass-lyric" id="cass-lyric"></div>
+      <div class="cass-code" id="cass-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 35: AUDIO-REACTIVE SHADER ORB + CODE -->
+  <div class="variant-host" id="host-orb">
+    <div class="orb-shell">
+      <div class="orb-hud">
+        <span id="orb-head">ORB://TRACK</span>
+        <span id="orb-bpm" style="color:var(--accent);">120 BPM</span>
+      </div>
+      <div class="orb-canvas-wrap">
+        <canvas id="orb-canvas"></canvas>
+      </div>
+      <div class="orb-lyric" id="orb-lyric"></div>
+      <div class="orb-code" id="orb-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 36: REDIS CLI & CACHE MONITOR -->
+  <div class="variant-host" id="host-redis">
+    <div class="redis-shell">
+      <div class="rd-header">
+        <span id="rd-conn">redis://127.0.0.1:6379</span>
+        <span id="rd-hit" style="color:#4ade80;">HIT 99.4%</span>
+      </div>
+      <div class="rd-keycard" id="rd-keycard"></div>
+      <div class="rd-feed" id="rd-feed"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 37: TERRAFORM IAC PLAN DIFF -->
+  <div class="variant-host" id="host-tf">
+    <div class="tf-shell">
+      <div class="tf-header">
+        <span id="tf-head">terraform plan — main.tf</span>
+        <span id="tf-summary" style="color:var(--accent);">+1 to add ~0 to change</span>
+      </div>
+      <div class="tf-hcl" id="tf-hcl"></div>
+      <div class="tf-footer">
+        <div class="tf-bar-meta"><span id="tf-status">Applying emotional state...</span><span id="tf-pct">0%</span></div>
+        <div class="tf-bar-track"><div class="tf-bar-fill" id="tf-bar"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 38: SHADER / BLUEPRINT NODE GRAPH -->
+  <div class="variant-host" id="host-nodes">
+    <div class="nodes-shell">
+      <div class="nd-board">
+        <canvas id="node-canvas"></canvas>
+        <div class="nd-node nd-in">
+          <div class="nd-title">AUDIO INPUT</div>
+          <div class="nd-sub" id="nd-in-meta">120 BPM • FFT</div>
+        </div>
+        <div class="nd-node nd-mid">
+          <div class="nd-title">LYRIC SHADER</div>
+          <div class="nd-lyric" id="nd-lyric"></div>
+        </div>
+        <div class="nd-node nd-out">
+          <div class="nd-title">CODE OUTPUT</div>
+          <div class="nd-code" id="nd-code"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 39: GENERATIVE 3D ASCII TORUS -->
+  <div class="variant-host" id="host-ascii">
+    <div class="ascii-shell">
+      <div class="asc-header">
+        <span id="asc-head">TORUS.3D // TTY1</span>
+        <span id="asc-bpm" style="color:var(--accent);">120 BPM</span>
+      </div>
+      <pre class="asc-torus" id="asc-torus"></pre>
+      <div class="asc-lyric" id="asc-lyric"></div>
+      <div class="asc-code" id="asc-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 40: 35MM FILM / EXIF CODE CARD -->
+  <div class="variant-host" id="host-polaroid">
+    <div class="polaroid-shell">
+      <div class="pol-card">
+        <div class="pol-top">
+          <span id="pol-frame">EXP 01 / 36</span>
+          <span id="pol-film">KODAK PORTRA 400</span>
+        </div>
+        <div class="pol-matte">
+          <div class="pol-lyric" id="pol-lyric"></div>
+        </div>
+        <div class="pol-exif" id="pol-exif">35mm • f/1.4 • 1/125s • ISO 400</div>
+        <div class="pol-code" id="pol-code"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 41: TR-808 DRUM MACHINE STEP SEQUENCER -->
+  <div class="variant-host" id="host-drum">
+    <div class="drum-shell">
+      <div class="dr-header">
+        <span id="dr-head">TR-808 // LYTUNE SEQ</span>
+        <span id="dr-bpm" style="color:var(--accent);">120 BPM</span>
+      </div>
+      <div class="dr-lyric" id="dr-lyric"></div>
+      <div class="dr-grid" id="dr-grid"></div>
+      <div class="dr-code" id="dr-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 42: QUANT STOCK TICKER + SPARKLINE -->
+  <div class="variant-host" id="host-stock">
+    <div class="stock-shell">
+      <div class="st-header">
+        <span id="st-sym">$LYTN • TRACK</span>
+        <span id="st-delta" style="color:#4ade80;">▲ +4.20%</span>
+      </div>
+      <div class="st-chart-wrap">
+        <canvas id="spark-canvas"></canvas>
+      </div>
+      <div class="st-lyric" id="st-lyric"></div>
+      <div class="st-ticks" id="st-ticks"></div>
+      <div class="st-code" id="st-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 43: GLASS PUSH NOTIFICATION STACK -->
+  <div class="variant-host" id="host-notif">
+    <div class="notif-shell">
+      <div class="nf-clock-wrap">
+        <div class="nf-clock" id="nf-clock">00:00</div>
+        <div class="nf-track" id="nf-track">Track — Artist</div>
+      </div>
+      <div class="nf-stack" id="nf-stack"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 44: GITHUB PR MERGE & CI CHECKS -->
+  <div class="variant-host" id="host-pr">
+    <div class="pr-shell">
+      <div class="pr-header">
+        <span id="pr-num">PR #133 • feat/track</span>
+        <span id="pr-stats" style="color:#4ade80;">✓ Open</span>
+      </div>
+      <div class="pr-title" id="pr-title"></div>
+      <div class="pr-checks" id="pr-checks"></div>
+      <div class="pr-code" id="pr-code"></div>
+      <div class="pr-merge" id="pr-merge">All checks have passed • Ready to merge</div>
+    </div>
+  </div>
+
+  <!-- VARIANT 45: RETRO 8-BIT RPG DIALOGUE -->
+  <div class="variant-host" id="host-rpg">
+    <div class="rpg-shell">
+      <div class="rpg-hud" id="rpg-hud"></div>
+      <div class="rpg-dialog">
+        <div class="rpg-speaker" id="rpg-speaker">HERO</div>
+        <div class="rpg-text" id="rpg-text"></div>
+        <div class="rpg-next">▼</div>
+      </div>
+      <div class="rpg-equip">
+        <div class="rpg-equip-label">[EQUIP CODE]</div>
+        <div class="rpg-code" id="rpg-code"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 46: LINUX SSH MOTD BANNER -->
+  <div class="variant-host" id="host-ssh">
+    <div class="ssh-shell">
+      <div class="ssh-banner" id="ssh-banner">ssh dev@lytune.local</div>
+      <div class="ssh-stats" id="ssh-stats"></div>
+      <div class="ssh-quote-card">
+        <div class="ssh-quote-tag">MOTD // QUOTE OF THE BEAT</div>
+        <div class="ssh-lyric" id="ssh-lyric"></div>
+      </div>
+      <div class="ssh-prompt" id="ssh-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 47: DAW MIDI PIANO ROLL -->
+  <div class="variant-host" id="host-midi">
+    <div class="midi-shell">
+      <div class="md-header">
+        <span id="md-head">DAW // MIDI PIANO ROLL</span>
+        <span id="md-bpm" style="color:var(--accent);">120 BPM</span>
+      </div>
+      <div class="md-roll-wrap">
+        <canvas id="midi-canvas"></canvas>
+      </div>
+      <div class="md-lyric" id="md-lyric"></div>
+      <div class="md-code" id="md-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 48: CYBERNETIC PASS / QR DATA MATRIX -->
+  <div class="variant-host" id="host-qr">
+    <div class="qr-shell">
+      <div class="qr-pass">
+        <div class="qr-header">
+          <span id="qr-head">ACCESS PASS // LYTUNE</span>
+          <span id="qr-bpm" style="color:var(--accent);">120 BPM</span>
+        </div>
+        <div class="qr-matrix-wrap">
+          <div class="qr-grid" id="qr-grid"></div>
+        </div>
+        <div class="qr-lyric" id="qr-lyric"></div>
+        <div class="qr-code" id="qr-code"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 49: INTERACTIVE BROWSER CONSOLE REPL -->
+  <div class="variant-host" id="host-repl">
+    <div class="repl-shell">
+      <div class="rp-header">
+        <span id="rp-head">DevTools Console • REPL</span>
+        <span id="rp-bpm" style="color:var(--accent);">120 BPM</span>
+      </div>
+      <div class="rp-log" id="rp-log"></div>
+      <div class="rp-input" id="rp-input"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 50: SWISS MINIMALIST KINETIC CODE -->
+  <div class="variant-host" id="host-zen">
+    <div class="zen-shell">
+      <div class="zn-head" id="zn-head">00:00 • Track</div>
+      <div class="zn-center">
+        <div class="zn-lyric" id="zn-lyric"></div>
+        <div class="zn-bar-wrap"><div class="zn-bar" id="zn-bar"></div></div>
+      </div>
+      <div class="zn-code" id="zn-code"></div>
+    </div>
+  </div>
+
   <div class="monitor-vignette"></div>
   <div class="scanlines"></div>
 
@@ -218,6 +840,129 @@
       let activeVariant = "vscode-cinema";
       let dust = [];
       let codeEntries = [];
+      const domCache = new Map();
+      const htmlKeyCache = new Map();
+      const textCache = new Map();
+      const highlightCache = new Map();
+
+      const VARIANT_HOSTS = {
+        "vscode-cinema": "host-vscode",
+        "git-diff-story": "host-diff",
+        "terminal-cli-stream": "host-cli",
+        "chat-compiler-split": "host-split",
+        "matrix-hacker-hud": "host-matrix",
+        "notebook-markdown": "host-notebook",
+        "api-postman-response": "host-api",
+        "git-blame-timeline": "host-timeline",
+        "ai-chat-prompt": "host-aichat",
+        "spotify-code-card": "host-spotify",
+        "vim-neovim-zen": "host-neovim",
+        "docker-ci-pipeline": "host-cicd",
+        "sql-database-query": "host-sql",
+        "debugger-stacktrace": "host-debugger",
+        "macos-spotlight-cmd": "host-spotlight",
+        "bsod-kernel-panic": "host-panic",
+        "slack-dev-thread": "host-chat",
+        "audio-oscilloscope-ide": "host-oscilloscope",
+        "kanban-sprint-board": "host-kanban",
+        "retro-bios-boot": "host-bios",
+        "chrome-devtools-network": "host-devtools",
+        "kubernetes-pod-monitor": "host-k8s",
+        "figma-design-inspect": "host-figma",
+        "regex-live-matcher": "host-regex",
+        "htop-system-monitor": "host-htop",
+        "github-contrib-heatmap": "host-heatmap",
+        "markdown-docs-preview": "host-mdx",
+        "apple-music-code-stage": "host-kinetic",
+        "hex-memory-dumper": "host-hex",
+        "circuit-pcb-trace": "host-pcb",
+        "npm-package-installer": "host-npm",
+        "websocket-packet-sniffer": "host-ws",
+        "swagger-openapi-spec": "host-gql",
+        "cassette-tape-deck": "host-cassette",
+        "shader-audio-orb": "host-orb",
+        "redis-cache-monitor": "host-redis",
+        "terraform-plan-diff": "host-tf",
+        "blender-node-graph": "host-nodes",
+        "ascii-donut-terminal": "host-ascii",
+        "polaroid-exif-frame": "host-polaroid",
+        "drum-machine-sequencer": "host-drum",
+        "stock-ticker-bloomberg": "host-stock",
+        "macos-notification-stack": "host-notif",
+        "github-pr-checks": "host-pr",
+        "gameboy-pixel-hud": "host-rpg",
+        "ssh-server-motd": "host-ssh",
+        "piano-roll-midi": "host-midi",
+        "qr-matrix-badge": "host-qr",
+        "browser-console-repl": "host-repl",
+        "zen-typewriter-minimal": "host-zen",
+      };
+
+      const FONT_SPEC = {
+        "Courier Prime": "wght@400;700",
+        "DM Sans": "wght@500;700",
+        "Fraunces": "opsz,wght@9..144,600",
+        "IBM Plex Mono": "wght@500;700",
+        "Instrument Serif": "ital@0;1",
+        "Inter": "wght@400;600;800",
+        "JetBrains Mono": "ital,wght@0,400;0,600;0,700;1,400",
+        "Orbitron": "wght@700;900",
+        "Oswald": "wght@700",
+        "Plus Jakarta Sans": "wght@600;700;800",
+        "Space Grotesk": "wght@600;700",
+        "Space Mono": "wght@400;700",
+        "Syne": "wght@700;800",
+        "VT323": "",
+      };
+
+      function getEl(id) {
+        let el = domCache.get(id);
+        if (el === undefined) {
+          el = document.getElementById(id);
+          domCache.set(id, el);
+        }
+        return el;
+      }
+
+      function setText(id, val) {
+        if (textCache.get(id) === val) return;
+        const el = getEl(id);
+        if (el) {
+          el.textContent = val;
+          textCache.set(id, val);
+        }
+      }
+
+      function setHtmlKeyed(id, key, builder) {
+        if (htmlKeyCache.get(id) === key) return;
+        const el = getEl(id);
+        if (el) {
+          el.innerHTML = builder();
+          htmlKeyCache.set(id, key);
+        }
+      }
+
+      function loadTargetedFonts(typo) {
+        const wanted = Array.from(new Set([typo.primary_font, typo.accent_font].filter(Boolean)));
+        const families = wanted
+          .map((name) => {
+            const spec = FONT_SPEC[name] ?? "wght@400;700";
+            const enc = encodeURIComponent(name).replace(/%20/g, "+");
+            return spec ? `family=${enc}:${spec}` : `family=${enc}`;
+          })
+          .join("&");
+        if (!families) return Promise.resolve();
+        return new Promise((resolve) => {
+          const link = document.createElement("link");
+          link.rel = "stylesheet";
+          link.href = `https://fonts.googleapis.com/css2?${families}&display=swap`;
+          const done = () => resolve();
+          const timer = setTimeout(done, 1500);
+          link.addEventListener("load", () => { clearTimeout(timer); done(); }, { once: true });
+          link.addEventListener("error", () => { clearTimeout(timer); done(); }, { once: true });
+          document.head.appendChild(link);
+        });
+      }
 
       function resizeCanvas() {
         bgCanvas.width = window.innerWidth;
@@ -245,31 +990,41 @@
       }
 
       function highlightSnippet(rawText, visibleChars, errWord) {
+        const cacheKey = `${rawText}\0${visibleChars}\0${errWord || ""}`;
+        const cached = highlightCache.get(cacheKey);
+        if (cached !== undefined) return cached;
         const sliced = rawText.slice(0, visibleChars);
-        if (sliced.trimStart().startsWith("//")) return `<span class="s-cmt">${escapeHtml(sliced)}</span>`;
-        const tokenRe = /(\b(?:async|function|let|const|await|if|return|while|yield|def|import|from)\b|"[^"]*"?|\b\d+\b|\/\/.*$|\b[a-zA-Z_][a-zA-Z0-9_]*(?=\s*\()|\.[a-zA-Z_][a-zA-Z0-9_]*|\b[a-zA-Z_][a-zA-Z0-9_]*\b|[^\s\w]+)/g;
-        let out = "", lastIdx = 0, match;
-        while ((match = tokenRe.exec(sliced)) !== null) {
-          if (match.index > lastIdx) out += escapeHtml(sliced.slice(lastIdx, match.index));
-          const tok = match[0];
-          let cls = "s-op";
-          if (/^(async|function|let|const|await|if|return|while|yield|def|import|from)$/.test(tok)) cls = "s-kw";
-          else if (tok.startsWith('"')) cls = "s-str";
-          else if (tok.startsWith("//")) cls = "s-cmt";
-          else if (/^\d+$/.test(tok)) cls = "s-num";
-          else if (tok.startsWith(".")) {
-            out += `<span class="s-op">.</span><span class="s-prop">${escapeHtml(tok.slice(1))}</span>`;
-            lastIdx = tokenRe.lastIndex;
-            continue;
-          } else if (sliced.slice(tokenRe.lastIndex).trimStart().startsWith("(")) cls = "s-fn";
-          else if (/^[a-zA-Z_]/.test(tok)) cls = "s-id";
+        let result;
+        if (sliced.trimStart().startsWith("//")) {
+          result = `<span class="s-cmt">${escapeHtml(sliced)}</span>`;
+        } else {
+          const tokenRe = /(\b(?:async|function|let|const|await|if|return|while|yield|def|import|from)\b|"[^"]*"?|\b\d+\b|\/\/.*$|\b[a-zA-Z_][a-zA-Z0-9_]*(?=\s*\()|\.[a-zA-Z_][a-zA-Z0-9_]*|\b[a-zA-Z_][a-zA-Z0-9_]*\b|[^\s\w]+)/g;
+          let out = "", lastIdx = 0, match;
+          while ((match = tokenRe.exec(sliced)) !== null) {
+            if (match.index > lastIdx) out += escapeHtml(sliced.slice(lastIdx, match.index));
+            const tok = match[0];
+            let cls = "s-op";
+            if (/^(async|function|let|const|await|if|return|while|yield|def|import|from)$/.test(tok)) cls = "s-kw";
+            else if (tok.startsWith('"')) cls = "s-str";
+            else if (tok.startsWith("//")) cls = "s-cmt";
+            else if (/^\d+$/.test(tok)) cls = "s-num";
+            else if (tok.startsWith(".")) {
+              out += `<span class="s-op">.</span><span class="s-prop">${escapeHtml(tok.slice(1))}</span>`;
+              lastIdx = tokenRe.lastIndex;
+              continue;
+            } else if (sliced.slice(tokenRe.lastIndex).trimStart().startsWith("(")) cls = "s-fn";
+            else if (/^[a-zA-Z_]/.test(tok)) cls = "s-id";
 
-          const sq = errWord && tok.toLowerCase().includes(errWord.toLowerCase()) ? " squiggle-err" : "";
-          out += `<span class="${cls}${sq}">${escapeHtml(tok)}</span>`;
-          lastIdx = tokenRe.lastIndex;
+            const sq = errWord && tok.toLowerCase().includes(errWord.toLowerCase()) ? " squiggle-err" : "";
+            out += `<span class="${cls}${sq}">${escapeHtml(tok)}</span>`;
+            lastIdx = tokenRe.lastIndex;
+          }
+          if (lastIdx < sliced.length) out += escapeHtml(sliced.slice(lastIdx));
+          result = out;
         }
-        if (lastIdx < sliced.length) out += escapeHtml(sliced.slice(lastIdx));
-        return out;
+        if (highlightCache.size > 400) highlightCache.clear();
+        highlightCache.set(cacheKey, result);
+        return result;
       }
 
       function applyTheme(art) {
@@ -370,11 +1125,13 @@
 
       function getBeatPulse(t) {
         const beats = manifest.audio_analysis.beats || [];
-        let last = -10;
-        for (let i = 0; i < beats.length; i++) {
-          if (beats[i] <= t) last = beats[i]; else break;
+        if (!beats.length || t < beats[0]) return 0;
+        let lo = 0, hi = beats.length - 1;
+        while (lo < hi) {
+          const mid = (lo + hi + 1) >> 1;
+          if (beats[mid] <= t) lo = mid; else hi = mid - 1;
         }
-        const dt = t - last;
+        const dt = t - beats[lo];
         return dt >= 0 && dt < 0.35 ? Math.exp(-dt * 10) : 0;
       }
 
@@ -413,6 +1170,32 @@
             bgCtx.lineWidth = 1.5 + pulse * 2;
             bgCtx.stroke();
           }
+        } else if (activeVariant === "bsod-kernel-panic") {
+          bgCtx.fillStyle = `${p.accent}18`;
+          if (pulse > 0.35) {
+            for (let b = 0; b < 7; b++) {
+              const sy = (((Math.sin(t * 17 + b * 3.1) + 1) * 0.5) * h) % h;
+              const sh = 4 + ((b * 7) % 18);
+              bgCtx.fillStyle = b % 2 === 0 ? `${p.accent}28` : `${(p.secondary_accent || p.accent)}28`;
+              bgCtx.fillRect(0, sy, w, sh);
+            }
+          }
+        } else if (activeVariant === "retro-bios-boot") {
+          bgCtx.strokeStyle = `${p.accent}12`;
+          bgCtx.lineWidth = 1;
+          const step = 44;
+          for (let gx = 0; gx < w; gx += step) {
+            bgCtx.beginPath();
+            bgCtx.moveTo(gx, 0);
+            bgCtx.lineTo(gx, h);
+            bgCtx.stroke();
+          }
+          for (let gy = 0; gy < h; gy += step) {
+            bgCtx.beginPath();
+            bgCtx.moveTo(0, gy);
+            bgCtx.lineTo(w, gy);
+            bgCtx.stroke();
+          }
         } else {
           bgCtx.fillStyle = `${p.text}28`;
           dust.forEach((d) => {
@@ -423,6 +1206,325 @@
             bgCtx.fill();
           });
         }
+      }
+
+      function drawOscilloscope(t, energy, pulse) {
+        const canvas = document.getElementById("osc-canvas");
+        if (!canvas) return;
+        const cw = canvas.clientWidth || 900;
+        const ch = canvas.clientHeight || 340;
+        if (canvas.width !== cw || canvas.height !== ch) {
+          canvas.width = cw;
+          canvas.height = ch;
+        }
+        const ctx = canvas.getContext("2d");
+        const p = manifest.art_direction.palette;
+        ctx.clearRect(0, 0, cw, ch);
+
+        // Subtle scope grid
+        ctx.strokeStyle = `${p.muted}26`;
+        ctx.lineWidth = 1;
+        for (let i = 1; i < 6; i++) {
+          const y = (ch / 6) * i;
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke();
+        }
+        for (let i = 1; i < 10; i++) {
+          const x = (cw / 10) * i;
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ch); ctx.stroke();
+        }
+
+        // 32-band deterministic beat-reactive spectrum bars
+        const bars = 32;
+        const barW = cw / bars;
+        for (let i = 0; i < bars; i++) {
+          const phase = i * 0.42 + t * 5.2;
+          const amp = clamp01(0.18 + energy * 0.52 + pulse * 0.32 * Math.abs(Math.sin(phase)) + 0.14 * Math.cos(i * 0.7 - t * 3.1));
+          const bh = amp * (ch * 0.62);
+          ctx.fillStyle = i % 2 === 0 ? `${p.accent}38` : `${(p.secondary_accent || p.accent)}32`;
+          ctx.fillRect(i * barW + 3, ch - bh, Math.max(4, barW - 6), bh);
+        }
+
+        // Dual harmonic trace waveforms
+        const drawTrace = (color, freq, ampScale, phaseShift, lw) => {
+          ctx.beginPath();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = lw;
+          const mid = ch * 0.46;
+          for (let x = 0; x <= cw; x += 4) {
+            const nx = x / cw;
+            const env = Math.sin(nx * Math.PI);
+            const y = mid + Math.sin(nx * Math.PI * freq + t * 8.5 + phaseShift) * (ch * (0.14 + energy * 0.18 + pulse * 0.12) * ampScale) * env
+              + Math.cos(nx * Math.PI * (freq * 2.1) - t * 5.0) * (ch * 0.05 * ampScale) * env;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        };
+        drawTrace(p.secondary_accent || p.accent, 6.0, 0.72, 1.4, 2.5);
+        drawTrace(p.accent, 4.0, 1.0, 0, 3.5);
+      }
+
+      function drawPcbTraces(t, energy, pulse) {
+        const canvas = document.getElementById("pcb-canvas");
+        if (!canvas) return;
+        const cw = canvas.clientWidth || 960;
+        const ch = canvas.clientHeight || 1600;
+        if (canvas.width !== cw || canvas.height !== ch) {
+          canvas.width = cw;
+          canvas.height = ch;
+        }
+        const ctx = canvas.getContext("2d");
+        const p = manifest.art_direction.palette;
+        ctx.clearRect(0, 0, cw, ch);
+
+        const cx = cw * 0.5;
+        const cy = ch * 0.5;
+        const routes = [
+          [[0.08, 0.12], [0.28, 0.12], [0.38, 0.34], [0.46, 0.44]],
+          [[0.92, 0.14], [0.72, 0.14], [0.62, 0.34], [0.54, 0.44]],
+          [[0.12, 0.88], [0.32, 0.88], [0.40, 0.66], [0.46, 0.56]],
+          [[0.88, 0.86], [0.68, 0.86], [0.60, 0.66], [0.54, 0.56]],
+          [[0.04, 0.42], [0.22, 0.42], [0.30, 0.50], [0.44, 0.50]],
+          [[0.96, 0.58], [0.78, 0.58], [0.70, 0.50], [0.56, 0.50]],
+          [[0.50, 0.04], [0.50, 0.24], [0.48, 0.32], [0.48, 0.42]],
+          [[0.50, 0.96], [0.50, 0.76], [0.52, 0.68], [0.52, 0.58]],
+        ];
+
+        routes.forEach((pts, idx) => {
+          const mapped = pts.map(([rx, ry]) => [rx * cw, ry * ch]);
+          ctx.beginPath();
+          mapped.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+          ctx.strokeStyle = idx % 2 === 0 ? `${p.accent}55` : `${(p.secondary_accent || p.accent)}48`;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          // Solder pads & vias
+          mapped.forEach(([x, y], i) => {
+            if (i === 0 || i === mapped.length - 1) {
+              ctx.beginPath();
+              ctx.arc(x, y, 6, 0, Math.PI * 2);
+              ctx.fillStyle = p.bg;
+              ctx.fill();
+              ctx.lineWidth = 2.5;
+              ctx.strokeStyle = p.accent;
+              ctx.stroke();
+            }
+          });
+
+          // Deterministic travelling signal pulse along trace
+          const prog = (t * (0.45 + energy * 0.4) + idx * 0.17) % 1;
+          const segIdx = Math.min(mapped.length - 2, Math.floor(prog * (mapped.length - 1)));
+          const segT = prog * (mapped.length - 1) - segIdx;
+          const sx = lerp(mapped[segIdx][0], mapped[segIdx + 1][0], segT);
+          const sy = lerp(mapped[segIdx][1], mapped[segIdx + 1][1], segT);
+          ctx.beginPath();
+          ctx.arc(sx, sy, 5 + pulse * 4, 0, Math.PI * 2);
+          ctx.fillStyle = idx % 2 === 0 ? p.accent : (p.secondary_accent || p.accent);
+          ctx.fill();
+        });
+      }
+
+      function drawAudioOrb(t, energy, pulse) {
+        const canvas = document.getElementById("orb-canvas");
+        if (!canvas) return;
+        const cw = canvas.clientWidth || 900;
+        const ch = canvas.clientHeight || 520;
+        if (canvas.width !== cw || canvas.height !== ch) {
+          canvas.width = cw;
+          canvas.height = ch;
+        }
+        const ctx = canvas.getContext("2d");
+        const p = manifest.art_direction.palette;
+        ctx.clearRect(0, 0, cw, ch);
+
+        const cx = cw * 0.5;
+        const cy = ch * 0.5;
+        const baseR = Math.min(cw, ch) * 0.27;
+
+        // Ambient glow ring
+        const grad = ctx.createRadialGradient(cx, cy, baseR * 0.2, cx, cy, baseR * 1.7);
+        grad.addColorStop(0, `${p.accent}35`);
+        grad.addColorStop(0.6, `${(p.secondary_accent || p.accent)}16`);
+        grad.addColorStop(1, "transparent");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, baseR * 1.7, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Concentric harmonic deformed wireframe rings
+        for (let ring = 0; ring < 4; ring++) {
+          ctx.beginPath();
+          const rBase = baseR * (0.62 + ring * 0.24) + pulse * (14 + ring * 6);
+          const steps = 72;
+          for (let i = 0; i <= steps; i++) {
+            const ang = (i / steps) * Math.PI * 2;
+            const wave = Math.sin(ang * (4 + ring) + t * (2.6 + ring * 0.7)) * (8 + energy * 18 + pulse * 14)
+              + Math.cos(ang * (7 - ring) - t * 3.4) * (4 + energy * 8);
+            const r = rBase + wave;
+            const x = cx + Math.cos(ang) * r;
+            const y = cy + Math.sin(ang) * r;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = ring % 2 === 0 ? p.accent : (p.secondary_accent || p.accent);
+          ctx.globalAlpha = 0.9 - ring * 0.16;
+          ctx.lineWidth = ring === 0 ? 3 : 2;
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        // Radial beat spokes
+        const spokes = 36;
+        for (let i = 0; i < spokes; i++) {
+          const ang = (i / spokes) * Math.PI * 2 + t * 0.35;
+          const amp = 10 + (Math.sin(i * 1.3 + t * 6.0) * 0.5 + 0.5) * (24 + energy * 38 + pulse * 26);
+          const r1 = baseR * 1.38;
+          const r2 = r1 + amp;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+          ctx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
+          ctx.strokeStyle = i % 2 === 0 ? `${p.accent}99` : `${(p.secondary_accent || p.accent)}88`;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+      }
+
+      function drawNodeGraph(t, energy, pulse) {
+        const canvas = getEl("node-canvas");
+        if (!canvas) return;
+        const cw = canvas.clientWidth || 900;
+        const ch = canvas.clientHeight || 1400;
+        if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+        const ctx = canvas.getContext("2d");
+        const p = manifest.art_direction.palette;
+        ctx.clearRect(0, 0, cw, ch);
+
+        // Subtle node editor dot grid
+        ctx.fillStyle = `${p.muted}2a`;
+        for (let gx = 24; gx < cw; gx += 36) {
+          for (let gy = 24; gy < ch; gy += 36) {
+            ctx.fillRect(gx, gy, 2, 2);
+          }
+        }
+
+        const wires = [
+          [cw * 0.36, ch * 0.19, cw * 0.52, ch * 0.34, cw * 0.32, ch * 0.36, cw * 0.48, ch * 0.44],
+          [cw * 0.52, ch * 0.56, cw * 0.64, ch * 0.66, cw * 0.42, ch * 0.68, cw * 0.54, ch * 0.78],
+        ];
+        wires.forEach(([x0, y0, c1x, c1y, c2x, c2y, x3, y3], idx) => {
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.bezierCurveTo(c1x, c1y, c2x, c2y, x3, y3);
+          ctx.strokeStyle = idx === 0 ? `${p.accent}aa` : `${(p.secondary_accent || p.accent)}aa`;
+          ctx.lineWidth = 3 + pulse * 2;
+          ctx.stroke();
+
+          const u = (t * (0.55 + energy * 0.4) + idx * 0.35) % 1;
+          const mu = 1 - u;
+          const px = mu ** 3 * x0 + 3 * mu ** 2 * u * c1x + 3 * mu * u ** 2 * c2x + u ** 3 * x3;
+          const py = mu ** 3 * y0 + 3 * mu ** 2 * u * c1y + 3 * mu * u ** 2 * c2y + u ** 3 * y3;
+          ctx.beginPath();
+          ctx.arc(px, py, 6 + pulse * 4, 0, Math.PI * 2);
+          ctx.fillStyle = p.accent;
+          ctx.fill();
+        });
+      }
+
+      function renderAsciiTorus(t, energy, pulse) {
+        const W = 48, H = 18;
+        const b = new Array(W * H).fill(" ");
+        const z = new Array(W * H).fill(0);
+        const A = t * 1.4, B = t * 0.85;
+        const cA = Math.cos(A), sA = Math.sin(A);
+        const cB = Math.cos(B), sB = Math.sin(B);
+        const chars = ".,-~:;=!*#$@";
+        const scale = 1 + pulse * 0.12 + energy * 0.08;
+        for (let j = 0; j < 6.28; j += 0.14) {
+          const ct = Math.cos(j), st = Math.sin(j);
+          for (let i = 0; i < 6.28; i += 0.06) {
+            const sp = Math.sin(i), cp = Math.cos(i);
+            const h = ct + 2;
+            const D = 1 / (sp * h * sA + st * cA + 5);
+            const t2 = sp * h * cA - st * sA;
+            const x = Math.floor(W / 2 + 20 * scale * D * (cp * h * cB - t2 * sB));
+            const y = Math.floor(H / 2 + 10 * scale * D * (cp * h * sB + t2 * cB));
+            const o = x + W * y;
+            const N = Math.floor(8 * ((st * sA - sp * ct * cA) * cB - sp * ct * sA - st * cA - cp * ct * sB));
+            if (y >= 0 && y < H && x >= 0 && x < W && D > z[o]) {
+              z[o] = D;
+              b[o] = chars[N > 0 ? Math.min(chars.length - 1, N) : 0];
+            }
+          }
+        }
+        let out = "";
+        for (let r = 0; r < H; r++) out += b.slice(r * W, (r + 1) * W).join("") + "\n";
+        return out;
+      }
+
+      function drawSparkline(t, energy, pulse) {
+        const canvas = getEl("spark-canvas");
+        if (!canvas) return;
+        const cw = canvas.clientWidth || 900;
+        const ch = canvas.clientHeight || 280;
+        if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+        const ctx = canvas.getContext("2d");
+        const p = manifest.art_direction.palette;
+        ctx.clearRect(0, 0, cw, ch);
+
+        const pts = 48;
+        ctx.beginPath();
+        for (let i = 0; i <= pts; i++) {
+          const x = (i / pts) * cw;
+          const v = clamp01(0.25 + energy * 0.45 + 0.22 * Math.sin(i * 0.45 - t * 4.5) + pulse * 0.2 * Math.cos(i * 0.8 + t * 6.0));
+          const y = ch - (v * (ch * 0.72) + ch * 0.12);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = p.accent;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.lineTo(cw, ch);
+        ctx.lineTo(0, ch);
+        ctx.closePath();
+        const grad = ctx.createLinearGradient(0, 0, 0, ch);
+        grad.addColorStop(0, `${p.accent}44`);
+        grad.addColorStop(1, "transparent");
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+
+      function drawMidiRoll(t, energy, pulse) {
+        const canvas = getEl("midi-canvas");
+        if (!canvas) return;
+        const cw = canvas.clientWidth || 900;
+        const ch = canvas.clientHeight || 320;
+        if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+        const ctx = canvas.getContext("2d");
+        const p = manifest.art_direction.palette;
+        ctx.clearRect(0, 0, cw, ch);
+
+        const lanes = 12;
+        const laneH = ch / lanes;
+        for (let l = 0; l < lanes; l++) {
+          ctx.fillStyle = l % 2 === 0 ? "rgba(255,255,255,0.025)" : "transparent";
+          ctx.fillRect(0, l * laneH, cw, laneH);
+        }
+
+        const playX = cw * 0.36;
+        for (let n = 0; n < 24; n++) {
+          const x = ((n * 110 - t * 180) % (cw + 220) + (cw + 220)) % (cw + 220) - 110;
+          const lane = (n * 5 + Math.floor(energy * 7)) % lanes;
+          const nw = 54 + (n % 3) * 28;
+          const hit = x <= playX && x + nw >= playX;
+          ctx.fillStyle = hit ? p.accent : `${(p.secondary_accent || p.accent)}99`;
+          ctx.fillRect(x, lane * laneH + 4, nw, Math.max(8, laneH - 8));
+        }
+
+        ctx.strokeStyle = p.accent;
+        ctx.lineWidth = 3 + pulse * 2;
+        ctx.beginPath();
+        ctx.moveTo(playX, 0);
+        ctx.lineTo(playX, ch);
+        ctx.stroke();
       }
 
       function applyMacroCamera(activeIdx, activeChars, activeEntry, t, pulse, isOutro, clipEnd, rowStep) {
@@ -483,10 +1585,12 @@
 
         drawBackground(t, energy, pulse);
 
-        let activeIdx = 0;
-        for (let i = 0; i < codeEntries.length; i++) {
-          if (t >= codeEntries[i].start) activeIdx = i;
+        let lo = 0, hi = codeEntries.length - 1;
+        while (lo < hi) {
+          const mid = (lo + hi + 1) >> 1;
+          if (codeEntries[mid].start <= t) lo = mid; else hi = mid - 1;
         }
+        const activeIdx = lo;
         const activeEntry = codeEntries[activeIdx];
         const speakEnd = activeEntry.speakEnd || activeEntry.end;
         const lineSpan = Math.max(0.35, speakEnd - activeEntry.start);
@@ -669,6 +1773,604 @@
           document.getElementById("sp-t-curr").textContent = fmtTime(t);
           document.getElementById("sp-t-end").textContent = fmtTime(clipEnd);
           document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.025).toFixed(4));
+
+        } else if (activeVariant === "vim-neovim-zen") {
+          const winStart = Math.max(0, activeIdx - 3);
+          const winEnd = Math.min(codeEntries.length, winStart + 8);
+          const visible = codeEntries.slice(winStart, winEnd);
+          document.getElementById("nvim-buffer").innerHTML = visible.map((entry) => {
+            const isCurr = entry.ln === activeEntry.ln;
+            const rel = isCurr ? entry.ln : Math.abs(entry.ln - activeEntry.ln);
+            const chars = entry.ln < activeEntry.ln ? entry.code.length : isCurr ? activeChars : 0;
+            const codeHtml = entry.ln <= activeEntry.ln ? highlightSnippet(entry.code, chars, null) : `<span style="opacity:0.18;">${escapeHtml(entry.code)}</span>`;
+            return `<div class="nvim-row ${isCurr ? "curr" : ""}"><span class="nvim-rel">${rel}</span><div class="vsc-code">${codeHtml}${isCurr ? '<span class="nvim-cursor"></span>' : ""}</div></div>`;
+          }).join("");
+          const words = activeEntry.words || [];
+          document.getElementById("nvim-lyric-bar").innerHTML = words.length
+            ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.28};color:${w.emphasis && t >= w.start ? "var(--accent)" : "var(--text)"};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title);
+          const pct = Math.round(clamp01((t - clipStart) / Math.max(1, clipEnd - clipStart)) * 100);
+          document.getElementById("nvim-mode").textContent = isOutro ? "NORMAL" : "INSERT";
+          document.getElementById("nvim-pos").textContent = `${activeEntry.ln}:${activeChars} • ${pct}%`;
+          document.getElementById("nvim-cmd").textContent = isOutro ? `:wq! // ${slug}.ts saved` : `-- INSERT --  ${fmtTime(t)} / ${fmtTime(clipEnd)}`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.02).toFixed(4));
+
+        } else if (activeVariant === "docker-ci-pipeline") {
+          const pct = clamp01((t - clipStart) / Math.max(1, clipEnd - clipStart));
+          const stageIdx = Math.min(3, Math.floor(pct * 4));
+          const stages = ["Checkout", "Analyze", "Compile", "Deploy"];
+          document.getElementById("ci-stepper").innerHTML = stages.map((st, idx) => {
+            const state = idx < stageIdx || isOutro ? "done" : idx === stageIdx ? "running" : "wait";
+            const badge = state === "done" ? "✓" : state === "running" ? "●" : "○";
+            return `<div class="ci-step ${state}"><span>${badge}</span><span>${st}</span></div>`;
+          }).join("");
+          const visible = codeEntries.slice(Math.max(0, activeIdx - 4), activeIdx + 1);
+          document.getElementById("ci-logs").innerHTML = visible.map((entry, idx) => {
+            const isCurr = idx === visible.length - 1;
+            const chars = isCurr ? activeChars : entry.code.length;
+            return `<div class="ci-log-row ${isCurr ? "curr" : ""}">
+              <span class="ci-ts">${fmtTime(entry.start)}</span>
+              <div class="ci-log-body">
+                <div class="ci-log-lyric">${escapeHtml(entry.text || manifest.track.title)}</div>
+                <div class="ci-log-code">${highlightSnippet(entry.code.trim(), chars, null)}${isCurr ? '<span class="vsc-cursor"></span>' : ""}</div>
+              </div>
+            </div>`;
+          }).join("");
+          document.getElementById("ci-status").textContent = isOutro ? "✓ PASSED" : "● RUNNING";
+          document.getElementById("ci-footer").textContent = `Stage ${stageIdx + 1}/4 • ${stages[stageIdx]}`;
+          document.getElementById("ci-pct").textContent = `${Math.round(pct * 100)}%`;
+          document.getElementById("ci-progress-fill").style.width = `${(pct * 100).toFixed(1)}%`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.022).toFixed(4));
+
+        } else if (activeVariant === "sql-database-query") {
+          const queryRaw = `SELECT id, lyric, expression\nFROM feelings\nWHERE track = '${manifest.track.title}'\n  AND line = ${activeEntry.ln};`;
+          const qChars = Math.max(24, Math.round(queryRaw.length * Math.min(1, 0.35 + typeProg * 0.65)));
+          document.getElementById("sql-query").innerHTML = `${highlightSnippet(queryRaw, qChars, null)}<span class="vsc-cursor"></span>`;
+          const rows = codeEntries.slice(Math.max(1, activeIdx - 3), activeIdx + 1);
+          document.getElementById("sql-table-body").innerHTML = rows.map((entry, idx) => {
+            const isCurr = idx === rows.length - 1;
+            const chars = isCurr ? activeChars : entry.code.length;
+            const barW = Math.round((isCurr ? energy : 0.35) * 100);
+            const words = entry.words || [];
+            const lyricHtml = isCurr && words.length
+              ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.32};color:${w.emphasis && t >= w.start ? "var(--accent)" : "var(--text)"};">${escapeHtml(w.text)}</span>`).join(" ")
+              : escapeHtml(entry.text || manifest.track.title);
+            return `<div class="sql-row ${isCurr ? "curr" : ""}">
+              <span class="sql-id">${entry.ln}</span>
+              <span class="sql-lyric">${lyricHtml}</span>
+              <span class="sql-expr">${highlightSnippet(entry.code.trim(), chars, null)}</span>
+              <span class="sql-amp"><span style="width:${barW}%"></span></span>
+            </div>`;
+          }).join("");
+          document.getElementById("sql-ms").textContent = `${Math.round(8 + pulse * 14)} ms • ${rows.length} rows`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.02).toFixed(4));
+
+        } else if (activeVariant === "debugger-stacktrace") {
+          const visible = codeEntries.slice(Math.max(0, activeIdx - 2), activeIdx + 3);
+          document.getElementById("dbg-source").innerHTML = visible.map((entry) => {
+            const isCurr = entry.ln === activeEntry.ln;
+            const chars = entry.ln < activeEntry.ln ? entry.code.length : isCurr ? activeChars : 0;
+            const bp = isCurr ? '<span class="dbg-bp"></span>' : '<span class="dbg-bp-off"></span>';
+            return `<div class="dbg-row ${isCurr ? "curr" : ""}">${bp}<span class="vsc-ln">${entry.ln}</span><div class="vsc-code">${entry.ln <= activeEntry.ln ? highlightSnippet(entry.code, chars, null) : `<span style="opacity:0.2">${escapeHtml(entry.code)}</span>`}${isCurr ? '<span class="vsc-cursor"></span>' : ""}</div></div>`;
+          }).join("");
+          document.getElementById("dbg-watch").innerHTML = [
+            `<div><span class="s-prop">lyric</span>: <span class="s-str">"${escapeHtml(activeEntry.text || manifest.track.title)}"</span></div>`,
+            `<div><span class="s-prop">bpm</span>: <span class="s-num">${Math.round(manifest.audio_analysis.bpm)}</span></div>`,
+            `<div><span class="s-prop">energy</span>: <span class="s-num">${(energy * 100).toFixed(0)}%</span></div>`,
+            `<div><span class="s-prop">pulse</span>: <span class="s-num">${pulse.toFixed(2)}</span></div>`,
+          ].join("");
+          const frames = codeEntries.slice(Math.max(0, activeIdx - 2), activeIdx + 1).reverse();
+          document.getElementById("dbg-stack").innerHTML = frames.map((f, i) => `<div class="dbg-frame ${i === 0 ? "curr" : ""}"><span>${slug}()</span><span>:${f.ln}</span></div>`).join("");
+          document.getElementById("dbg-state").textContent = isOutro ? "✓ THREAD EXITED (0)" : `⏸ PAUSED @ ${slug}.ts:${activeEntry.ln}`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.025).toFixed(4));
+
+        } else if (activeVariant === "macos-spotlight-cmd") {
+          const words = activeEntry.words || [];
+          const queryHtml = words.length
+            ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.35};color:${w.emphasis && t >= w.start ? "var(--accent)" : "var(--text)"};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title);
+          document.getElementById("spot-input").innerHTML = `${queryHtml}<span class="vsc-cursor"></span>`;
+          const nextEntry = codeEntries[activeIdx + 1];
+          document.getElementById("spot-actions").innerHTML = [
+            `<div class="spot-item active"><span class="spot-badge">RUN</span><div class="spot-item-body"><div class="spot-item-title">${highlightSnippet(activeEntry.code.trim(), activeChars, null)}</div><div class="spot-item-sub">Execute line ${activeEntry.ln} • ${fmtTime(activeEntry.start)}</div></div><span class="spot-kbd">↵</span></div>`,
+            `<div class="spot-item"><span class="spot-badge">NEXT</span><div class="spot-item-body"><div class="spot-item-title">${escapeHtml((nextEntry && nextEntry.text) || "End of track")}</div><div class="spot-item-sub">Queue next vocal phrase</div></div><span class="spot-kbd">⌘↓</span></div>`,
+            `<div class="spot-item"><span class="spot-badge">SYNC</span><div class="spot-item-body"><div class="spot-item-title">${escapeHtml(manifest.track.artist)} — ${escapeHtml(manifest.track.title)}</div><div class="spot-item-sub">Energy ${Math.round(energy * 100)}% • ${fmtTime(t)} / ${fmtTime(clipEnd)}</div></div><span class="spot-kbd">⌘K</span></div>`,
+          ].join("");
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.03).toFixed(4));
+
+        } else if (activeVariant === "bsod-kernel-panic") {
+          const pct = clamp01((t - clipStart) / Math.max(1, clipEnd - clipStart)) * 100;
+          document.getElementById("panic-code").textContent = `STOP_CODE: ${slug.toUpperCase()}_LINE_${String(activeEntry.ln).padStart(2, "0")} // BPM_${Math.round(manifest.audio_analysis.bpm)}`;
+          const words = activeEntry.words || [];
+          document.getElementById("panic-hero").innerHTML = words.length
+            ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.25};color:${w.emphasis && t >= w.start ? "var(--accent)" : "var(--text)"};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title);
+          document.getElementById("panic-codebox").innerHTML = `0x00${activeEntry.ln}F: ${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`;
+          document.getElementById("panic-dump-label").textContent = `CORE DUMP: ${pct.toFixed(0)}% COMPLETE • ${fmtTime(t)}`;
+          document.getElementById("panic-dump-fill").style.width = `${pct.toFixed(1)}%`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.05).toFixed(4));
+          document.documentElement.style.setProperty("--cam-rot", `${(pulse > 0.45 ? Math.sin(t * 23) * 0.9 : 0).toFixed(2)}deg`);
+
+        } else if (activeVariant === "slack-dev-thread") {
+          const visible = codeEntries.slice(Math.max(1, activeIdx - 2), activeIdx + 1);
+          const reactions = ["🔥", "⚡", "💻", "🎧"];
+          document.getElementById("chat-messages").innerHTML = visible.map((entry, idx) => {
+            const isCurr = idx === visible.length - 1;
+            const chars = isCurr ? activeChars : entry.code.length;
+            const sender = entry.ln % 2 === 0 ? manifest.track.artist : "lytune-bot";
+            const initials = sender.slice(0, 2).toUpperCase();
+            const reactCount = Math.max(1, Math.round(2 + energy * 9 + (isCurr ? pulse * 5 : 0)));
+            return `<div class="chat-msg ${isCurr ? "curr" : ""}">
+              <div class="chat-avatar">${escapeHtml(initials)}</div>
+              <div class="chat-body">
+                <div class="chat-meta"><span class="chat-user">${escapeHtml(sender)}</span><span>${fmtTime(entry.start)}</span></div>
+                <div class="chat-text">${escapeHtml(entry.text || manifest.track.title)}</div>
+                <div class="chat-code">${highlightSnippet(entry.code.trim(), chars, null)}${isCurr ? '<span class="vsc-cursor"></span>' : ""}</div>
+                <div class="chat-reacts"><span>${reactions[entry.ln % reactions.length]} ${reactCount}</span><span>✓ synced</span></div>
+              </div>
+            </div>`;
+          }).join("");
+          document.getElementById("chat-typing").textContent = isOutro ? "all commits pushed" : `${manifest.track.artist} is typing... (${fmtTime(t)})`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.025).toFixed(4));
+
+        } else if (activeVariant === "audio-oscilloscope-ide") {
+          drawOscilloscope(t, energy, pulse);
+          const words = activeEntry.words || [];
+          document.getElementById("osc-lyric").innerHTML = words.length
+            ? words.map((w) => `<span class="${w.emphasis && t >= w.start ? "osc-hi" : ""}" style="opacity:${t >= w.start ? 1 : 0.25};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title);
+          document.getElementById("osc-code").innerHTML = `<span style="color:var(--accent);margin-right:10px;">λ</span>${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`;
+          document.getElementById("osc-telemetry").textContent = `${Math.round(manifest.audio_analysis.bpm)} BPM • GAIN ${Math.round(energy * 100)}% • ${fmtTime(t)}`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.03).toFixed(4));
+
+        } else if (activeVariant === "kanban-sprint-board") {
+          document.getElementById("kb-key").textContent = `LYT-${String(activeEntry.ln).padStart(2, "0")}`;
+          document.getElementById("kb-status").textContent = isOutro ? "✓ Done" : "● In Progress";
+          document.getElementById("kb-priority").textContent = energy > 0.55 ? "P0 Peak" : "P1 Flow";
+          const words = activeEntry.words || [];
+          document.getElementById("kb-title").innerHTML = words.length
+            ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.28};color:${w.emphasis && t >= w.start ? "var(--accent)" : "var(--text)"};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title);
+          document.getElementById("kb-code").innerHTML = `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`;
+          document.getElementById("kb-meta").textContent = `${manifest.track.artist} — ${manifest.track.title} • ${fmtTime(t)} / ${fmtTime(clipEnd)}`;
+          const prevText = codeEntries[activeIdx - 1] && codeEntries[activeIdx - 1].text ? codeEntries[activeIdx - 1].text : "Initialized";
+          const nextText = codeEntries[activeIdx + 1] && codeEntries[activeIdx + 1].text ? codeEntries[activeIdx + 1].text : "Ship release";
+          document.getElementById("kb-lanes").innerHTML = [
+            `<div class="kb-lane"><div class="kb-lane-head">DONE (${Math.max(0, activeIdx - 1)})</div><div class="kb-lane-item">${escapeHtml(prevText)}</div></div>`,
+            `<div class="kb-lane active"><div class="kb-lane-head">ACTIVE</div><div class="kb-lane-item">${escapeHtml(activeEntry.text || manifest.track.title)}</div></div>`,
+            `<div class="kb-lane"><div class="kb-lane-head">QUEUE</div><div class="kb-lane-item">${escapeHtml(nextText)}</div></div>`,
+          ].join("");
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.02).toFixed(4));
+
+        } else if (activeVariant === "retro-bios-boot") {
+          document.getElementById("bios-specs").textContent = `CPU: LYTUNE-SYNTH @ ${Math.round(manifest.audio_analysis.bpm)}MHz  |  TRACK: ${manifest.track.title.toUpperCase()}  |  MEM: ${Math.round(energy * 640)}KB OK`;
+          const visible = codeEntries.slice(Math.max(0, activeIdx - 5), activeIdx + 1);
+          document.getElementById("bios-post").innerHTML = visible.map((entry, idx) => {
+            const isCurr = idx === visible.length - 1;
+            const chars = isCurr ? activeChars : entry.code.length;
+            const tag = isCurr ? "[LOAD]" : "[ OK ]";
+            return `<div class="bios-line ${isCurr ? "curr" : ""}">
+              <span class="bios-tag">${tag}</span>
+              <div class="bios-line-body">
+                <div class="bios-lyric">${escapeHtml(entry.text || manifest.track.title)}</div>
+                <div class="bios-cmd">${highlightSnippet(entry.code.trim(), chars, null)}${isCurr ? '<span class="bios-cursor"></span>' : ""}</div>
+              </div>
+            </div>`;
+          }).join("");
+          document.getElementById("bios-time").textContent = `${fmtTime(t)} / ${fmtTime(clipEnd)}`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.018).toFixed(4));
+
+        } else if (activeVariant === "chrome-devtools-network") {
+          const visible = codeEntries.slice(Math.max(1, activeIdx - 3), activeIdx + 1);
+          document.getElementById("dt-rows").innerHTML = visible.map((entry, idx) => {
+            const isCurr = idx === visible.length - 1;
+            const left = ((entry.ln * 11) % 36);
+            const width = 26 + ((entry.text.length * 3) % 36);
+            const ms = Math.round(18 + ((entry.ln * 13) % 45) + (isCurr ? pulse * 18 : 0));
+            return `<div class="dt-row ${isCurr ? "curr" : ""}">
+              <span class="dt-name">POST /lyric/${entry.ln}</span>
+              <span class="dt-status">200</span>
+              <div class="dt-bar-track"><span class="dt-bar-fill" style="margin-left:${left}%;width:${width}%;"></span><span class="dt-ms">${ms}ms</span></div>
+            </div>`;
+          }).join("");
+          const words = activeEntry.words || [];
+          const lyricHtml = words.length
+            ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.3};color:${w.emphasis && t >= w.start ? "var(--accent)" : "var(--text)"};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title);
+          document.getElementById("dt-preview").innerHTML = `
+            <div class="dt-prev-label">RESPONSE PAYLOAD • LINE ${activeEntry.ln}</div>
+            <div class="dt-prev-lyric">${lyricHtml}</div>
+            <div class="dt-prev-code">${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span></div>`;
+          document.getElementById("dt-meta").textContent = `${visible.length} requests • ${Math.round(manifest.audio_analysis.bpm)} BPM • ${fmtTime(t)}`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.022).toFixed(4));
+
+        } else if (activeVariant === "kubernetes-pod-monitor") {
+          const pods = [
+            { name: `${slug}-sync-7d9f`, ready: "1/1", status: "Running", age: fmtTime(t) },
+            { name: `${slug}-beat-4c2a`, ready: "1/1", status: pulse > 0.35 ? "Pulse" : "Running", age: fmtTime(t) },
+            { name: `${slug}-lyric-9a1b`, ready: "1/1", status: isOutro ? "Ready" : "Active", age: fmtTime(t) },
+          ];
+          document.getElementById("k8s-pods").innerHTML = pods.map((pod, i) => `
+            <div class="k8s-pod-row ${i === 2 ? "curr" : ""}">
+              <span>${escapeHtml(pod.name)}</span><span>${pod.ready}</span><span class="k8s-ok">${pod.status}</span><span>${pod.age}</span>
+            </div>`).join("");
+          const logs = codeEntries.slice(Math.max(1, activeIdx - 2), activeIdx + 1);
+          document.getElementById("k8s-logs").innerHTML = logs.map((entry, idx) => {
+            const isCurr = idx === logs.length - 1;
+            const chars = isCurr ? activeChars : entry.code.length;
+            return `<div class="k8s-log ${isCurr ? "curr" : ""}">
+              <div class="k8s-log-lyric">${escapeHtml(entry.text || manifest.track.title)}</div>
+              <div class="k8s-log-code">${highlightSnippet(entry.code.trim(), chars, null)}${isCurr ? '<span class="vsc-cursor"></span>' : ""}</div>
+            </div>`;
+          }).join("");
+          document.getElementById("k8s-stats").textContent = `CPU ${Math.round(35 + energy * 55)}% • BPM ${Math.round(manifest.audio_analysis.bpm)}`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.02).toFixed(4));
+
+        } else if (activeVariant === "figma-design-inspect") {
+          const words = activeEntry.words || [];
+          document.getElementById("fg-lyric").innerHTML = words.length
+            ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.28};color:${w.emphasis && t >= w.start ? "var(--accent)" : "var(--text)"};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title);
+          document.getElementById("fg-size").textContent = `Frame ${activeEntry.ln} • ${Math.round(820 + pulse * 16)} × ${Math.round(340 + energy * 40)}`;
+          document.getElementById("fg-code").innerHTML = `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`;
+          document.getElementById("fg-crumb").textContent = `${manifest.track.title} / Layer ${activeEntry.ln}`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.028).toFixed(4));
+
+        } else if (activeVariant === "regex-live-matcher") {
+          const words = activeEntry.words || [];
+          let matched = 0;
+          document.getElementById("rx-text").innerHTML = words.length
+            ? words.map((w) => {
+                const hit = t >= w.start;
+                if (hit) matched++;
+                return `<span class="${hit ? "rx-hit" : "rx-miss"}">${escapeHtml(w.text)}</span>`;
+              }).join(" ")
+            : `<span class="rx-hit">${escapeHtml(activeEntry.text || manifest.track.title)}</span>`;
+          document.getElementById("rx-pattern").textContent = `(?<lyric>${slug}|\\w+)/gi`;
+          document.getElementById("rx-count").textContent = `${matched || 1} match${matched === 1 ? "" : "es"}`;
+          document.getElementById("rx-groups").innerHTML = `
+            <div class="rx-group-title">MATCH GROUP $1 • LINE ${activeEntry.ln}</div>
+            <div class="rx-group-code">${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span></div>`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.022).toFixed(4));
+
+        } else if (activeVariant === "htop-system-monitor") {
+          const meters = [
+            { k: "CPU0", v: clamp01(0.28 + energy * 0.65) },
+            { k: "CPU1", v: clamp01(0.22 + pulse * 0.72) },
+            { k: "BEAT", v: clamp01(0.35 + pulse * 0.62) },
+            { k: "SYNC", v: clamp01((t - clipStart) / Math.max(1, clipEnd - clipStart)) },
+          ];
+          document.getElementById("ht-meters").innerHTML = meters.map((m) => {
+            const filled = Math.round(m.v * 18);
+            const bar = "|".repeat(filled) + " ".repeat(18 - filled);
+            return `<div class="ht-meter-row"><span class="ht-key">${m.k}</span><span class="ht-bar">[${bar}]</span><span class="ht-pct">${Math.round(m.v * 100)}%</span></div>`;
+          }).join("");
+          document.getElementById("ht-hero").textContent = activeEntry.text || manifest.track.title;
+          const procs = codeEntries.slice(Math.max(1, activeIdx - 3), activeIdx + 1);
+          document.getElementById("ht-procs").innerHTML = procs.map((entry, idx) => {
+            const isCurr = idx === procs.length - 1;
+            const chars = isCurr ? activeChars : entry.code.length;
+            const cpu = (isCurr ? 40 + energy * 50 : 8 + (entry.ln * 3) % 18).toFixed(1);
+            return `<div class="ht-proc ${isCurr ? "curr" : ""}">
+              <span>${1000 + entry.ln}</span><span>lytune</span><span>${cpu}</span><span class="ht-cmd">${highlightSnippet(entry.code.trim(), chars, null)}${isCurr ? '<span class="vsc-cursor"></span>' : ""}</span>
+            </div>`;
+          }).join("");
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.02).toFixed(4));
+
+        } else if (activeVariant === "github-contrib-heatmap") {
+          const totalCells = 16 * 7;
+          const activeCell = Math.floor(clamp01((t - clipStart) / Math.max(1, clipEnd - clipStart)) * totalCells);
+          let cellsHtml = "";
+          for (let i = 0; i < totalCells; i++) {
+            const lvl = i === activeCell ? 4 : ((i * 7 + activeEntry.ln * 3 + Math.round(energy * 4)) % 4);
+            const isNow = i === activeCell;
+            cellsHtml += `<span class="gh-cell lvl-${lvl} ${isNow ? "now" : ""}" style="${isNow ? `transform:scale(${(1.15 + pulse * 0.25).toFixed(2)})` : ""}"></span>`;
+          }
+          document.getElementById("gh-grid").innerHTML = cellsHtml;
+          const words = activeEntry.words || [];
+          const lyricHtml = words.length
+            ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.3};color:${w.emphasis && t >= w.start ? "var(--accent)" : "var(--text)"};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title);
+          document.getElementById("gh-card").innerHTML = `
+            <div class="gh-card-meta">Pinned Commit • Line ${activeEntry.ln} • ${fmtTime(t)}</div>
+            <div class="gh-card-lyric">${lyricHtml}</div>
+            <div class="gh-card-code">${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span></div>`;
+          document.getElementById("gh-stats").textContent = `${activeEntry.ln}/${codeEntries.length} commits • ${Math.round(manifest.audio_analysis.bpm)} BPM`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.02).toFixed(4));
+
+        } else if (activeVariant === "markdown-docs-preview") {
+          const mdText = `## ${activeEntry.text || manifest.track.title}\n\`\`\`ts\n${activeEntry.code.trim()}\n\`\`\``;
+          const mdChars = Math.max(12, Math.round(mdText.length * Math.min(1, 0.25 + typeProg * 0.75)));
+          document.getElementById("mdx-src").innerHTML = `${escapeHtml(mdText.slice(0, mdChars))}<span class="vsc-cursor"></span>`;
+          const prevText = activeIdx > 1 ? codeEntries[activeIdx - 1].text : manifest.track.artist;
+          const words = activeEntry.words || [];
+          const lyricHtml = words.length
+            ? words.map((w) => w.emphasis ? `<em>${escapeHtml(w.text)}</em>` : escapeHtml(w.text)).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title);
+          document.getElementById("mdx-out").innerHTML = `
+            <div class="mdx-prev-quote">${escapeHtml(prevText)}</div>
+            <div class="mdx-editorial">${lyricHtml}</div>
+            <div class="mdx-inline-code">${highlightSnippet(activeEntry.code.trim(), activeChars, null)}</div>`;
+          const pct = clamp01((t - clipStart) / Math.max(1, clipEnd - clipStart)) * 100;
+          document.getElementById("mdx-bar").style.width = `${pct.toFixed(1)}%`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.018).toFixed(4));
+
+        } else if (activeVariant === "apple-music-code-stage") {
+          const prevEntry = codeEntries[activeIdx - 1];
+          const nextEntry = codeEntries[activeIdx + 1];
+          document.getElementById("kin-prev").textContent = prevEntry && prevEntry.text ? prevEntry.text : manifest.track.artist;
+          const words = activeEntry.words || [];
+          document.getElementById("kin-curr").innerHTML = words.length
+            ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.24};color:${w.emphasis && t >= w.start ? "var(--accent)" : "var(--text)"};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title);
+          document.getElementById("kin-next").textContent = nextEntry && nextEntry.text ? nextEntry.text : "—";
+          document.getElementById("kin-code").innerHTML = `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.032).toFixed(4));
+
+        } else if (activeVariant === "hex-memory-dumper") {
+          const raw = (activeEntry.text || manifest.track.title).slice(0, 32);
+          document.getElementById("hex-lyric").textContent = raw;
+          const rows = [];
+          for (let off = 0; off < Math.max(8, raw.length); off += 8) {
+            const chunk = raw.slice(off, off + 8).padEnd(8, " ");
+            const bytes = Array.from(chunk).map((ch) => ch.charCodeAt(0).toString(16).padStart(2, "0")).join(" ");
+            const ascii = escapeHtml(chunk.replace(/[^\x20-\x7e]/g, "."));
+            const isCurr = off <= Math.floor(typeProg * raw.length) && Math.floor(typeProg * raw.length) < off + 8;
+            rows.push(`<div class="hex-row ${isCurr ? "curr" : ""}"><span class="hex-off">0x${(0x400 + activeEntry.ln * 32 + off).toString(16).padStart(4, "0")}</span><span class="hex-bytes">${bytes}</span><span class="hex-ascii">${ascii}</span></div>`);
+          }
+          document.getElementById("hex-rows").innerHTML = rows.slice(0, 4).join("");
+          document.getElementById("hex-code").innerHTML = `MOV RAX, ${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.035).toFixed(4));
+
+        } else if (activeVariant === "circuit-pcb-trace") {
+          drawPcbTraces(t, energy, pulse);
+          document.getElementById("pcb-ic").textContent = `IC-${String(activeEntry.ln).padStart(2, "0")} • ${Math.round(manifest.audio_analysis.bpm)}MHz`;
+          const words = activeEntry.words || [];
+          document.getElementById("pcb-lyric").innerHTML = words.length
+            ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.28};color:${w.emphasis && t >= w.start ? "var(--accent)" : "var(--text)"};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title);
+          document.getElementById("pcb-code").innerHTML = `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.025).toFixed(4));
+
+        } else if (activeVariant === "npm-package-installer") {
+          const spin = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"][Math.floor(t * 10) % 10];
+          document.getElementById("npm-spinner").textContent = isOutro ? "✓ installed" : `${spin} resolving`;
+          const treeNodes = codeEntries.slice(Math.max(1, activeIdx - 3), activeIdx + 1);
+          document.getElementById("npm-tree").innerHTML = treeNodes.map((entry, idx) => {
+            const isCurr = idx === treeNodes.length - 1;
+            const branch = idx === treeNodes.length - 1 ? "└──" : "├──";
+            const pkg = (entry.text || "track").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 26) || "lyric";
+            return `<div class="npm-node ${isCurr ? "curr" : ""}"><span>${branch}</span><span>@lytune/${escapeHtml(pkg)}@1.${entry.ln}.0</span></div>`;
+          }).join("");
+          document.getElementById("npm-hero").textContent = activeEntry.text || manifest.track.title;
+          document.getElementById("npm-code").innerHTML = `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`;
+          document.getElementById("npm-summary").textContent = `added ${activeIdx + 1} packages in ${Math.round(120 + energy * 240)}ms • ${fmtTime(t)}`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.02).toFixed(4));
+
+        } else if (activeVariant === "websocket-packet-sniffer") {
+          const frames = codeEntries.slice(Math.max(1, activeIdx - 3), activeIdx + 1);
+          document.getElementById("ws-frames").innerHTML = frames.map((entry, idx) => {
+            const isCurr = idx === frames.length - 1;
+            const out = entry.ln % 2 === 0;
+            return `<div class="ws-frame ${isCurr ? "curr" : ""}">
+              <span class="${out ? "ws-out" : "ws-in"}">${out ? "▲ OUT" : "▼ IN"}</span>
+              <span class="ws-msg">${escapeHtml(entry.text || manifest.track.title)}</span>
+              <span class="ws-time">${fmtTime(entry.start)}</span>
+            </div>`;
+          }).join("");
+          document.getElementById("ws-payload").innerHTML = `
+            <div class="ws-pay-head">FRAME #${activeEntry.ln} • UTF-8 TEXT</div>
+            <div class="ws-pay-lyric">${escapeHtml(activeEntry.text || manifest.track.title)}</div>
+            <div class="ws-pay-code">${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span></div>`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.024).toFixed(4));
+
+        } else if (activeVariant === "swagger-openapi-spec") {
+          const qText = `query {\n  lyric(line: ${activeEntry.ln}) {\n    text\n    code\n    bpm\n  }\n}`;
+          const qChars = Math.max(18, Math.round(qText.length * Math.min(1, 0.4 + typeProg * 0.6)));
+          document.getElementById("gql-query").innerHTML = `${highlightSnippet(qText, qChars, null)}<span class="vsc-cursor"></span>`;
+          const words = activeEntry.words || [];
+          const lyricHtml = words.length
+            ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.28};color:${w.emphasis && t >= w.start ? "var(--accent)" : "var(--text)"};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title);
+          document.getElementById("gql-res").innerHTML = `
+            <div class="gql-res-head">200 OK • data.lyric</div>
+            <div class="gql-res-lyric">${lyricHtml}</div>
+            <div class="gql-res-code">${highlightSnippet(activeEntry.code.trim(), activeChars, null)}</div>`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.022).toFixed(4));
+
+        } else if (activeVariant === "cassette-tape-deck") {
+          const deg = (t * (manifest.audio_analysis.bpm / 60) * 48) % 360;
+          document.getElementById("cass-reel-l").style.transform = `rotate(${deg.toFixed(1)}deg)`;
+          document.getElementById("cass-reel-r").style.transform = `rotate(${deg.toFixed(1)}deg)`;
+          let vuHtml = "";
+          for (let i = 0; i < 16; i++) {
+            const active = i < Math.round((0.25 + energy * 0.55 + pulse * 0.2) * 16);
+            vuHtml += `<span class="cass-vu-bar ${active ? "on" : ""}"></span>`;
+          }
+          document.getElementById("cass-vu").innerHTML = vuHtml;
+          const words = activeEntry.words || [];
+          document.getElementById("cass-lyric").innerHTML = words.length
+            ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.3};color:${w.emphasis && t >= w.start ? "var(--accent)" : "var(--text)"};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title);
+          document.getElementById("cass-code").innerHTML = `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.02).toFixed(4));
+
+        } else if (activeVariant === "shader-audio-orb") {
+          drawAudioOrb(t, energy, pulse);
+          const words = activeEntry.words || [];
+          document.getElementById("orb-lyric").innerHTML = words.length
+            ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.28};color:${w.emphasis && t >= w.start ? "var(--accent)" : "var(--text)"};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title);
+          document.getElementById("orb-code").innerHTML = `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.032).toFixed(4));
+
+        } else if (activeVariant === "redis-cache-monitor") {
+          setHtmlKeyed("rd-keycard", `${activeIdx}:${activeChars}`, () => `
+            <div class="rd-klabel">ACTIVE KEY • TTL ${Math.max(1, Math.round(clipEnd - t))}s</div>
+            <div class="rd-lyric">${escapeHtml(activeEntry.text || manifest.track.title)}</div>
+            <div class="rd-code">${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span></div>`);
+          const visible = codeEntries.slice(Math.max(1, activeIdx - 3), activeIdx + 1);
+          setHtmlKeyed("rd-feed", `${activeIdx}:${visible.length}`, () => visible.map((e, i) => `
+            <div class="rd-cmd ${i === visible.length - 1 ? "curr" : ""}">
+              <span class="rd-ts">${fmtTime(e.start)}</span><span>SET lyric:${e.ln} "${escapeHtml((e.text || "").slice(0, 32))}"</span>
+            </div>`).join(""));
+          setText("rd-hit", `HIT ${(98.2 + energy * 1.7).toFixed(1)}%`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.022).toFixed(4));
+
+        } else if (activeVariant === "terraform-plan-diff") {
+          const pct = clamp01((t - clipStart) / Math.max(1, clipEnd - clipStart)) * 100;
+          const hcl = `resource "lytune_lyric" "line_${activeEntry.ln}" {\n  text = "${(activeEntry.text || manifest.track.title).replace(/"/g, '\\"')}"\n  code = "${activeEntry.code.trim().replace(/"/g, '\\"')}"\n  bpm  = ${Math.round(manifest.audio_analysis.bpm)}\n}`;
+          const chars = Math.max(24, Math.round(hcl.length * Math.min(1, 0.35 + typeProg * 0.65)));
+          setHtmlKeyed("tf-hcl", `${activeIdx}:${chars}`, () => `<span class="tf-plus">+</span> <pre class="tf-pre">${highlightSnippet(hcl, chars, null)}<span class="vsc-cursor"></span></pre>`);
+          setText("tf-summary", `+${activeIdx + 1} to add ~0 to change`);
+          setText("tf-pct", `${Math.round(pct)}%`);
+          const bar = getEl("tf-bar"); if (bar) bar.style.width = `${pct.toFixed(1)}%`;
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.02).toFixed(4));
+
+        } else if (activeVariant === "blender-node-graph") {
+          drawNodeGraph(t, energy, pulse);
+          setText("nd-in-meta", `${Math.round(manifest.audio_analysis.bpm)} BPM • GAIN ${Math.round(energy * 100)}%`);
+          setText("nd-lyric", activeEntry.text || manifest.track.title);
+          setHtmlKeyed("nd-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.025).toFixed(4));
+
+        } else if (activeVariant === "ascii-donut-terminal") {
+          setText("asc-torus", renderAsciiTorus(t, energy, pulse));
+          setText("asc-lyric", activeEntry.text || manifest.track.title);
+          setHtmlKeyed("asc-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.022).toFixed(4));
+
+        } else if (activeVariant === "polaroid-exif-frame") {
+          setText("pol-frame", `EXP ${String(activeEntry.ln).padStart(2, "0")} / ${String(codeEntries.length).padStart(2, "0")}`);
+          const words = activeEntry.words || [];
+          const wKey = words.map((w) => (t >= w.start ? "1" : "0")).join("");
+          setHtmlKeyed("pol-lyric", `${activeIdx}:${wKey}`, () => words.length
+            ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.32};color:${w.emphasis && t >= w.start ? "var(--accent)" : "var(--text)"};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title));
+          setText("pol-exif", `35mm • f/1.4 • ${fmtTime(t)} • ${Math.round(manifest.audio_analysis.bpm)} BPM`);
+          setHtmlKeyed("pol-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.018).toFixed(4));
+
+        } else if (activeVariant === "drum-machine-sequencer") {
+          setText("dr-lyric", activeEntry.text || manifest.track.title);
+          const stepIdx = Math.floor((t * (manifest.audio_analysis.bpm / 60) * 4) % 16);
+          const rows = ["KICK", "SNARE", "HIHAT", "SYNTH"];
+          setHtmlKeyed("dr-grid", `${activeIdx}:${stepIdx}`, () => rows.map((name, rIdx) => {
+            let pads = "";
+            for (let s = 0; s < 16; s++) {
+              const on = (rIdx === 0 && s % 4 === 0) || (rIdx === 1 && s % 8 === 4) || (rIdx === 2 && s % 2 === 0) || (rIdx === 3 && (s + activeEntry.ln) % 3 === 0);
+              const play = s === stepIdx;
+              pads += `<span class="dr-pad ${on ? "on" : ""} ${play ? "play" : ""}"></span>`;
+            }
+            return `<div class="dr-row"><span class="dr-lbl">${name}</span><div class="dr-pads">${pads}</div></div>`;
+          }).join(""));
+          setHtmlKeyed("dr-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.025).toFixed(4));
+
+        } else if (activeVariant === "stock-ticker-bloomberg") {
+          drawSparkline(t, energy, pulse);
+          setText("st-delta", `▲ +${(energy * 12 + pulse * 3).toFixed(2)}%`);
+          setText("st-lyric", activeEntry.text || manifest.track.title);
+          const ticks = codeEntries.slice(Math.max(1, activeIdx - 2), activeIdx + 1);
+          setHtmlKeyed("st-ticks", `${activeIdx}:${ticks.length}`, () => ticks.map((e, i) => `
+            <div class="st-tick ${i === ticks.length - 1 ? "curr" : ""}"><span>${fmtTime(e.start)}</span><span>${escapeHtml(e.text || "")}</span><span style="color:#4ade80;">+${(e.ln * 1.3).toFixed(1)}%</span></div>`).join(""));
+          setHtmlKeyed("st-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.022).toFixed(4));
+
+        } else if (activeVariant === "macos-notification-stack") {
+          setText("nf-clock", fmtTime(t));
+          const visible = codeEntries.slice(Math.max(1, activeIdx - 2), activeIdx + 1).reverse();
+          setHtmlKeyed("nf-stack", `${activeIdx}:${activeChars}`, () => visible.map((e, i) => `
+            <div class="nf-card ${i === 0 ? "curr" : ""}">
+              <div class="nf-card-top"><span>LYTUNE</span><span>${fmtTime(e.start)}</span></div>
+              <div class="nf-card-lyric">${escapeHtml(e.text || manifest.track.title)}</div>
+              ${i === 0 ? `<div class="nf-card-code">${highlightSnippet(e.code.trim(), activeChars, null)}<span class="vsc-cursor"></span></div>` : ""}
+            </div>`).join(""));
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.025).toFixed(4));
+
+        } else if (activeVariant === "github-pr-checks") {
+          setText("pr-title", activeEntry.text || manifest.track.title);
+          const checks = ["whisper-vocal-sync", "beat-grid-alignment", "wcag-contrast-audit", "playwright-mp4-build"];
+          setHtmlKeyed("pr-checks", `${activeIdx}:${isOutro}`, () => checks.map((ch, idx) => {
+            const done = isOutro || typeProg > (idx + 1) * 0.2;
+            return `<div class="pr-check ${done ? "ok" : ""}"><span>${done ? "✓" : "●"}</span><span>${ch}</span><span class="pr-check-state">${done ? "Passed" : "Running"}</span></div>`;
+          }).join(""));
+          setHtmlKeyed("pr-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.02).toFixed(4));
+
+        } else if (activeVariant === "gameboy-pixel-hud") {
+          const hp = Math.round(60 + energy * 40);
+          const mp = Math.round(45 + pulse * 55);
+          setHtmlKeyed("rpg-hud", `${activeIdx}:${hp}:${mp}`, () => `
+            <div>LV.${activeEntry.ln} • ${escapeHtml(manifest.track.artist)}</div>
+            <div>HP [${"█".repeat(Math.round(hp / 10))}${"░".repeat(10 - Math.round(hp / 10))}] ${hp}%</div>
+            <div>MP [${"█".repeat(Math.round(mp / 10))}${"░".repeat(10 - Math.round(mp / 10))}] ${mp}%</div>`);
+          const words = activeEntry.words || [];
+          const wKey = words.map((w) => (t >= w.start ? "1" : "0")).join("");
+          setHtmlKeyed("rpg-text", `${activeIdx}:${wKey}`, () => words.length
+            ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.3};color:${w.emphasis && t >= w.start ? "var(--accent)" : "var(--text)"};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title));
+          setHtmlKeyed("rpg-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.024).toFixed(4));
+
+        } else if (activeVariant === "ssh-server-motd") {
+          setText("ssh-stats", `load: ${(energy * 2.4).toFixed(2)}  |  bpm: ${Math.round(manifest.audio_analysis.bpm)}  |  uptime: ${fmtTime(t)}`);
+          setText("ssh-lyric", `"${activeEntry.text || manifest.track.title}"`);
+          setHtmlKeyed("ssh-code", `${activeIdx}:${activeChars}`, () => `<span style="color:var(--accent);">$</span> ${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.018).toFixed(4));
+
+        } else if (activeVariant === "piano-roll-midi") {
+          drawMidiRoll(t, energy, pulse);
+          const words = activeEntry.words || [];
+          const wKey = words.map((w) => (t >= w.start ? "1" : "0")).join("");
+          setHtmlKeyed("md-lyric", `${activeIdx}:${wKey}`, () => words.length
+            ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.28};color:${w.emphasis && t >= w.start ? "var(--accent)" : "var(--text)"};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title));
+          setHtmlKeyed("md-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.026).toFixed(4));
+
+        } else if (activeVariant === "qr-matrix-badge") {
+          const seedStr = `${activeEntry.ln}:${activeEntry.text}`;
+          setHtmlKeyed("qr-grid", seedStr, () => {
+            let cells = "";
+            for (let r = 0; r < 11; r++) {
+              for (let c = 0; c < 11; c++) {
+                const inTL = r < 3 && c < 3, inTR = r < 3 && c > 7, inBL = r > 7 && c < 3;
+                const finder = inTL || inTR || inBL;
+                const bit = finder || (((r * 13 + c * 7 + activeEntry.ln * 11 + seedStr.charCodeAt((r + c) % seedStr.length)) % 3) === 0);
+                cells += `<span class="qr-cell ${bit ? "on" : ""} ${finder ? "finder" : ""}"></span>`;
+              }
+            }
+            return cells;
+          });
+          setText("qr-lyric", activeEntry.text || manifest.track.title);
+          setHtmlKeyed("qr-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.025).toFixed(4));
+
+        } else if (activeVariant === "browser-console-repl") {
+          const visible = codeEntries.slice(Math.max(1, activeIdx - 2), activeIdx + 1);
+          setHtmlKeyed("rp-log", `${activeIdx}:${activeChars}`, () => visible.map((e, i) => {
+            const isCurr = i === visible.length - 1;
+            const chars = isCurr ? activeChars : e.code.length;
+            return `<div class="rp-entry ${isCurr ? "curr" : ""}">
+              <div class="rp-in">&gt; ${highlightSnippet(e.code.trim(), chars, null)}</div>
+              <div class="rp-out">← "${escapeHtml(e.text || manifest.track.title)}"</div>
+            </div>`;
+          }).join(""));
+          setHtmlKeyed("rp-input", `${activeIdx}:${activeChars}`, () => `&gt; ${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.02).toFixed(4));
+
+        } else if (activeVariant === "zen-typewriter-minimal") {
+          setText("zn-head", `${fmtTime(t)}  •  ${manifest.track.title} — ${manifest.track.artist}`);
+          const words = activeEntry.words || [];
+          const wKey = words.map((w) => (t >= w.start ? "1" : "0")).join("");
+          setHtmlKeyed("zn-lyric", `${activeIdx}:${wKey}`, () => words.length
+            ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.24};color:${w.emphasis && t >= w.start ? "var(--accent)" : "var(--text)"};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title));
+          const pct = clamp01((t - clipStart) / Math.max(1, clipEnd - clipStart)) * 100;
+          const bar = getEl("zn-bar"); if (bar) bar.style.width = `${pct.toFixed(1)}%`;
+          setHtmlKeyed("zn-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.015).toFixed(4));
         }
       }
 
@@ -695,32 +2397,91 @@
         applyTheme(art);
         document.body.classList.add(`variant-${activeVariant}`);
 
+        // Prune inactive variant hosts from DOM to eliminate layout/style overhead
+        const activeHostId = VARIANT_HOSTS[activeVariant] || "host-vscode";
+        document.querySelectorAll(".variant-host").forEach((el) => {
+          if (el.id !== activeHostId) el.remove();
+        });
+        domCache.clear();
+
+        await loadTargetedFonts(art.typography || {});
+
         codeEntries = buildCodeEntries(manifest);
         const slug = toCamelSlug(manifest.track.title);
         const bpmLabel = `${Math.round(manifest.audio_analysis.bpm)} BPM`;
 
-        document.getElementById("vsc-window-title").textContent = `${slug}.ts — Lytune Studio`;
-        document.getElementById("vsc-tab-name").textContent = `${slug}.ts`;
-        document.getElementById("vsc-crumb-file").textContent = `${slug}.ts`;
-        document.getElementById("vsc-crumb-fn").textContent = `ƒ ${slug}`;
-        document.getElementById("vsc-bpm-tag").textContent = bpmLabel;
+        setText("vsc-window-title", `${slug}.ts — Lytune Studio`);
+        setText("vsc-tab-name", `${slug}.ts`);
+        setText("vsc-crumb-file", `${slug}.ts`);
+        setText("vsc-crumb-fn", `ƒ ${slug}`);
+        setText("vsc-bpm-tag", bpmLabel);
 
-        document.getElementById("diff-title").textContent = `PR #42 — feat(${slug})`;
-        document.getElementById("diff-filename").textContent = `src/${slug}.ts`;
-        document.getElementById("diff-bpm").textContent = bpmLabel;
+        setText("diff-title", `PR #42 — feat(${slug})`);
+        setText("diff-filename", `src/${slug}.ts`);
+        setText("diff-bpm", bpmLabel);
 
-        document.getElementById("cli-session").textContent = `[tmux:0] ${slug} — zsh`;
-        document.getElementById("cli-bpm").textContent = bpmLabel;
-        document.getElementById("split-file").textContent = `${slug}.ts`;
-        document.getElementById("split-bpm").textContent = bpmLabel;
-        document.getElementById("matrix-track").textContent = `SYS://${manifest.track.artist.toUpperCase()} — ${manifest.track.title.toUpperCase()}`;
-        document.getElementById("matrix-telemetry").textContent = `${bpmLabel} • LOCKED`;
-        document.getElementById("nb-title").textContent = `${slug}.ipynb — Kernel: TypeScript`;
-        document.getElementById("nb-bpm").textContent = `● ${bpmLabel}`;
-        document.getElementById("api-endpoint").textContent = `https://api.lytune.dev/v1/${slug}`;
-        document.getElementById("tl-meta").textContent = `${slug}.git • ${bpmLabel}`;
-        document.getElementById("sp-title").textContent = manifest.track.title;
-        document.getElementById("sp-artist").textContent = manifest.track.artist;
+        setText("cli-session", `[tmux:0] ${slug} — zsh`);
+        setText("cli-bpm", bpmLabel);
+        setText("split-file", `${slug}.ts`);
+        setText("split-bpm", bpmLabel);
+        setText("matrix-track", `SYS://${manifest.track.artist.toUpperCase()} — ${manifest.track.title.toUpperCase()}`);
+        setText("matrix-telemetry", `${bpmLabel} • LOCKED`);
+        setText("nb-title", `${slug}.ipynb — Kernel: TypeScript`);
+        setText("nb-bpm", `● ${bpmLabel}`);
+        setText("api-endpoint", `https://api.lytune.dev/v1/${slug}`);
+        setText("tl-meta", `${slug}.git • ${bpmLabel}`);
+        setText("sp-title", manifest.track.title);
+        setText("sp-artist", manifest.track.artist);
+
+        setText("nvim-tab", `${slug}.ts`);
+        setText("nvim-file", `src/${slug}.ts`);
+        setText("nvim-bpm", bpmLabel);
+        setText("ci-workflow", `deploy / ${slug}.yml`);
+        setText("ci-sub", `${manifest.track.artist} — ${manifest.track.title} • ${bpmLabel}`);
+        setText("sql-conn", `pg://lytune@db/${slug}`);
+        setText("dbg-bpm", bpmLabel);
+        setText("spot-bpm", bpmLabel);
+        setText("spot-meta", `${manifest.track.artist} — ${manifest.track.title}`);
+        setText("chat-channel", `# ${slug}`);
+        setText("chat-bpm", `● 3 online • ${bpmLabel}`);
+        setText("osc-title", `SYNTH://${manifest.track.artist.toUpperCase()} — ${manifest.track.title.toUpperCase()}`);
+        setText("kb-board", `${slug.toUpperCase()} • Active Sprint`);
+        setText("kb-bpm", bpmLabel);
+        setText("bios-header", `LYTUNE BIOS v4.20 // ${slug.toUpperCase()}`);
+        setText("bios-bpm", `CLK ${Math.round(manifest.audio_analysis.bpm)}MHz`);
+
+        setText("k8s-ctx", `ctx: ${slug}-prod • ns: vocals`);
+        setText("fg-crumb", `${manifest.track.title} / Frame 01`);
+        setText("fg-bpm", bpmLabel);
+        setText("gh-repo", `@${manifest.track.artist.toLowerCase().replace(/[^a-z0-9]+/g, "") || "lytune"} / ${slug}`);
+        setText("kin-head", `${manifest.track.title} — ${manifest.track.artist}`);
+        setText("hex-head", `MEM://${slug.toUpperCase()}`);
+        setText("hex-bpm", bpmLabel);
+        setText("npm-cmd", `$ npm install @lytune/${slug}`);
+        setText("ws-url", `wss://stream.lytune.dev/${slug}`);
+        setText("gql-op", `query ${slug}Lyrics`);
+        setText("gql-bpm", bpmLabel);
+        setText("cass-label", `SIDE A • ${manifest.track.artist.toUpperCase()} — ${manifest.track.title.toUpperCase()}`);
+        setText("orb-head", `ORB://${manifest.track.artist.toUpperCase()} — ${manifest.track.title.toUpperCase()}`);
+        setText("orb-bpm", bpmLabel);
+
+        setText("rd-conn", `redis://127.0.0.1:6379/${slug}`);
+        setText("tf-head", `terraform plan — ${slug}.tf`);
+        setText("asc-head", `TORUS.3D // ${slug.toUpperCase()}`);
+        setText("asc-bpm", bpmLabel);
+        setText("dr-head", `TR-808 // ${slug.toUpperCase()}`);
+        setText("dr-bpm", bpmLabel);
+        setText("st-sym", `$LYTN • ${manifest.track.title.toUpperCase()}`);
+        setText("nf-track", `${manifest.track.title} — ${manifest.track.artist}`);
+        setText("pr-num", `PR #133 • feat/${slug}`);
+        setText("rpg-speaker", manifest.track.artist.toUpperCase());
+        setText("ssh-banner", `ssh dev@lytune.local — ${slug}`);
+        setText("md-head", `DAW // ${manifest.track.title.toUpperCase()}`);
+        setText("md-bpm", bpmLabel);
+        setText("qr-head", `PASS // ${slug.toUpperCase()}`);
+        setText("qr-bpm", bpmLabel);
+        setText("rp-head", `Console • ${slug}.ts`);
+        setText("rp-bpm", bpmLabel);
 
         audioEl.src = `./${manifest.track.audio_file}`;
         window.__LYRIC_STUDIO__ = { ready: true, seekTo(timeSec) { renderFrame(timeSec); } };

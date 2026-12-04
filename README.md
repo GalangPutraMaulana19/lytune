@@ -2,37 +2,41 @@
 
 <img src="./docs/brand/lytune-mark.svg" alt="Lytune Logo" width="88" height="88" />
 
-# Lytune — Code-Lyric Motion Video Studio
+# Lytune: Code-Lyric Motion Video Studio
 
-**Skill & pipeline pembuat video musik/lirik berbasis kodingan yang sinkron dengan vokal & beat — jalan di lokal maupun Google Colab (GPU T4).**
+**Skill dan pipeline pembuat video musik/lirik berbasis kodingan yang sinkron dengan vokal & beat, bisa jalan lokal maupun di Google Colab (GPU T4).**
 
 [![Live Site](https://img.shields.io/badge/GitHub%20Pages-Live%20Playground-38bdf8?style=flat-square&logo=github)](https://josskixg.github.io/lytune/)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/josskixg/lytune/blob/main/lytune_colab.ipynb)
-![Variants](https://img.shields.io/badge/Visual%20Variants-10-38bdf8?style=flat-square)
+![Variants](https://img.shields.io/badge/Visual%20Variants-50-38bdf8?style=flat-square)
 ![Themes](https://img.shields.io/badge/Color%20Themes-12-f472b6?style=flat-square)
-![Combos](https://img.shields.io/badge/Combinations-120-4ade80?style=flat-square)
+![Combos](https://img.shields.io/badge/Combinations-600-4ade80?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-94a3b8?style=flat-square)
 
 </div>
 
 ---
 
-![Lytune 10 Visual Variants Showcase](./docs/variants_showcase.png)
+![Lytune 50 Visual Variants Showcase](./docs/variants_showcase.png)
 
 ---
 
 ## Kenapa Lytune?
 
-- **Dual Input Mode**: Masukkan file audio lokal (`.mp3`, `.m4a`, `.wav`, `.flac`) **atau** cukup beri judul lagu & artis — pipeline otomatis mencari lirik tersinkronisasi (`.lrc`) via LRCLIB dan audio via `yt-dlp` (dengan fallback preview 30 detik iTunes).
-- **10 Varian Layout × 12 Tema Warna (120 Kombinasi)**: Dari **VS Code Cinema 3D Macro** + `git push` terminal outro, **Git Diff PR Story**, **API Postman JSON**, **Git Commit Graph**, **AI Code Agent Stream**, hingga **Liquid Glass Vinyl Player**.
+- **Dual Input Mode**: Masukkan file audio lokal (`.mp3`, `.m4a`, `.wav`, `.flac`) **atau** cukup beri judul lagu & artis, lalu pipeline otomatis mencari lirik tersinkronisasi (`.lrc`) via LRCLIB dan audio via `yt-dlp` (dengan fallback preview 30 detik iTunes).
+- **50 Varian Layout × 12 Tema Warna (600 Kombinasi)**: Dari **VS Code Cinema 3D Macro**, **Neovim Modal Zen**, **CI/CD Pipeline**, **DevTools Network**, **Kubernetes k9s**, **Blender Node Graph**, **3D ASCII Torus**, **TR-808 Sequencer**, **DAW MIDI Piano Roll**, hingga **Swiss Kinetic Zen**.
+- **Engine & Pipeline Teroptimasi**:
+  - **CDP Fast Frame Capture**: `render_html_to_mp4.py` memakai Chromium `Page.captureScreenshot` via CDP (`--preset fast`, `--crf 18`, `--jpeg-quality 92`) langsung ke FFmpeg `image2pipe`, plus opsi `--workers N` di `render_variants.py` untuk batch paralel.
+  - **HTML5 Studio Ringan**: Memuat Google Fonts secara dinamis hanya untuk font tema aktif, memangkas 49 host DOM varian yang tidak dipakai saat `boot()`, memoize syntax highlighter, binary-search beat/lyric lookup, dan dirty-key DOM guard.
+  - **Analisis Audio O(N)**: Pemilihan jendela chorus 30 detik (`find_best_clip_window`) berjalan dalam waktu linear O(N) memakai prefix sum.
 - **Sinkronisasi Vokal Presisi (`sync_lyrics.py`)**:
-  - Durasi ketik mengikuti tempo vokal alami (`speak_end`) — tidak mulur di jeda instrumental.
+  - Durasi ketik mengikuti tempo vokal alami (`speak_end`), tidak mulur di jeda instrumental.
   - Dilengkapi kalibrasi `--offset`, `--anchor-line`, `--repace`, dan **Whisper forced-alignment** (`--whisper-align`, auto-detect CUDA GPU `float16` di Colab).
 - **Kompilasi Ringan 30 Detik**: Secara default otomatis memilih jendela **30 detik dengan energi chorus tertinggi** dan merender cepat lewat Playwright + FFmpeg `image2pipe` (tanpa menumpuk ribuan PNG di disk).
 
 ---
 
-## 10 Varian Layout Visual ([`assets/variants.json`](./assets/variants.json))
+## 50 Varian Layout Visual ([`assets/variants.json`](./assets/variants.json))
 
 | # | Variant ID | Gaya Visual | Cocok Untuk |
 | :-: | :--- | :--- | :--- |
@@ -46,6 +50,46 @@
 | 08 | `git-blame-timeline` | Vertical Git Commit Graph (`HEAD -> main`) dengan node commit bercahaya | Storytelling, Nostalgia, Indie Rock |
 | 09 | `ai-chat-prompt` | Antarmuka AI Coding Agent (`tok/s` live) dengan prompt bubble + streaming kode | Viral Tech Reels, Lo-Fi Coding |
 | 10 | `spotify-code-card` | Liquid Glass Music Player + piringan vinyl berputar sesuai BPM + floating code pill | Dream Pop, R&B, Mainstream Reels |
+| 11 | `vim-neovim-zen` | Buffer Neovim minimalis, nomor baris relatif, kursor blok, & status lualine | Lo-Fi, Ambient, Indie Folk, Chill |
+| 12 | `docker-ci-pipeline` | Pipeline CI/CD 4-tahap dengan stepper aktif, build log live, & progress bar | Electronic, Synth Pop, Upbeat |
+| 13 | `sql-database-query` | Query SQL live + tabel hasil baris aktif dengan meter energi audio | Indie Pop, Storytelling, Groove |
+| 14 | `debugger-stacktrace` | IDE step-debugger dengan breakpoint aktif, panel watch locals, & call stack | Breakup, Alt Rock, Emotional Pop |
+| 15 | `macos-spotlight-cmd` | Command palette kaca buram ala Raycast/Spotlight dengan lirik & aksi kode | Dream Pop, R&B, Modern Pop |
+| 16 | `bsod-kernel-panic` | Layar crash kernel panic adaptif dengan glitch kromatik & progress core dump | Phonk, Hyperpop, Cyberpunk, EDM |
+| 17 | `slack-dev-thread` | Thread chat tim developer dengan avatar, blok kode, reaksi beat, & typing bar | Indie Pop, Upbeat, Dev Humor |
+| 18 | `audio-oscilloscope-ide` | Osiloskop dual-trace + spektrum 32-band pada canvas, lirik bold, & live code | Synthwave, Electronic, City Pop |
+| 19 | `kanban-sprint-board` | Kartu tiket sprint ala Linear dengan tag prioritas, snippet kode, & 3 lane | Acoustic, Indie Rock, Ballad |
+| 20 | `retro-bios-boot` | Layar CRT Award BIOS dengan daftar POST `[ OK ]`/`[LOAD]` & kursor blok | Chiptune, Retro, Vaporwave, Lo-Fi |
+| 21 | `chrome-devtools-network` | DevTools Network Waterfall dengan bar timing bertingkat & preview payload | Synth Pop, Indie Pop, Electronic |
+| 22 | `kubernetes-pod-monitor` | Monitor cluster k9s dengan tabel status pod & streaming `kubectl logs -f` | Hip-Hop, Techno, Cyberpunk |
+| 23 | `figma-design-inspect` | Kanvas Figma dengan handle seleksi, dimensi redline, & drawer Dev Inspect | Dream Pop, R&B, UI Design |
+| 24 | `regex-live-matcher` | Regex101 debugger yang menyorot token lirik cocok beserta capture group | Indie Pop, Rap, Alt Rock |
+| 25 | `htop-system-monitor` | Monitor resource Linux htop dengan 4 meter beat/energi & tabel proses live | Lo-Fi, Chillhop, Deep House |
+| 26 | `github-contrib-heatmap` | Heatmap kontribusi GitHub 16×7 reaktif beat + kartu pinned lyric commit | Indie Folk, Late-Night Coding |
+| 27 | `markdown-docs-preview` | Split MDX source di atas & render editorial serif hangat di bawah | Acoustic, Ballad, Galau, Folk |
+| 28 | `apple-music-code-stage` | Panggung lirik fokus ala Apple Music dengan highlight per kata & code pill | R&B, Pop, Ballad, Reels |
+| 29 | `hex-memory-dumper` | Hex dump memori yang mendekode karakter lirik menjadi byte hex & ASCII | Phonk, EDM, Cyberpunk, Hyperpop |
+| 30 | `circuit-pcb-trace` | Jalur tembaga PCB 45° + pulsa sinyal menuju mikrocip lirik di tengah | Electronic, Synthwave, Techno |
+| 31 | `npm-package-installer` | Pohon dependensi CLI `npm install` yang meresolve tiap lirik jadi paket | Dev Humor, Indie Pop, Upbeat |
+| 32 | `websocket-packet-sniffer` | Sniffer frame WebSocket dua arah (`▲ OUT` / `▼ IN`) & payload live | Synth Pop, Electronic, Tech Reels |
+| 33 | `swagger-openapi-spec` | Playground GraphQL / OpenAPI dengan editor query & kartu respons 200 OK | Indie Pop, Modern Pop, R&B |
+| 34 | `cassette-tape-deck` | Tape deck kaset analog dengan reel berputar sesuai BPM, VU meter, & code strip | Lo-Fi, Chillhop, City Pop |
+| 35 | `shader-audio-orb` | Orb wireframe audio-reaktif dengan radial beat spikes & floating code pill | Synthwave, EDM, Vaporwave |
+| 36 | `redis-cache-monitor` | Monitor Redis CLI dengan hit-rate, key/TTL aktif, & feed `MONITOR` | Indie Pop, Synth Pop, Electronic |
+| 37 | `terraform-plan-diff` | Terraform IaC plan dengan blok resource HCL live-typed & progress apply | Breakup, Move-On, Alt Rock |
+| 38 | `blender-node-graph` | Shader node graph dengan kabel Bezier bercahaya & pulsa beat | EDM, Cyberpunk, Hyperpop |
+| 39 | `ascii-donut-terminal` | Torus 3D ASCII generatif berputar sesuai BPM + lirik & kode | Chiptune, Lo-Fi, Techno |
+| 40 | `polaroid-exif-frame` | Kartu darkroom 35mm dengan lirik serif, metadata EXIF, & strip kode | Acoustic, Folk, Ballad |
+| 41 | `drum-machine-sequencer` | Step sequencer TR-808 4×16 reaktif beat dengan playhead menyapu | Hip-Hop, Chillhop, Trap |
+| 42 | `stock-ticker-bloomberg` | Terminal quant dengan chart sparkline area, order-book tick, & formula kode | Phonk, Upbeat, Hype |
+| 43 | `macos-notification-stack` | Jam lockscreen + tumpukan notifikasi kaca buram dengan ekspansi kode | R&B, Dream Pop, Modern Pop |
+| 44 | `github-pr-checks` | Kartu PR GitHub dengan 4 status check CI live & tombol merge siap | Indie Rock, Upbeat Pop, Dev |
+| 45 | `gameboy-pixel-hud` | HUD RPG 8-bit dengan bar HP/MP, kotak dialog lirik, & `[EQUIP CODE]` | Chiptune, Retro, Gaming |
+| 46 | `ssh-server-motd` | Banner login SSH Linux dengan metrik MOTD, kutipan lirik, & shell prompt | Chill, Ambient, Focus Beats |
+| 47 | `piano-roll-midi` | Piano roll MIDI DAW dengan blok not bergulir & playhead bercahaya | Synthwave, City Pop, EDM |
+| 48 | `qr-matrix-badge` | Kartu pass cybernetic dengan data matrix 11×11 deterministik per lirik | Hyperpop, Cyberpunk, Phonk |
+| 49 | `browser-console-repl` | REPL konsol browser interaktif (`> code` → `← "lyric"`) | Indie Pop, Dev Humor, Lo-Fi |
+| 50 | `zen-typewriter-minimal` | Layout Swiss ultra-minimal dengan whitespace lega, hairline, & kode sunyi | Acoustic, Ambient, Ballad |
 
 ## 12 Tema Warna ([`assets/themes.json`](./assets/themes.json))
 
@@ -56,12 +100,12 @@
 
 ## Cara Pakai
 
-### Opsi 1 — Google Colab 1-Click (Disarankan untuk GPU Whisper)
-Klik tombol di bawah, pilih **Runtime → T4 GPU**, isi judul lagu / upload MP3, pilih varian & tema, lalu **Run All** — notebook otomatis meng-clone repo `https://github.com/josskixg/lytune` tanpa perlu upload ZIP manual:
+### Opsi 1: Google Colab 1-Click (Disarankan untuk GPU Whisper)
+Klik tombol di bawah, pilih **Runtime → T4 GPU**, isi judul lagu / upload MP3, pilih durasi, varian, dan tema, lalu jalankan. Notebook otomatis meng-clone repo `https://github.com/josskixg/lytune` tanpa perlu upload ZIP manual:
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/josskixg/lytune/blob/main/lytune_colab.ipynb)
 
-### Opsi 2 — Pasang Sebagai Agent Skill (Antigravity / Claude Code / Opencode)
+### Opsi 2: Pasang Sebagai Agent Skill (Antigravity / Claude Code / Opencode)
 ```bash
 # Global skill
 git clone https://github.com/josskixg/lytune.git ~/.agents/skills/lyric-code-studio
@@ -70,7 +114,7 @@ git clone https://github.com/josskixg/lytune.git ~/.agents/skills/lyric-code-stu
 git clone https://github.com/josskixg/lytune.git .agents/skills/lyric-code-studio
 ```
 
-### Opsi 3 — Jalankan Lokal via CLI
+### Opsi 3: Jalankan Lokal via CLI
 
 #### Prasyarat
 - **Python 3.10+** & **FFmpeg / FFprobe** di `PATH`
@@ -127,17 +171,17 @@ lytune/
 ├── README.md                         # Dokumentasi & visual showcase
 ├── lytune_colab.ipynb                # Notebook Google Colab (auto-clone repo)
 ├── docs/
-│   └── variants_showcase.png         # Grid preview 10 varian visual
+│   └── variants_showcase.png         # Grid preview 50 varian visual
 ├── scripts/
 │   ├── acquire_audio.py              # Input MP3 lokal / auto-search LRCLIB + yt-dlp/iTunes
 │   ├── parse_lrc.py                  # Parser LRC ke token kata & speak_end vokal
-│   ├── analyze_audio.py              # Analisis BPM/energi + auto 30s peak window
+│   ├── analyze_audio.py              # Analisis BPM/energi + O(N) 30s peak window
 │   ├── sync_lyrics.py                # Audit, offset/anchor, repace & Whisper GPU align
 │   ├── validate_manifest.py          # Validasi JSON Schema & kontras warna
-│   ├── render_html_to_mp4.py         # Playwright + FFmpeg image2pipe renderer
-│   └── render_variants.py            # Batch compiler 10 varian 30 detik
+│   ├── render_html_to_mp4.py         # CDP fast Playwright + FFmpeg image2pipe renderer
+│   └── render_variants.py            # Parallel batch compiler 50 varian 30 detik
 ├── assets/
-│   ├── variants.json                 # Katalog 10 varian layout visual
+│   ├── variants.json                 # Katalog 50 varian layout visual
 │   ├── themes.json                   # Katalog 12 tema warna & syntax palette
 │   ├── manifest.schema.json          # JSON Schema resmi song_manifest.json
 │   └── templates/

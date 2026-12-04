@@ -3,164 +3,187 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lytune — Code-Lyric Motion Video Studio</title>
-  <meta name="description" content="Turn any MP3 or song title into vocal-synced code-lyric motion videos. 10 visual variants, 12 curated themes, Whisper sync, local CLI & Google Colab T4 GPU ready." />
-  <meta property="og:title" content="Lytune — Code-Lyric Motion Video Studio" />
-  <meta property="og:description" content="10 code-lyric visual variants × 12 themes. Vocal-synced VS Code Cinema, Git Diff, CLI Stream, API JSON, AI Agent & more." />
+  <title>Lytune | Code-Lyric Motion Video Studio</title>
+  <meta name="description" content="Turn any MP3 or song title into vocal-synced code-lyric motion videos. 50 visual variants, 12 curated themes, Whisper vocal sync, local CLI and Google Colab ready." />
+  <meta property="og:title" content="Lytune | Code-Lyric Motion Video Studio" />
+  <meta property="og:description" content="50 code-lyric visual variants and 12 curated themes. Vocal-synced VS Code Cinema, Git Diff, Neovim, DevTools, k9s, Blender Nodes, TR-808, Piano Roll, and more." />
   <meta property="og:image" content="https://josskixg.github.io/lytune/social-preview.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <header class="site-header">
-    <div class="container nav-inner">
+    <div class="rail-container nav-inner">
       <a href="#" class="brand-link">
-        <img src="./brand/lytune-mark.svg" alt="Lytune logo" />
+        <img src="./brand/lytune-mark.svg" alt="Lytune" />
         <span>Lytune</span>
       </a>
       <nav class="nav-links" aria-label="Main navigation">
         <a href="#variants">Variants</a>
-        <a href="#pipeline">Pipeline</a>
+        <a href="#workflow">Workflow</a>
         <a href="#quickstart">Quickstart</a>
-        <a href="#brand">Brand Kit</a>
-        <a class="nav-cta" href="https://github.com/josskixg/lytune" target="_blank" rel="noreferrer">GitHub ↗</a>
+        <a href="#brand">Brand</a>
+        <a class="nav-pill" href="https://github.com/josskixg/lytune" target="_blank" rel="noreferrer">GitHub <span class="arrow">→</span></a>
       </nav>
     </div>
   </header>
 
   <main>
-    <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <div class="eyebrow">● 10 Variants × 12 Themes • Local &amp; Google Colab</div>
+    <!-- Centered Editorial Hero (Laravel-style architectural framing) -->
+    <section class="hero-band">
+      <div class="rail-container hero-inner">
+        <div class="hero-copy reveal">
+          <a class="release-pill" href="https://colab.research.google.com/github/josskixg/lytune/blob/main/lytune_colab.ipynb" target="_blank" rel="noreferrer">
+            <span class="dot"></span>
+            <span>50 visual variants, 12 color themes, Colab GPU ready</span>
+            <span class="arrow">→</span>
+          </a>
           <h1>Turn any song into <span class="accent">living code.</span></h1>
           <p class="hero-lead">
-            An open-source Agent Skill and rendering studio that converts local MP3s or searched tracks into vocal-synced VS Code Cinema, Git Diff, Terminal, and kinetic typography reels.
+            Drop an MP3 or search a song title to generate vocal-synced VS Code Cinema, Git Diff, Terminal, and kinetic lyric videos locally or in Google Colab.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="https://colab.research.google.com/github/josskixg/lytune/blob/main/lytune_colab.ipynb" target="_blank" rel="noreferrer">
-              Open in Google Colab ↗
+              Open in Google Colab <span class="arrow">→</span>
             </a>
-            <a class="btn btn-secondary" href="#quickstart">Install as Agent Skill</a>
-          </div>
-          <div class="spec-row">
-            <span><strong>120</strong> style combos</span>
-            <span><strong>30s</strong> auto peak-clip</span>
-            <span><strong>GPU</strong> Whisper vocal sync</span>
+            <a class="btn btn-outline" href="#quickstart">Get Started</a>
           </div>
         </div>
 
-        <!-- Signature Interactive Playground -->
-        <div class="playground-card" id="playground">
-          <div class="pg-toolbar">
-            <div class="pg-dots"><span></span><span></span><span></span></div>
-            <span id="pg-title">vscode-cinema • vscode-neon-tokyo</span>
-            <span>LIVE PREVIEW</span>
+        <!-- Centered Live Interactive Studio Frame -->
+        <div class="studio-showcase reveal" id="playground">
+          <div class="studio-topbar">
+            <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span class="studio-path" id="pg-title">vscode-cinema / vscode-neon-tokyo</span>
+            <span class="studio-badge">Interactive Preview</span>
           </div>
-          <div class="pg-stage" id="pg-stage"></div>
-          <div class="pg-controls">
-            <div class="pg-control-row">
-              <select class="pg-select" id="pg-variant-select" aria-label="Choose visual variant"></select>
-              <div class="swatch-bar" id="pg-swatches" aria-label="Choose color theme"></div>
+
+          <div class="studio-body">
+            <div class="studio-stage-wrap">
+              <div class="studio-stage" id="pg-stage"></div>
             </div>
-            <div class="pg-cmd-bar">
-              <code id="pg-cmd"></code>
-              <button type="button" class="copy-mini" id="pg-copy-cmd">Copy</button>
-            </div>
+            <aside class="studio-sidebar">
+              <div class="ctrl-group">
+                <label class="ctrl-label" for="pg-variant-select">Visual Variant</label>
+                <select class="pg-select" id="pg-variant-select"></select>
+              </div>
+              <div class="ctrl-group">
+                <span class="ctrl-label">Color Theme</span>
+                <div class="swatch-bar" id="pg-swatches" role="group" aria-label="Color theme swatches"></div>
+              </div>
+              <div class="ctrl-group">
+                <span class="ctrl-label">Render Command</span>
+                <div class="pg-cmd-bar">
+                  <code id="pg-cmd"></code>
+                  <button type="button" class="copy-mini" id="pg-copy-cmd">Copy</button>
+                </div>
+              </div>
+            </aside>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="variants">
-      <div class="container">
-        <div class="section-head">
-          <h2>10 Visual Variants</h2>
-          <p>Click any variant below to load it in the live studio playground above. Every variant works with all 12 curated color themes.</p>
+    <!-- 50 Visual Variants -->
+    <section class="band" id="variants">
+      <div class="rail-container section-pad">
+        <div class="section-head reveal">
+          <h2>Fifty layouts crafted for code and rhythm.</h2>
+          <p>Select any card to preview it live in the studio above. Every layout adapts cleanly to all 12 color themes across 9:16, 16:9, and 1:1 exports.</p>
         </div>
-        <figure class="showcase-frame">
-          <img src="./variants_showcase.png" alt="Contact sheet of all 10 rendered Lytune visual variants" loading="lazy" />
+
+        <figure class="showcase-figure reveal">
+          <img src="./variants_showcase.png" alt="Preview grid of all fifty Lytune visual variants" loading="lazy" />
         </figure>
-        <div class="variant-grid" id="variant-grid"></div>
+
+        <div class="variant-toolbar reveal">
+          <input type="search" id="variant-search" class="variant-search" placeholder="Filter 50 variants by name, ID, or vibe (e.g. midi, retro, kubernetes)..." aria-label="Filter visual variants" />
+          <span class="variant-count" id="variant-count">50 / 50 variants</span>
+        </div>
+
+        <div class="variant-grid reveal" id="variant-grid"></div>
       </div>
     </section>
 
-    <section class="section" id="pipeline">
-      <div class="container">
-        <div class="section-head">
-          <h2>Vocal-Synced Pipeline</h2>
-          <p>Deterministic frame rendering locked to natural singing cadence—zero drift across silent pauses.</p>
+    <!-- Clean Horizontal Workflow -->
+    <section class="band" id="workflow">
+      <div class="rail-container section-pad">
+        <div class="section-head reveal">
+          <h2>Vocal-synced from first beat to final MP4.</h2>
+          <p>Deterministic frame rendering paced to natural singing cadence, keeping lyrics locked to vocals without dragging across silent breaks.</p>
         </div>
-        <div class="pipeline-grid">
-          <article class="pipe-step">
-            <span class="pipe-num">01 / ACQUIRE</span>
-            <h3>MP3 or Search</h3>
-            <p>Load a local audio file or auto-search synced .lrc via LRCLIB + yt-dlp / iTunes fallback.</p>
-          </article>
-          <article class="pipe-step">
-            <span class="pipe-num">02 / PARSE</span>
-            <h3>Vocal Cadence</h3>
-            <p>Syllable-weighted word tokens with capped <code>speak_end</code> so typing finishes right on cue.</p>
-          </article>
-          <article class="pipe-step">
-            <span class="pipe-num">03 / ANALYZE</span>
-            <h3>Auto 30s Peak</h3>
-            <p>Extracts BPM, beats, and RMS energy via librosa or FFmpeg+NumPy and picks the chorus highlight.</p>
-          </article>
-          <article class="pipe-step">
-            <span class="pipe-num">04 / SYNC</span>
-            <h3>Whisper Align</h3>
-            <p>Audit timing tables, shift offsets, or force-align vocals on Colab T4 GPU via faster-whisper.</p>
-          </article>
-          <article class="pipe-step">
-            <span class="pipe-num">05 / RENDER</span>
-            <h3>Fast MP4 Pipe</h3>
-            <p>Streams Playwright frames directly into FFmpeg <code>image2pipe</code> for crisp 9:16, 16:9, or 1:1 MP4s.</p>
-          </article>
-        </div>
-      </div>
-    </section>
 
-    <section class="section" id="quickstart">
-      <div class="container">
-        <div class="section-head">
-          <h2>Run Anywhere</h2>
-          <p>Use the 1-click Google Colab notebook, install as an Agent Skill, or run the CLI locally.</p>
-        </div>
-        <div class="tabs-bar" role="tablist">
-          <button type="button" class="tab-btn active" data-tab="colab">Google Colab (GPU)</button>
-          <button type="button" class="tab-btn" data-tab="skill">Agent Skill</button>
-          <button type="button" class="tab-btn" data-tab="cli">Local CLI</button>
-        </div>
-        <div class="code-panel">
-          <button type="button" class="copy-panel-btn" id="qs-copy">Copy</button>
-          <pre id="qs-code"></pre>
+        <div class="workflow-grid reveal">
+          <article class="wf-card">
+            <span class="wf-index">01</span>
+            <h3>Acquire</h3>
+            <p>Use a local MP3, WAV, or M4A file, or search by artist and title to fetch synced LRC lyrics and audio automatically.</p>
+          </article>
+          <article class="wf-card">
+            <span class="wf-index">02</span>
+            <h3>Analyze</h3>
+            <p>Extract BPM, beat grids, and RMS energy curves, then select a peak 30-second chorus highlight or a custom start and end time.</p>
+          </article>
+          <article class="wf-card">
+            <span class="wf-index">03</span>
+            <h3>Sync</h3>
+            <p>Audit timing tables, shift offsets, lock anchor lines, or force-align vocals with GPU-accelerated faster-whisper.</p>
+          </article>
+          <article class="wf-card">
+            <span class="wf-index">04</span>
+            <h3>Render</h3>
+            <p>Stream headless Playwright frames straight into FFmpeg for crisp H.264 MP4 exports, single clips, or multi-variant batches.</p>
+          </article>
         </div>
       </div>
     </section>
 
-    <section class="section" id="brand">
-      <div class="container">
-        <div class="section-head">
-          <h2>Brand Identity Kit</h2>
-          <p>Geometric SVG marks (100/100 audit score) ready for favicons, light/dark headers, and OpenGraph cards.</p>
+    <!-- Quickstart Tabs -->
+    <section class="band" id="quickstart">
+      <div class="rail-container section-pad">
+        <div class="section-head reveal">
+          <h2>Run in Colab, as a Skill, or locally.</h2>
+          <p>Start with zero local setup on Google Colab T4 GPU, install directly into your agent workflow, or run the Python CLI.</p>
         </div>
-        <div class="brand-grid">
+
+        <div class="qs-box reveal">
+          <div class="tabs-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="colab">Google Colab (GPU)</button>
+            <button type="button" class="tab-btn" data-tab="skill">Agent Skill</button>
+            <button type="button" class="tab-btn" data-tab="cli">Local CLI</button>
+          </div>
+          <div class="code-panel">
+            <button type="button" class="copy-panel-btn" id="qs-copy">Copy</button>
+            <pre id="qs-code"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clean Minimal Brand Downloads -->
+    <section class="band" id="brand">
+      <div class="rail-container section-pad">
+        <div class="section-head reveal">
+          <h2>Lytune marks.</h2>
+          <p>Download vector marks for dark surfaces, light surfaces, and favicons.</p>
+        </div>
+
+        <div class="brand-grid reveal">
           <a class="brand-card" href="./brand/lytune-mark.svg" download>
-            <img src="./brand/lytune-mark.svg" alt="Lytune primary color mark" />
-            <span>lytune-mark.svg (Primary)</span>
+            <img src="./brand/lytune-mark.svg" alt="Lytune primary mark" />
+            <span>Primary SVG</span>
           </a>
           <a class="brand-card" href="./brand/lytune-mark-mono-light.svg" download>
-            <img src="./brand/lytune-mark-mono-light.svg" alt="Lytune monochrome white mark" />
-            <span>lytune-mark-mono-light.svg</span>
+            <img src="./brand/lytune-mark-mono-light.svg" alt="Lytune light monochrome mark" />
+            <span>Mono Light SVG</span>
           </a>
           <a class="brand-card light-surface" href="./brand/lytune-mark-mono-dark.svg" download>
-            <img src="./brand/lytune-mark-mono-dark.svg" alt="Lytune monochrome dark mark" />
-            <span>lytune-mark-mono-dark.svg</span>
+            <img src="./brand/lytune-mark-mono-dark.svg" alt="Lytune dark monochrome mark" />
+            <span>Mono Dark SVG</span>
           </a>
         </div>
       </div>
@@ -168,9 +191,17 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>Lytune — Open-source Code-Lyric Motion Studio (MIT License)</span>
-      <a href="https://github.com/josskixg/lytune" target="_blank" rel="noreferrer">github.com/josskixg/lytune</a>
+    <div class="rail-container footer-inner">
+      <div class="footer-brand">
+        <img src="./brand/lytune-mark.svg" alt="Lytune" width="22" height="22" />
+        <span>Lytune</span>
+        <span class="sep">·</span>
+        <span>MIT License</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://colab.research.google.com/github/josskixg/lytune/blob/main/lytune_colab.ipynb" target="_blank" rel="noreferrer">Colab Notebook</a>
+        <a href="https://github.com/josskixg/lytune" target="_blank" rel="noreferrer">GitHub Repository</a>
+      </div>
     </div>
   </footer>
 
