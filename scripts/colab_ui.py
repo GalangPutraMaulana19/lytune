@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """
-colab_ui.py - Sleek Gradio Web Studio for Lytune (runs in Google Colab or locally).
+colab_ui.py - Dark Editorial Gradio Studio for Lytune (Gradio 4/5/6 compatible).
 
-Provides a real web UI instead of cramped ipywidgets:
-  - Drag-and-drop MP3/WAV/M4A upload OR auto-search by Artist - Title
-  - Flexible clip timing: Auto Peak (5-180s), Manual Start -> End seconds, or Full Track
-  - 50 Visual Variants x 12 Color Themes, 720p/1080p, 9:16/16:9/1:1, 24/30/60 FPS
-  - GPU Whisper vocal sync, offset calibration, anchor-line lock, & editable lyrics/code table
-  - 5-frame QA gallery + native streaming MP4 video player & 1-click download
+Clean 2-column studio workspace:
+  - Left rail: Audio source (Colab sidebar /content, upload, or search), visual variant/theme, clip timing & sync
+  - Right stage: Compact status bar, video preview + download strip, lyric/code editor, and 5-frame QA gallery
+  - Supports automatic NVIDIA NVENC GPU encoding (h264_nvenc) and live frame-by-frame progress
 """
 
 from __future__ import annotations
 
+import inspect
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -69,6 +69,40 @@ def scan_sidebar_audio(base_dir: Path | None = None) -> list[str]:
     return [str(p) for p in found]
 
 
+def detect_hardware_badge() -> tuple[str, bool]:
+    """Detect GPU/NVENC capability for UI status header."""
+    gpu_name = ""
+    try:
+        out = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+            timeout=2,
+        ).strip()
+        if out:
+            gpu_name = out.splitlines()[0].strip()
+    except Exception:
+        pass
+
+    nvenc_ok = False
+    if shutil.which("ffmpeg"):
+        try:
+            res = subprocess.run(
+                ["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=black:s=64x64:d=0.05", "-c:v", "h264_nvenc", "-f", "null", "-"],
+                capture_output=True,
+                timeout=4,
+            )
+            nvenc_ok = res.returncode == 0
+        except Exception:
+            pass
+
+    if gpu_name and nvenc_ok:
+        return f"{gpu_name} · CUDA + NVENC", True
+    if gpu_name:
+        return f"{gpu_name} · CUDA + libx264", True
+    return "CPU · int8 + libx264", False
+
+
 def calc_dimensions(aspect: str, quality: str) -> tuple[int, int]:
     is_720 = quality == "720p"
     if aspect == "9:16":
@@ -106,6 +140,7 @@ def run_step(cmd: list[str]) -> str:
 
 
 def prepare_project(
+    input_source: str,
     local_audio: str | None,
     sidebar_audio: str | None,
     query: str,
@@ -123,26 +158,39 @@ def prepare_project(
     whisper_sync: bool,
     whisper_model: str,
     snap_beats: bool,
+    progress=None,
 ) -> tuple[str | None, list[list[Any]], str]:
     media_dir = WORK / "media"
     media_dir.mkdir(parents=True, exist_ok=True)
 
-    chosen_audio = local_audio or (
-        sidebar_audio.strip() if sidebar_audio and sidebar_audio.strip() and Path(sidebar_audio.strip()).exists() else None
-    )
+    chosen_audio: str | None = None
+    chosen_query: str = ""
+    if input_source == "Upload Audio":
+        chosen_audio = local_audio
+    elif input_source == "Auto Search":
+        chosen_query = (query or "").strip()
+    else:
+        if sidebar_audio and sidebar_audio.strip() and Path(sidebar_audio.strip()).exists():
+            chosen_audio = sidebar_audio.strip()
+        elif local_audio:
+            chosen_audio = local_audio
+
+    if not chosen_audio and not chosen_query:
+        return None, [], "Select an audio file from /content, upload a file, or enter a search query."
+
+    if progress is not None:
+        progress(0.12, desc="1/4 Acquiring audio & metadata...")
 
     acq_cmd = [sys.executable, str(ROOT / "scripts/acquire_audio.py"), "--out", str(media_dir)]
     if chosen_audio:
         acq_cmd += ["--input", str(chosen_audio)]
-    if query and query.strip():
-        acq_cmd += ["--query", query.strip()]
-    if not chosen_audio and not (query and query.strip()):
-        return None, [], "Masukkan file audio lokal, pilih file dari sidebar kiri Colab, atau isi pencarian lagu."
+    if chosen_query:
+        acq_cmd += ["--query", chosen_query]
 
     run_step(acq_cmd)
     meta = json.loads((media_dir / "acquisition_meta.json").read_text(encoding="utf-8"))
     if not meta.get("audio_path") or not Path(meta["audio_path"]).exists():
-        return None, [], "Audio gagal ditemukan otomatis. Coba upload atau pilih file MP3/WAV dari sidebar kiri."
+        return None, [], "Failed to resolve audio file."
 
     audio_path = Path(meta["audio_path"])
     lrc_path = Path(meta["lrc_path"]) if meta.get("lrc_path") else None
@@ -150,10 +198,8 @@ def prepare_project(
     if custom_lrc and custom_lrc.strip():
         lrc_path = media_dir / "custom.lrc"
         lrc_path.write_text(custom_lrc.strip(), encoding="utf-8")
-    elif (not lrc_path or not lrc_path.exists()) and chosen_audio:
-        sibling_lrc = Path(chosen_audio).with_suffix(".lrc")
-        if sibling_lrc.exists():
-            lrc_path = sibling_lrc
+    elif chosen_audio and Path(chosen_audio).with_suffix(".lrc").exists():
+        lrc_path = Path(chosen_audio).with_suffix(".lrc")
 
     lyrics_json = WORK / "lyrics_tokens.json"
     if lrc_path and lrc_path.exists():
@@ -163,6 +209,9 @@ def prepare_project(
         ])
     elif lyrics_json.exists():
         lyrics_json.unlink()
+
+    if progress is not None:
+        progress(0.32, desc="2/4 Analyzing tempo, beats & energy...")
 
     manifest_path = WORK / "song_manifest.json"
     fallback_stem = Path(chosen_audio).stem if chosen_audio else audio_path.stem
@@ -179,11 +228,11 @@ def prepare_project(
         "--aspect", aspect,
         "--out", str(manifest_path),
     ]
-    if clip_mode == "Manual Start -> End":
+    if clip_mode == "Manual":
         s0 = max(0.0, float(clip_start))
         s1 = max(s0 + 1.0, float(clip_end))
         an_cmd += ["--clip-start", str(s0), "--clip-end", str(s1)]
-    elif clip_mode == "Full Lagu":
+    elif clip_mode == "Full Track":
         an_cmd += ["--clip-duration", "0"]
     else:
         an_cmd += ["--clip-duration", str(float(clip_duration))]
@@ -199,11 +248,18 @@ def prepare_project(
     manifest["art_direction"].setdefault("motion", {})["code_language"] = code_lang
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
 
+    if progress is not None:
+        msg = f"3/4 Running Whisper sync ({whisper_model})..." if whisper_sync else "3/4 Calibrating lyric timing..."
+        progress(0.55, desc=msg)
+
     sync_cmd = [sys.executable, str(ROOT / "scripts/sync_lyrics.py"), str(manifest_path), "--repace"]
     if whisper_sync:
         sync_cmd += ["--whisper-align", "--audio", str(audio_path), "--model", whisper_model]
     run_step(sync_cmd)
     run_step([sys.executable, str(ROOT / "scripts/validate_manifest.py"), str(manifest_path)])
+
+    if progress is not None:
+        progress(0.92, desc="4/4 Staging HTML5 Studio...")
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     studio_dir = WORK / "studio"
@@ -216,9 +272,10 @@ def prepare_project(
     c0 = manifest["track"]["clip_start"]
     c1 = manifest["track"]["clip_end"]
     bpm = manifest["audio_analysis"]["bpm"]
+    n_lines = len(manifest.get("lyrics", []))
     status = (
-        f"Siap! {final_artist} - {final_title} | {bpm} BPM | "
-        f"Klip {c0:.1f}s -> {c1:.1f}s ({c1 - c0:.1f}s) | Sumber: {meta.get('source', 'local')}"
+        f"Ready: {final_artist} - {final_title} | {bpm} BPM | {n_lines} lines | "
+        f"{c0:.1f}s -> {c1:.1f}s ({c1 - c0:.1f}s)"
     )
     return str(audio_path), manifest_to_rows(manifest), status
 
@@ -226,7 +283,7 @@ def prepare_project(
 def apply_sync_and_table(offset_sec: float, table_rows: Any) -> tuple[list[list[Any]], str]:
     manifest_path = WORK / "song_manifest.json"
     if not manifest_path.exists():
-        return [], "Jalankan langkah 1 (Load & Sync Audio) terlebih dahulu."
+        return [], "Load an audio track first."
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     by_idx = {int(ln["index"]): ln for ln in manifest.get("lyrics", [])}
@@ -260,13 +317,16 @@ def apply_sync_and_table(offset_sec: float, table_rows: Any) -> tuple[list[list[
 
     shutil.copy2(manifest_path, WORK / "studio/song_manifest.json")
     updated = json.loads(manifest_path.read_text(encoding="utf-8"))
-    return manifest_to_rows(updated), f"Perubahan tabel & offset ({offset_sec:+.2f}s) tersimpan."
+    return manifest_to_rows(updated), f"Saved table & offset ({offset_sec:+.2f}s)."
 
 
-def preview_keyframes(variant: str, theme: str, aspect: str, quality: str) -> tuple[list[tuple[str, str]], str]:
+def preview_keyframes(variant: str, theme: str, aspect: str, quality: str, progress=None) -> tuple[list[tuple[str, str]], str]:
     manifest_path = WORK / "studio/song_manifest.json"
     if not manifest_path.exists():
-        return [], "Jalankan langkah 1 (Load & Sync Audio) terlebih dahulu."
+        return [], "Load an audio track first."
+
+    if progress is not None:
+        progress(0.25, desc="Capturing 5 QA keyframes...")
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     audio_file = WORK / "studio" / manifest["track"]["audio_file"]
@@ -286,13 +346,21 @@ def preview_keyframes(variant: str, theme: str, aspect: str, quality: str) -> tu
         "--keyframes-only",
     ])
     images = [(str(p), p.stem) for p in sorted(kf_dir.glob("*.png"))]
-    return images, f"5 keyframe QA siap ({variant} / {theme} @ {w}x{h})."
+    return images, f"5 QA keyframes ready ({variant} / {theme} @ {w}x{h})."
 
 
-def render_mp4(variant: str, theme: str, aspect: str, quality: str, fps: int) -> tuple[str | None, str | None, str]:
+def render_mp4(
+    variant: str,
+    theme: str,
+    aspect: str,
+    quality: str,
+    fps: int,
+    preset: str = "veryfast",
+    progress=None,
+) -> tuple[str | None, str | None, str]:
     manifest_path = WORK / "studio/song_manifest.json"
     if not manifest_path.exists():
-        return None, None, "Jalankan langkah 1 (Load & Sync Audio) terlebih dahulu."
+        return None, None, "Load an audio track first."
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     audio_file = WORK / "studio" / manifest["track"]["audio_file"]
@@ -302,7 +370,7 @@ def render_mp4(variant: str, theme: str, aspect: str, quality: str, fps: int) ->
     w, h = calc_dimensions(aspect, quality)
 
     out_mp4 = WORK / f"lytune_{variant}_{theme}_{int(round(dur))}s.mp4"
-    run_step([
+    cmd = [
         sys.executable, str(ROOT / "scripts/render_html_to_mp4.py"),
         "--studio-dir", str(WORK / "studio"),
         "--manifest", str(manifest_path),
@@ -310,11 +378,281 @@ def render_mp4(variant: str, theme: str, aspect: str, quality: str, fps: int) ->
         "--out", str(out_mp4),
         "--width", str(w), "--height", str(h),
         "--fps", str(int(fps)),
+        "--preset", preset,
+        "--hwaccel", "auto",
         "--max-duration", "0",
         "--variant", variant, "--theme", theme,
-    ])
+    ]
+
+    if progress is not None:
+        progress(0.05, desc=f"Starting render {dur:.0f}s @ {w}x{h} {fps}fps...")
+
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+    assert proc.stdout is not None
+    tail: list[str] = []
+    enc_label = "auto"
+    frame_re = re.compile(r"\[render\]\s+(\d+)/(\d+)\s+frames\s+\(([\d.]+)%\)")
+    for raw_line in proc.stdout:
+        line = raw_line.strip()
+        if not line:
+            continue
+        tail.append(line)
+        if len(tail) > 25:
+            tail.pop(0)
+        if line.startswith("[encoder]"):
+            enc_label = line.replace("[encoder]", "").split("|")[0].strip()
+        m = frame_re.search(line)
+        if m and progress is not None:
+            pct = min(0.96, max(0.05, float(m.group(3)) / 100.0))
+            progress(pct, desc=f"Rendering ({enc_label}) {m.group(1)}/{m.group(2)} frames ({m.group(3)}%)")
+
+    ret = proc.wait()
+    if ret != 0:
+        raise RuntimeError("Render MP4 failed:\n" + "\n".join(tail[-15:]))
+
     size_mb = out_mp4.stat().st_size / 1_000_000
-    return str(out_mp4), str(out_mp4), f"Render selesai: {out_mp4.name} ({size_mb:.2f} MB, {dur:.1f}s @ {fps}fps)."
+    return str(out_mp4), str(out_mp4), f"Done ({enc_label}): {out_mp4.name} ({size_mb:.2f} MB, {dur:.1f}s @ {fps}fps)"
+
+
+def one_click_load_and_render(
+    input_source: str,
+    local_audio: str | None,
+    sidebar_audio: str | None,
+    query: str,
+    title: str,
+    artist: str,
+    custom_lrc: str,
+    clip_mode: str,
+    clip_duration: float,
+    clip_start: float,
+    clip_end: float,
+    variant: str,
+    theme: str,
+    code_lang: str,
+    aspect: str,
+    quality: str,
+    fps: int,
+    preset: str,
+    whisper_sync: bool,
+    whisper_model: str,
+    snap_beats: bool,
+    progress=None,
+) -> tuple[str | None, list[list[Any]], str, str | None, str | None]:
+    audio_out, rows, prep_msg = prepare_project(
+        input_source, local_audio, sidebar_audio, query, title, artist, custom_lrc,
+        clip_mode, clip_duration, clip_start, clip_end, variant, theme, code_lang, aspect,
+        whisper_sync, whisper_model, snap_beats, progress=progress,
+    )
+    if not audio_out:
+        return None, rows, prep_msg, None, None
+    vid, dl, ren_msg = render_mp4(variant, theme, aspect, quality, fps, preset=preset, progress=progress)
+    return audio_out, rows, f"{prep_msg}  |  {ren_msg}", vid, dl
+
+
+STUDIO_CSS = """
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root, body, .gradio-container {
+  background: #070a0f !important;
+  color: #e2e8f0 !important;
+  font-family: "IBM Plex Sans", system-ui, sans-serif !important;
+}
+.gradio-container {
+  max-width: 1320px !important;
+  margin: 0 auto !important;
+  padding: 16px 24px 28px !important;
+}
+
+/* Top studio header bar */
+.lyt-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 18px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 12px;
+  background: #0c1119;
+  margin-bottom: 16px;
+}
+.lyt-brand { display: flex; align-items: center; gap: 12px; }
+.lyt-brand svg { width: 28px; height: 28px; flex-shrink: 0; }
+.lyt-title {
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-size: 18px; font-weight: 700; color: #f8fafc; letter-spacing: -0.02em;
+}
+.lyt-meta { font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: #94a3b8; }
+.lyt-hw {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 999px;
+  background: #111824; border: 1px solid rgba(148, 163, 184, 0.22);
+  font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: #cbd5e1;
+}
+.lyt-dot { width: 7px; height: 7px; border-radius: 50%; background: #38bdf8; }
+.lyt-dot.gpu { background: #4ade80; }
+
+/* Two seamless studio rails (strip nested Gradio box clutter) */
+.lyt-rail {
+  background: #0c1119 !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  border-radius: 14px !important;
+  padding: 18px !important;
+  gap: 12px !important;
+}
+.lyt-rail .form,
+.lyt-rail .block:not(.lyt-keep-box),
+.lyt-rail .gr-box {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.lyt-rail .block { padding: 2px 0 !important; }
+.lyt-rail .wrap,
+.lyt-rail input:not([type="radio"]):not([type="checkbox"]),
+.lyt-rail select,
+.lyt-rail textarea {
+  background: #111824 !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
+  color: #f1f5f9 !important;
+}
+.lyt-rail input[type="radio"],
+.lyt-rail input[type="checkbox"] {
+  accent-color: #38bdf8 !important;
+  width: 15px !important;
+  height: 15px !important;
+  cursor: pointer;
+}
+.lyt-rail [data-testid="block-info"],
+.lyt-rail label:not(:has(input)) > span,
+.lyt-rail .label-wrap span {
+  font-family: "JetBrains Mono", monospace !important;
+  font-size: 11px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8 !important;
+  background: transparent !important;
+  border: none !important;
+  padding-left: 0 !important;
+}
+.lyt-rail label:has(input[type="radio"]),
+.lyt-rail label:has(input[type="checkbox"]) {
+  background: #111824 !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  border-radius: 8px !important;
+  padding: 7px 11px !important;
+  gap: 8px !important;
+  cursor: pointer;
+}
+.lyt-rail label:has(input:checked) {
+  background: rgba(56, 189, 248, 0.14) !important;
+  border-color: #38bdf8 !important;
+}
+.lyt-rail label:has(input) > span {
+  font-family: "IBM Plex Sans", system-ui, sans-serif !important;
+  font-size: 13px !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: #cbd5e1 !important;
+}
+.lyt-rail label:has(input:checked) > span {
+  color: #f8fafc !important;
+  font-weight: 500 !important;
+}
+
+/* Section headers with clean SVG icons */
+.lyt-sec {
+  display: flex; align-items: center; gap: 8px;
+  padding-top: 6px; padding-bottom: 4px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #7dd3fc;
+}
+.lyt-sec.first { border-top: none; padding-top: 0; }
+.lyt-sec svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+/* Buttons */
+.lyt-actions button { white-space: nowrap !important; min-height: 40px !important; border-radius: 9px !important; font-weight: 600 !important; }
+.lyt-primary button { background: #f8fafc !important; color: #06090e !important; border: 1px solid #f8fafc !important; }
+.lyt-primary button:hover { background: #7dd3fc !important; border-color: #7dd3fc !important; }
+.lyt-status textarea {
+  font-family: "JetBrains Mono", monospace !important;
+  font-size: 12px !important;
+  background: #070a0f !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  color: #cbd5e1 !important;
+  border-radius: 8px !important;
+  padding: 10px 12px !important;
+}
+.lyt-media {
+  background: #070a0f !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  border-radius: 10px !important;
+  padding: 6px !important;
+}
+.lyt-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 360px;
+  padding: 28px 24px;
+  background: radial-gradient(circle at 50% 25%, rgba(56, 189, 248, 0.08), #070a0f 70%);
+  border: 1px dashed rgba(148, 163, 184, 0.26);
+  border-radius: 12px;
+  gap: 10px;
+}
+.lyt-stage svg {
+  width: 34px; height: 34px; stroke: #38bdf8; fill: none; stroke-width: 1.6; opacity: 0.9;
+}
+.lyt-stage-title {
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-size: 16px; font-weight: 600; color: #f8fafc;
+}
+.lyt-stage-sub {
+  font-size: 13px; color: #94a3b8; max-width: 420px; line-height: 1.5;
+}
+.lyt-stage-steps {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px;
+}
+.lyt-stage-pill {
+  font-family: "JetBrains Mono", monospace; font-size: 11px; color: #cbd5e1;
+  background: #111824; border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 999px; padding: 5px 10px;
+}
+footer { display: none !important; }
+"""
+
+
+def get_studio_theme():
+    import gradio as gr  # type: ignore
+
+    return gr.themes.Base(
+        primary_hue="sky",
+        neutral_hue="slate",
+    ).set(
+        body_background_fill="#070a0f",
+        body_text_color="#e2e8f0",
+        block_background_fill="#0c1119",
+        block_border_width="0px",
+        block_label_background_fill="#0c1119",
+        block_label_text_color="#94a3b8",
+        input_background_fill="#111824",
+        input_border_color="rgba(148, 163, 184, 0.22)",
+        button_primary_background_fill="#f8fafc",
+        button_primary_background_fill_hover="#7dd3fc",
+        button_primary_text_color="#06090e",
+        button_secondary_background_fill="#111824",
+        button_secondary_text_color="#e2e8f0",
+    )
+
+
+def _brand_svg() -> str:
+    svg_path = ROOT / "docs/brand/lytune-mark.svg"
+    if svg_path.exists():
+        return svg_path.read_text(encoding="utf-8")
+    return ""
 
 
 def build_app():
@@ -323,114 +661,258 @@ def build_app():
     variants, themes = load_catalogs()
     variant_choices = list(variants.keys())
     theme_choices = list(themes.keys())
+    sidebar_choices = scan_sidebar_audio()
+    default_sidebar = sidebar_choices[0] if sidebar_choices else None
+    hw_label, has_gpu = detect_hardware_badge()
 
-    css = """
-    .gradio-container { max-width: 1120px !important; margin: auto !important; }
-    """
+    launch_params = inspect.signature(gr.Blocks.launch).parameters
+    blocks_kwargs: dict[str, Any] = {"title": "Lytune Studio"}
+    if "theme" not in launch_params:
+        blocks_kwargs["theme"] = get_studio_theme()
+        blocks_kwargs["css"] = STUDIO_CSS
 
-    try:
-        blocks_ctx = gr.Blocks(title="Lytune Studio", theme=gr.themes.Base(primary_hue="sky", neutral_hue="slate"), css=css)
-    except TypeError:
-        blocks_ctx = gr.Blocks(title="Lytune Studio")
-
-    with blocks_ctx as demo:
-        gr.Markdown(
-            f"## Lytune Studio\nBuat video lirik berbasis kode dengan {len(variant_choices)} varian visual, "
-            f"{len(theme_choices)} tema warna, durasi bebas, dan Whisper vocal sync."
+    with gr.Blocks(**blocks_kwargs) as demo:
+        gr.HTML(
+            f"""
+            <div class="lyt-topbar">
+              <div class="lyt-brand">
+                {_brand_svg()}
+                <div>
+                  <div class="lyt-title">Lytune Studio</div>
+                  <div class="lyt-meta">{len(variant_choices)} variants · {len(theme_choices)} themes · code-lyric renderer</div>
+                </div>
+              </div>
+              <div class="lyt-hw">
+                <span class="lyt-dot {'gpu' if has_gpu else ''}"></span>
+                <span>{hw_label}</span>
+              </div>
+            </div>
+            """
         )
 
-        with gr.Tabs():
-            with gr.Tab("1. Lagu, Durasi & Gaya"):
+        with gr.Row(equal_height=False):
+            # LEFT RAIL: Controls
+            with gr.Column(scale=5, elem_classes=["lyt-rail"]):
+                gr.HTML(
+                    """
+                    <div class="lyt-sec first">
+                      <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                      <span>01 · Audio Source</span>
+                    </div>
+                    """
+                )
+                input_source = gr.Radio(
+                    ["Sidebar (/content)", "Upload Audio", "Auto Search"],
+                    value="Sidebar (/content)",
+                    show_label=False,
+                )
+                with gr.Row(visible=True, elem_classes=["lyt-actions"]) as row_sidebar:
+                    sidebar_audio = gr.Dropdown(
+                        choices=sidebar_choices,
+                        value=default_sidebar,
+                        allow_custom_value=True,
+                        label="Colab /content path",
+                        scale=4,
+                    )
+                    btn_refresh_sidebar = gr.Button("Refresh", scale=1, min_width=92)
+
+                local_audio = gr.Audio(label="Upload MP3 / WAV / M4A", type="filepath", visible=False)
+                query = gr.Textbox(label="Artist - Song Title", value="Hindia - Evaluasi", visible=False)
+
+                with gr.Accordion("Metadata & Custom LRC (optional)", open=False):
+                    with gr.Row():
+                        title = gr.Textbox(label="Title (auto)", value="")
+                        artist = gr.Textbox(label="Artist (auto)", value="")
+                    custom_lrc = gr.Textbox(label="Custom LRC", lines=3, placeholder="[00:01.00] Paste synced lyrics")
+
+                gr.HTML(
+                    """
+                    <div class="lyt-sec">
+                      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="M9 12h12"/></svg>
+                      <span>02 · Visual &amp; Timing</span>
+                    </div>
+                    """
+                )
                 with gr.Row():
-                    with gr.Column(scale=1):
-                        local_audio = gr.Audio(label="Upload MP3 / WAV / M4A (opsional)", type="filepath")
-                        with gr.Row():
-                            sidebar_audio = gr.Dropdown(
-                                choices=scan_sidebar_audio(),
-                                value=None,
-                                allow_custom_value=True,
-                                label="Atau Pilih / Paste Path Audio dari Sidebar Kiri Colab (/content)",
-                                info="Drag-and-drop MP3 ke panel Files (📁) di sisi kiri Colab, lalu klik Refresh atau tempel Copy path.",
-                            )
-                            btn_refresh_sidebar = gr.Button("↻ Refresh", scale=0, min_width=100)
-                        query = gr.Textbox(label="Atau Cari Lagu Otomatis", value="Hindia - Evaluasi", placeholder="Artis - Judul Lagu")
-                        with gr.Row():
-                            title = gr.Textbox(label="Judul", value="Evaluasi")
-                            artist = gr.Textbox(label="Artis", value="Hindia")
-                        custom_lrc = gr.Textbox(label="LRC Kustom (opsional)", lines=3, placeholder="[00:01.00] Tempel lirik .lrc sendiri jika ada")
+                    variant = gr.Dropdown(variant_choices, value="vscode-cinema", label="Variant")
+                    theme = gr.Dropdown(theme_choices, value="vscode-neon-tokyo", label="Theme")
 
-                    with gr.Column(scale=1):
-                        clip_mode = gr.Radio(
-                            ["Auto Peak", "Manual Start -> End", "Full Lagu"],
-                            value="Auto Peak",
-                            label="Mode Durasi Klip",
-                        )
-                        clip_duration = gr.Slider(5, 180, value=30, step=1, label="Durasi Klip Auto Peak (detik)")
-                        with gr.Row():
-                            clip_start = gr.Number(value=0.0, label="Mulai (detik)")
-                            clip_end = gr.Number(value=30.0, label="Sampai (detik)")
+                clip_mode = gr.Radio(
+                    ["Auto Peak", "Manual", "Full Track"],
+                    value="Auto Peak",
+                    label="Clip Mode",
+                )
+                clip_duration = gr.Slider(5, 180, value=30, step=5, label="Clip Duration (sec)", visible=True)
+                with gr.Row(visible=False) as row_manual_clip:
+                    clip_start = gr.Number(value=0.0, label="Start (s)")
+                    clip_end = gr.Number(value=30.0, label="End (s)")
 
-                        variant = gr.Dropdown(variant_choices, value="vscode-cinema", label=f"Visual Variant ({len(variant_choices)} pilihan)")
-                        theme = gr.Dropdown(theme_choices, value="vscode-neon-tokyo", label=f"Color Theme ({len(theme_choices)} pilihan)")
-                        with gr.Row():
-                            code_lang = gr.Dropdown(["ts", "py", "rs", "bash"], value="ts", label="Sintaks")
-                            aspect = gr.Dropdown(["9:16", "16:9", "1:1"], value="9:16", label="Rasio")
-                            quality = gr.Dropdown(["720p", "1080p"], value="1080p", label="Resolusi")
-                            fps = gr.Dropdown([24, 30, 60], value=30, label="FPS")
-                        with gr.Row():
-                            whisper_sync = gr.Checkbox(value=True, label="Whisper Auto-Sync (GPU)")
-                            whisper_model = gr.Dropdown(["tiny", "base", "small"], value="base", label="Model Whisper")
-                            snap_beats = gr.Checkbox(value=False, label="Beat-Snap")
-
-                btn_prepare = gr.Button("Load Audio, Analisis & Sync Lirik", variant="primary")
-                prep_status = gr.Textbox(label="Status", interactive=False)
-                audio_player = gr.Audio(label="Preview Audio Aktif", interactive=False)
-
-            with gr.Tab("2. Kalibrasi Sync & Edit Kode"):
-                gr.Markdown("Edit kolom `code_line` atau tambah badge diagnosa (`ok` / `err`) langsung di tabel, lalu geser offset jika perlu.")
                 with gr.Row():
-                    offset_slider = gr.Slider(-5.0, 5.0, value=0.0, step=0.05, label="Geser Offset Global (detik)")
-                    btn_save_sync = gr.Button("Simpan Tabel & Terapkan Offset", variant="secondary")
-                sync_status = gr.Textbox(label="Status Sync", interactive=False)
-                lyric_table = gr.Dataframe(
-                    headers=["#", "Start (s)", "Speak End (s)", "Lirik", "code_line", "Diag (ok/err)", "Pesan Diag"],
-                    datatype=["number", "number", "number", "str", "str", "str", "str"],
-                    interactive=True,
-                    label="Timeline Lirik & Kode",
+                    code_lang = gr.Dropdown(["ts", "py", "rs", "bash"], value="ts", label="Syntax", min_width=95)
+                    aspect = gr.Dropdown(["9:16", "16:9", "1:1"], value="9:16", label="Aspect", min_width=95)
+                    quality = gr.Dropdown(["720p", "1080p"], value="720p", label="Quality", min_width=95)
+                with gr.Row():
+                    fps = gr.Dropdown([24, 30, 60], value=30, label="FPS", min_width=95)
+                    preset = gr.Dropdown(["veryfast", "fast", "medium"], value="veryfast", label="Speed", min_width=95)
+                    whisper_model = gr.Dropdown(["tiny", "base", "small"], value="tiny", label="Whisper", min_width=95)
+                with gr.Row():
+                    whisper_sync = gr.Checkbox(value=True, label="Whisper Sync")
+                    snap_beats = gr.Checkbox(value=False, label="Beat-Snap")
+
+                gr.HTML(
+                    """
+                    <div class="lyt-sec">
+                      <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                      <span>03 · Execute</span>
+                    </div>
+                    """
+                )
+                with gr.Row(elem_classes=["lyt-actions"]):
+                    btn_one_click = gr.Button("Load & Render MP4", variant="primary", scale=2, elem_classes=["lyt-primary"])
+                    btn_prepare = gr.Button("Load Lyrics Only", variant="secondary", scale=1)
+
+            # RIGHT RAIL: Studio Monitor & Inspector
+            with gr.Column(scale=7, elem_classes=["lyt-rail"]):
+                status_box = gr.Textbox(
+                    label="Pipeline Status",
+                    value="Idle — select audio on the left and click Load & Render MP4.",
+                    lines=1,
+                    interactive=False,
+                    elem_classes=["lyt-status"],
                 )
 
-            with gr.Tab("3. QA Preview & Render MP4"):
-                with gr.Row():
-                    btn_qa = gr.Button("Preview 5 Keyframes QA")
-                    btn_render = gr.Button("Render Video MP4", variant="primary")
-                render_status = gr.Textbox(label="Status Render", interactive=False)
-                qa_gallery = gr.Gallery(label="QA Keyframes", columns=5, height=340)
-                with gr.Row():
-                    out_video = gr.Video(label="Hasil Video MP4")
-                    out_file = gr.File(label="Download MP4")
+                with gr.Tabs():
+                    with gr.Tab("Video Preview"):
+                        stage_empty = gr.HTML(
+                            """
+                            <div class="lyt-stage">
+                              <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><polygon points="10 8 15 11 10 14 10 8"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
+                              <div class="lyt-stage-title">Preview Monitor Ready</div>
+                              <div class="lyt-stage-sub">Select an audio file on the left rail, pick a visual variant and theme, then click Load &amp; Render MP4.</div>
+                              <div class="lyt-stage-steps">
+                                <span class="lyt-stage-pill">1. Sidebar / Upload Audio</span>
+                                <span class="lyt-stage-pill">2. Auto Peak or Full Track</span>
+                                <span class="lyt-stage-pill">3. Load &amp; Render MP4</span>
+                              </div>
+                            </div>
+                            """,
+                            visible=True,
+                        )
+                        out_video = gr.Video(
+                            label="Rendered Output",
+                            show_label=False,
+                            height=400,
+                            visible=False,
+                            elem_classes=["lyt-media"],
+                        )
+                        with gr.Row(elem_classes=["lyt-actions"]):
+                            btn_render = gr.Button("Re-render MP4", variant="secondary")
+                            btn_qa = gr.Button("Capture 5 QA Frames", variant="secondary")
+                        out_file = gr.File(label="Download MP4", visible=False, elem_classes=["lyt-media"])
+                        audio_player = gr.Audio(label="Active Audio", interactive=False, visible=False, elem_classes=["lyt-media"])
 
-        btn_refresh_sidebar.click(
-            lambda: gr.update(choices=scan_sidebar_audio()),
-            inputs=None,
-            outputs=[sidebar_audio],
-        )
+                    with gr.Tab("Lyrics & Code"):
+                        with gr.Row(elem_classes=["lyt-actions"]):
+                            offset_slider = gr.Slider(-5.0, 5.0, value=0.0, step=0.05, label="Global Offset (sec)", scale=3)
+                            btn_save_sync = gr.Button("Save Table & Offset", variant="secondary", scale=1)
+                        lyric_table = gr.Dataframe(
+                            headers=["#", "Start (s)", "Speak End (s)", "Lyric", "code_line", "Diag (ok/err)", "Diag Message"],
+                            datatype=["number", "number", "number", "str", "str", "str", "str"],
+                            interactive=True,
+                            label="Lyric & Code Timeline",
+                        )
+
+                    with gr.Tab("QA Keyframes"):
+                        qa_gallery = gr.Gallery(label="5 Representative Frames", columns=5, height=440)
+
+        def toggle_source(src: str):
+            return (
+                gr.update(visible=(src == "Sidebar (/content)")),
+                gr.update(visible=(src == "Upload Audio")),
+                gr.update(visible=(src == "Auto Search")),
+            )
+
+        def toggle_clip(mode: str):
+            return (
+                gr.update(visible=(mode == "Auto Peak")),
+                gr.update(visible=(mode == "Manual")),
+            )
+
+        def refresh_sidebar():
+            choices = scan_sidebar_audio()
+            return gr.update(choices=choices, value=(choices[0] if choices else None))
+
+        input_source.change(toggle_source, inputs=[input_source], outputs=[row_sidebar, local_audio, query])
+        clip_mode.change(toggle_clip, inputs=[clip_mode], outputs=[clip_duration, row_manual_clip])
+        btn_refresh_sidebar.click(refresh_sidebar, inputs=None, outputs=[sidebar_audio])
+
+        def ui_prepare(*args, progress=gr.Progress()):
+            audio_out, rows, msg = prepare_project(*args, progress=progress)
+            return gr.update(value=audio_out, visible=bool(audio_out)), rows, msg
+
+        def ui_render(*args, progress=gr.Progress()):
+            vid, dl, msg = render_mp4(*args, progress=progress)
+            has_vid = bool(vid)
+            return (
+                gr.update(value=vid, visible=has_vid),
+                gr.update(value=dl, visible=has_vid),
+                gr.update(visible=not has_vid),
+                msg,
+            )
+
+        def ui_one_click(*args, progress=gr.Progress()):
+            audio_out, rows, msg, vid, dl = one_click_load_and_render(*args, progress=progress)
+            has_vid = bool(vid)
+            return (
+                gr.update(value=audio_out, visible=bool(audio_out)),
+                rows,
+                msg,
+                gr.update(value=vid, visible=has_vid),
+                gr.update(value=dl, visible=has_vid),
+                gr.update(visible=not has_vid),
+            )
+
         btn_prepare.click(
-            prepare_project,
+            ui_prepare,
             inputs=[
-                local_audio, sidebar_audio, query, title, artist, custom_lrc,
+                input_source, local_audio, sidebar_audio, query, title, artist, custom_lrc,
                 clip_mode, clip_duration, clip_start, clip_end,
                 variant, theme, code_lang, aspect,
                 whisper_sync, whisper_model, snap_beats,
             ],
-            outputs=[audio_player, lyric_table, prep_status],
+            outputs=[audio_player, lyric_table, status_box],
         )
-        btn_save_sync.click(apply_sync_and_table, inputs=[offset_slider, lyric_table], outputs=[lyric_table, sync_status])
-        btn_qa.click(preview_keyframes, inputs=[variant, theme, aspect, quality], outputs=[qa_gallery, render_status])
-        btn_render.click(render_mp4, inputs=[variant, theme, aspect, quality, fps], outputs=[out_video, out_file, render_status])
+        btn_render.click(
+            ui_render,
+            inputs=[variant, theme, aspect, quality, fps, preset],
+            outputs=[out_video, out_file, stage_empty, status_box],
+        )
+        btn_one_click.click(
+            ui_one_click,
+            inputs=[
+                input_source, local_audio, sidebar_audio, query, title, artist, custom_lrc,
+                clip_mode, clip_duration, clip_start, clip_end,
+                variant, theme, code_lang, aspect, quality, fps, preset,
+                whisper_sync, whisper_model, snap_beats,
+            ],
+            outputs=[audio_player, lyric_table, status_box, out_video, out_file, stage_empty],
+        )
+        btn_save_sync.click(apply_sync_and_table, inputs=[offset_slider, lyric_table], outputs=[lyric_table, status_box])
+        btn_qa.click(preview_keyframes, inputs=[variant, theme, aspect, quality], outputs=[qa_gallery, status_box])
 
     return demo
 
 
-if __name__ == "__main__":
+def launch_app(**kwargs: Any):
+    """Launch Gradio app with Gradio 4/5/6-safe theme & css injection."""
     app = build_app()
-    app.queue().launch(share=True, debug=False)
+    launch_params = inspect.signature(app.launch).parameters
+    if "theme" in launch_params:
+        kwargs.setdefault("theme", get_studio_theme())
+    if "css" in launch_params:
+        kwargs.setdefault("css", STUDIO_CSS)
+    return app.queue().launch(**kwargs)
+
+
+if __name__ == "__main__":
+    launch_app(share=True, debug=False)

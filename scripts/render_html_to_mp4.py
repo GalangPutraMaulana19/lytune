@@ -27,6 +27,33 @@ import time
 from pathlib import Path
 
 
+def detect_nvenc() -> bool:
+    """Return True if FFmpeg h264_nvenc is usable on an available NVIDIA GPU."""
+    try:
+        res = subprocess.run(
+            ["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=black:s=64x64:d=0.05", "-c:v", "h264_nvenc", "-f", "null", "-"],
+            capture_output=True,
+            timeout=5,
+        )
+        return res.returncode == 0
+    except Exception:
+        return False
+
+
+def build_video_codec_args(hwaccel: str, preset: str, crf: int) -> tuple[list[str], str]:
+    """Choose NVENC GPU H.264 or CPU libx264 arguments."""
+    use_nvenc = False
+    if hwaccel == "nvenc":
+        use_nvenc = True
+    elif hwaccel == "auto":
+        use_nvenc = detect_nvenc()
+
+    if use_nvenc:
+        nv_preset = {"veryfast": "p1", "fast": "p3", "medium": "p4"}.get(preset, "p3")
+        return ["-c:v", "h264_nvenc", "-preset", nv_preset, "-cq", str(crf)], f"h264_nvenc ({nv_preset})"
+    return ["-c:v", "libx264", "-preset", preset, "-crf", str(crf)], f"libx264 ({preset})"
+
+
 def start_static_server(directory: Path) -> tuple[socketserver.TCPServer, int]:
     """Serve studio directory on an ephemeral localhost port."""
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(directory))
@@ -57,8 +84,9 @@ def main() -> int:
     parser.add_argument("--variant", type=str, default="", help="Override visual variant via URL query.")
     parser.add_argument("--theme", type=str, default="", help="Override theme palette via URL query.")
     parser.add_argument("--max-duration", type=float, default=30.0, help="Cap render length in seconds (default 30s; 0 = uncapped).")
-    parser.add_argument("--preset", type=str, default="fast", help="FFmpeg libx264 preset (default: fast).")
-    parser.add_argument("--crf", type=int, default=18, help="FFmpeg libx264 CRF quality (default: 18).")
+    parser.add_argument("--preset", type=str, default="fast", help="Encoder speed preset (veryfast/fast/medium).")
+    parser.add_argument("--crf", type=int, default=18, help="Video quality CRF/CQ (default: 18).")
+    parser.add_argument("--hwaccel", type=str, default="auto", choices=["auto", "nvenc", "cpu"], help="H.264 encoder backend (default: auto).")
     parser.add_argument("--jpeg-quality", type=int, default=92, help="JPEG capture quality 1-100 (default: 92).")
     parser.add_argument("--no-cdp", action="store_true", help="Disable Chromium CDP fast capture and use Playwright screenshot().")
     parser.add_argument("--keyframes-only", action="store_true", help="Only capture 5 representative PNG keyframes for QA.")
@@ -128,6 +156,8 @@ def main() -> int:
 
             total_frames = int(round(clip_duration * args.fps))
             args.out.parent.mkdir(parents=True, exist_ok=True)
+            vcodec_args, vcodec_label = build_video_codec_args(args.hwaccel, args.preset, args.crf)
+            print(f"[encoder] {vcodec_label} | {total_frames} frames @ {args.width}x{args.height} {args.fps}fps", flush=True)
 
             if args.lossless_png:
                 with tempfile.TemporaryDirectory(prefix="lyric_frames_") as tmp_dir:
@@ -136,7 +166,7 @@ def main() -> int:
                         t = clip_start + (frame_idx / args.fps)
                         page.evaluate("t => window.__LYRIC_STUDIO__.seekTo(t)", t)
                         page.screenshot(path=str(tmp_path / f"frame_{frame_idx:06d}.png"))
-                        if frame_idx % (args.fps * 5) == 0:
+                        if frame_idx % max(1, args.fps) == 0:
                             pct = (frame_idx / max(1, total_frames)) * 100
                             print(f"[render] {frame_idx}/{total_frames} frames ({pct:.1f}%)", flush=True)
                     browser.close()
@@ -145,7 +175,7 @@ def main() -> int:
                         "-i", str(tmp_path / "frame_%06d.png"),
                         "-ss", f"{clip_start:.3f}", "-t", f"{clip_duration:.3f}",
                         "-i", str(args.audio),
-                        "-c:v", "libx264", "-preset", args.preset, "-crf", str(args.crf),
+                        *vcodec_args,
                         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k", "-shortest",
                         str(args.out),
                     ]
@@ -163,7 +193,7 @@ def main() -> int:
                     "-f", "image2pipe", "-vcodec", "mjpeg", "-framerate", str(args.fps), "-i", "-",
                     "-ss", f"{clip_start:.3f}", "-t", f"{clip_duration:.3f}",
                     "-i", str(args.audio),
-                    "-c:v", "libx264", "-preset", args.preset, "-crf", str(args.crf),
+                    *vcodec_args,
                     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k", "-shortest",
                     str(args.out),
                 ]
@@ -178,7 +208,7 @@ def main() -> int:
                     else:
                         frame_bytes = page.screenshot(type="jpeg", quality=args.jpeg_quality)
                     proc.stdin.write(frame_bytes)
-                    if frame_idx % (args.fps * 5) == 0:
+                    if frame_idx % max(1, args.fps) == 0:
                         pct = (frame_idx / max(1, total_frames)) * 100
                         print(f"[render] {frame_idx}/{total_frames} frames ({pct:.1f}%)", flush=True)
                 proc.stdin.close()
