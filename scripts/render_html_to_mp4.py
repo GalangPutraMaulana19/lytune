@@ -27,29 +27,43 @@ import time
 from pathlib import Path
 
 
+def _probe_nvenc_preset() -> str | None:
+    """Return usable h264_nvenc preset style ('p' or 'legacy') or None if NVENC is unavailable."""
+    for test_preset, kind in (("p3", "p"), ("fast", "legacy")):
+        try:
+            res = subprocess.run(
+                [
+                    "ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=black:s=256x256:d=0.05",
+                    "-c:v", "h264_nvenc", "-preset", test_preset, "-pix_fmt", "yuv420p", "-f", "null", "-",
+                ],
+                capture_output=True,
+                timeout=6,
+            )
+            if res.returncode == 0:
+                return kind
+        except Exception:
+            continue
+    return None
+
+
 def detect_nvenc() -> bool:
     """Return True if FFmpeg h264_nvenc is usable on an available NVIDIA GPU."""
-    try:
-        res = subprocess.run(
-            ["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=black:s=64x64:d=0.05", "-c:v", "h264_nvenc", "-f", "null", "-"],
-            capture_output=True,
-            timeout=5,
-        )
-        return res.returncode == 0
-    except Exception:
-        return False
+    return _probe_nvenc_preset() is not None
 
 
 def build_video_codec_args(hwaccel: str, preset: str, crf: int) -> tuple[list[str], str]:
     """Choose NVENC GPU H.264 or CPU libx264 arguments."""
-    use_nvenc = False
+    nv_kind: str | None = None
     if hwaccel == "nvenc":
-        use_nvenc = True
+        nv_kind = _probe_nvenc_preset() or "p"
     elif hwaccel == "auto":
-        use_nvenc = detect_nvenc()
+        nv_kind = _probe_nvenc_preset()
 
-    if use_nvenc:
-        nv_preset = {"veryfast": "p1", "fast": "p3", "medium": "p4"}.get(preset, "p3")
+    if nv_kind is not None:
+        if nv_kind == "p":
+            nv_preset = {"veryfast": "p1", "fast": "p3", "medium": "p4"}.get(preset, "p3")
+        else:
+            nv_preset = {"veryfast": "fast", "fast": "fast", "medium": "medium"}.get(preset, "fast")
         return ["-c:v", "h264_nvenc", "-preset", nv_preset, "-cq", str(crf)], f"h264_nvenc ({nv_preset})"
     return ["-c:v", "libx264", "-preset", preset, "-crf", str(crf)], f"libx264 ({preset})"
 

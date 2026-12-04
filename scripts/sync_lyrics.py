@@ -15,7 +15,9 @@ import argparse
 import difflib
 import json
 import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -123,9 +125,11 @@ def _transcribe_with_faster_whisper(audio_path: Path, model_size: str, dev: str,
             wt = w.word.strip()
             if not wt:
                 continue
-            item = {"word": wt.lower(), "text": wt, "start": float(w.start), "end": float(w.end)}
+            ws = max(0.0, round(float(w.start), 3))
+            we = max(ws + 0.02, round(float(w.end), 3))
+            item = {"word": wt.lower(), "text": wt, "start": ws, "end": we}
             spoken_words.append(item)
-            seg_words.append({"text": wt, "start": round(float(w.start), 3), "end": round(float(w.end), 3), "emphasis": len(wt) >= 6})
+            seg_words.append({"text": wt, "start": ws, "end": we, "emphasis": len(wt) >= 6})
         txt = getattr(seg, "text", "").strip()
         if txt and seg_words:
             seg_lines.append({
@@ -138,6 +142,32 @@ def _transcribe_with_faster_whisper(audio_path: Path, model_size: str, dev: str,
     return spoken_words, seg_lines
 
 
+def _transcribe_cuda_isolated(audio_path: Path, model_size: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Run CUDA faster-whisper in a child process so C++ cuDNN SIGABRT never crashes sync_lyrics.py."""
+    with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as tf:
+        out_json = Path(tf.name)
+    try:
+        res = subprocess.run(
+            [
+                sys.executable, str(Path(__file__).resolve()),
+                "__worker_noop__",
+                "--cuda-worker-audio", str(audio_path),
+                "--model", model_size,
+                "--cuda-worker-out", str(out_json),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        if res.returncode != 0 or not out_json.exists():
+            err = (res.stderr or res.stdout or f"exit code {res.returncode}").strip()
+            raise RuntimeError(f"CUDA worker failed ({res.returncode}): {err[-400:]}")
+        payload = json.loads(out_json.read_text(encoding="utf-8"))
+        return payload["spoken_words"], payload["seg_lines"]
+    finally:
+        if out_json.exists():
+            out_json.unlink()
+
+
 def whisper_align(manifest: dict[str, Any], audio_path: Path, model_size: str = "base", device_pref: str = "auto") -> bool:
     """Align manifest lyrics (or auto-transcribe if empty) using faster-whisper or openai-whisper."""
     spoken_words: list[dict[str, Any]] = []
@@ -145,7 +175,11 @@ def whisper_align(manifest: dict[str, Any], audio_path: Path, model_size: str = 
     try:
         dev, ctype = detect_whisper_device(device_pref)
         try:
-            spoken_words, seg_lines = _transcribe_with_faster_whisper(audio_path, model_size, dev, ctype)
+            if dev == "cuda":
+                import faster_whisper  # type: ignore  # noqa: F401
+                spoken_words, seg_lines = _transcribe_cuda_isolated(audio_path, model_size)
+            else:
+                spoken_words, seg_lines = _transcribe_with_faster_whisper(audio_path, model_size, dev, ctype)
         except ImportError:
             raise
         except Exception as exc:
@@ -265,7 +299,17 @@ def main() -> int:
     parser.add_argument("--model", type=str, default="base", help="Whisper model size (tiny/base/small).")
     parser.add_argument("--device", type=str, default="auto", choices=["auto", "cpu", "cuda"], help="Whisper compute device.")
     parser.add_argument("--out", type=Path, help="Output manifest path (defaults to in-place overwrite).")
+    parser.add_argument("--cuda-worker-audio", type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--cuda-worker-out", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
+
+    if args.cuda_worker_audio and args.cuda_worker_out:
+        sw, sl = _transcribe_with_faster_whisper(args.cuda_worker_audio, args.model, "cuda", "float16")
+        args.cuda_worker_out.write_text(
+            json.dumps({"spoken_words": sw, "seg_lines": sl}, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        return 0
 
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     modified = False

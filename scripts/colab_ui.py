@@ -86,15 +86,21 @@ def detect_hardware_badge() -> tuple[str, bool]:
 
     nvenc_ok = False
     if shutil.which("ffmpeg"):
-        try:
-            res = subprocess.run(
-                ["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=black:s=64x64:d=0.05", "-c:v", "h264_nvenc", "-f", "null", "-"],
-                capture_output=True,
-                timeout=4,
-            )
-            nvenc_ok = res.returncode == 0
-        except Exception:
-            pass
+        for test_preset in ("p3", "fast"):
+            try:
+                res = subprocess.run(
+                    [
+                        "ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=black:s=256x256:d=0.05",
+                        "-c:v", "h264_nvenc", "-preset", test_preset, "-pix_fmt", "yuv420p", "-f", "null", "-",
+                    ],
+                    capture_output=True,
+                    timeout=5,
+                )
+                if res.returncode == 0:
+                    nvenc_ok = True
+                    break
+            except Exception:
+                continue
 
     if gpu_name and nvenc_ok:
         return f"{gpu_name} · CUDA + NVENC", True
@@ -847,30 +853,61 @@ def build_app():
         btn_refresh_sidebar.click(refresh_sidebar, inputs=None, outputs=[sidebar_audio])
 
         def ui_prepare(*args, progress=gr.Progress()):
-            audio_out, rows, msg = prepare_project(*args, progress=progress)
-            return gr.update(value=audio_out, visible=bool(audio_out)), rows, msg
+            try:
+                audio_out, rows, msg = prepare_project(*args, progress=progress)
+                return gr.update(value=audio_out, visible=bool(audio_out)), rows, msg
+            except Exception as exc:
+                import traceback
+                traceback.print_exc()
+                return gr.update(), gr.update(), f"Error: {exc}"
 
         def ui_render(*args, progress=gr.Progress()):
-            vid, dl, msg = render_mp4(*args, progress=progress)
-            has_vid = bool(vid)
-            return (
-                gr.update(value=vid, visible=has_vid),
-                gr.update(value=dl, visible=has_vid),
-                gr.update(visible=not has_vid),
-                msg,
-            )
+            try:
+                vid, dl, msg = render_mp4(*args, progress=progress)
+                has_vid = bool(vid)
+                return (
+                    gr.update(value=vid, visible=has_vid),
+                    gr.update(value=dl, visible=has_vid),
+                    gr.update(visible=not has_vid),
+                    msg,
+                )
+            except Exception as exc:
+                import traceback
+                traceback.print_exc()
+                return gr.update(), gr.update(), gr.update(), f"Error: {exc}"
 
         def ui_one_click(*args, progress=gr.Progress()):
-            audio_out, rows, msg, vid, dl = one_click_load_and_render(*args, progress=progress)
-            has_vid = bool(vid)
-            return (
-                gr.update(value=audio_out, visible=bool(audio_out)),
-                rows,
-                msg,
-                gr.update(value=vid, visible=has_vid),
-                gr.update(value=dl, visible=has_vid),
-                gr.update(visible=not has_vid),
-            )
+            try:
+                audio_out, rows, msg, vid, dl = one_click_load_and_render(*args, progress=progress)
+                has_vid = bool(vid)
+                return (
+                    gr.update(value=audio_out, visible=bool(audio_out)),
+                    rows,
+                    msg,
+                    gr.update(value=vid, visible=has_vid),
+                    gr.update(value=dl, visible=has_vid),
+                    gr.update(visible=not has_vid),
+                )
+            except Exception as exc:
+                import traceback
+                traceback.print_exc()
+                return gr.update(), gr.update(), f"Error: {exc}", gr.update(), gr.update(), gr.update()
+
+        def ui_save_sync(offset_val, table_val):
+            try:
+                return apply_sync_and_table(offset_val, table_val)
+            except Exception as exc:
+                import traceback
+                traceback.print_exc()
+                return gr.update(), f"Error: {exc}"
+
+        def ui_qa(*args):
+            try:
+                return preview_keyframes(*args)
+            except Exception as exc:
+                import traceback
+                traceback.print_exc()
+                return gr.update(), f"Error: {exc}"
 
         btn_prepare.click(
             ui_prepare,
@@ -897,8 +934,8 @@ def build_app():
             ],
             outputs=[audio_player, lyric_table, status_box, out_video, out_file, stage_empty],
         )
-        btn_save_sync.click(apply_sync_and_table, inputs=[offset_slider, lyric_table], outputs=[lyric_table, status_box])
-        btn_qa.click(preview_keyframes, inputs=[variant, theme, aspect, quality], outputs=[qa_gallery, status_box])
+        btn_save_sync.click(ui_save_sync, inputs=[offset_slider, lyric_table], outputs=[lyric_table, status_box])
+        btn_qa.click(ui_qa, inputs=[variant, theme, aspect, quality], outputs=[qa_gallery, status_box])
 
     return demo
 
@@ -911,6 +948,11 @@ def launch_app(**kwargs: Any):
         kwargs.setdefault("theme", get_studio_theme())
     if "css" in launch_params:
         kwargs.setdefault("css", STUDIO_CSS)
+    if "allowed_paths" in launch_params:
+        paths = [str(WORK)]
+        if Path("/content").exists():
+            paths.append("/content")
+        kwargs.setdefault("allowed_paths", paths)
     return app.queue().launch(**kwargs)
 
 
