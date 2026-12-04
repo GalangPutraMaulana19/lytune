@@ -16,6 +16,7 @@ import difflib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -112,12 +113,32 @@ def detect_whisper_device(requested: str = "auto") -> tuple[str, str]:
     return "cpu", "int8"
 
 
+def _decode_audio_16k(audio_path: Path):
+    """Decode audio via FFmpeg to 16kHz mono float32 array, bypassing PyAV metadata_errors issues."""
+    if not shutil.which("ffmpeg"):
+        return str(audio_path)
+    import numpy as np  # type: ignore
+
+    res = subprocess.run(
+        [
+            "ffmpeg", "-nostdin", "-threads", "0", "-i", str(audio_path),
+            "-f", "f32le", "-ac", "1", "-acodec", "pcm_f32le", "-ar", "16000", "-",
+        ],
+        capture_output=True,
+    )
+    if res.returncode != 0 or not res.stdout:
+        err = (res.stderr or b"").decode("utf-8", errors="ignore").strip()
+        raise RuntimeError(f"FFmpeg 16kHz decode failed: {err[-300:]}")
+    return np.frombuffer(res.stdout, dtype=np.float32).copy()
+
+
 def _transcribe_with_faster_whisper(audio_path: Path, model_size: str, dev: str, ctype: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     from faster_whisper import WhisperModel  # type: ignore
 
     print(f"[whisper] Using faster-whisper ({model_size}) on {dev} ({ctype})...", flush=True)
+    audio_input = _decode_audio_16k(audio_path)
     model = WhisperModel(model_size, device=dev, compute_type=ctype)
-    segments, _ = model.transcribe(str(audio_path), word_timestamps=True)
+    segments, _ = model.transcribe(audio_input, word_timestamps=True)
     spoken_words: list[dict[str, Any]] = []
     seg_lines: list[dict[str, Any]] = []
     for seg in segments:
@@ -216,7 +237,11 @@ def whisper_align(manifest: dict[str, Any], audio_path: Path, model_size: str = 
         except Exception as exc:
             if dev == "cuda":
                 print(f"[warn] Whisper CUDA failed ({exc}); retrying on CPU (int8)...", file=sys.stderr, flush=True)
-                spoken_words, seg_lines = _transcribe_with_faster_whisper(audio_path, model_size, "cpu", "int8")
+                try:
+                    spoken_words, seg_lines = _transcribe_with_faster_whisper(audio_path, model_size, "cpu", "int8")
+                except Exception as cpu_exc:
+                    print(f"[warn] faster-whisper CPU fallback failed ({cpu_exc}); skipping Whisper sync.", file=sys.stderr, flush=True)
+                    return False
             else:
                 print(f"[warn] faster-whisper failed ({exc}); skipping Whisper sync.", file=sys.stderr, flush=True)
                 return False

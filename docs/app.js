@@ -144,7 +144,7 @@
       return `
         <div style="display:flex;align-items:center;gap:8px;font-size:12px;padding:9px 12px;border-radius:8px;background:${t.surface};">
           <span style="padding:2px 7px;border-radius:4px;background:${t.accent};color:${t.bg};font-weight:700;">POST</span>
-          <span>https://api.lytune.dev/v1/evaluasi</span>
+          <span>https://github.com/josskixg/lytune#evaluasi</span>
           <span style="margin-left:auto;color:#4ade80;">200 OK</span>
         </div>
         <pre style="font-size:13px;line-height:1.6;padding:14px 16px;border-radius:10px;background:${t.surface};margin:0;">{\n  "lyric": ${st('"Bilas muka, gosok gigi, evaluasi"')},\n  "code": ${st('"await bilasMuka().evaluasi();"')},\n  "bpm": 133\n}</pre>`;
@@ -374,7 +374,7 @@
     }
     if (activeVariant === "websocket-packet-sniffer") {
       return `
-        <div style="font-size:12px;display:flex;justify-content:space-between;"><span>wss://stream.lytune.dev/evaluasi</span><span style="color:#4ade80;">101 LIVE</span></div>
+        <div style="font-size:12px;display:flex;justify-content:space-between;"><span>https://github.com/josskixg/lytune#evaluasi</span><span style="color:#4ade80;">101 LIVE</span></div>
         <div style="padding:12px 14px;border-radius:10px;background:${t.surface};border:1px solid ${t.accent}44;font-size:12px;">
           <div style="color:${t.accent};margin-bottom:4px;">▲ OUT · FRAME #6</div>
           <div style="font-family:var(--font-display);font-size:18px;font-weight:700;">Bilas muka, gosok gigi, evaluasi</div>

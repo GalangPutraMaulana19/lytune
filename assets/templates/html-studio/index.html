@@ -128,7 +128,7 @@
     <div class="api-shell">
       <div class="api-url-bar">
         <span class="api-method">POST</span>
-        <span id="api-endpoint" style="color:var(--text);">https://api.lytune.dev/v1/track</span>
+        <span id="api-endpoint" style="color:var(--text);">https://github.com/josskixg/lytune</span>
       </div>
       <div class="api-status-row">
         <span>Status: <span class="api-status-ok">200 OK</span></span>
@@ -546,7 +546,7 @@
   <div class="variant-host" id="host-ws">
     <div class="ws-shell">
       <div class="ws-topbar">
-        <span id="ws-url">wss://stream.lytune.dev/live</span>
+        <span id="ws-url">https://github.com/josskixg/lytune</span>
         <span id="ws-status" style="color:#4ade80;">● 101 SWITCHING PROTOCOLS</span>
       </div>
       <div class="ws-frames" id="ws-frames"></div>
@@ -2428,7 +2428,7 @@
         setText("matrix-telemetry", `${bpmLabel} • LOCKED`);
         setText("nb-title", `${slug}.ipynb — Kernel: TypeScript`);
         setText("nb-bpm", `● ${bpmLabel}`);
-        setText("api-endpoint", `https://api.lytune.dev/v1/${slug}`);
+        setText("api-endpoint", `https://github.com/josskixg/lytune#${slug}`);
         setText("tl-meta", `${slug}.git • ${bpmLabel}`);
         setText("sp-title", manifest.track.title);
         setText("sp-artist", manifest.track.artist);
@@ -2458,7 +2458,7 @@
         setText("hex-head", `MEM://${slug.toUpperCase()}`);
         setText("hex-bpm", bpmLabel);
         setText("npm-cmd", `$ npm install @lytune/${slug}`);
-        setText("ws-url", `wss://stream.lytune.dev/${slug}`);
+        setText("ws-url", `https://github.com/josskixg/lytune#${slug}`);
         setText("gql-op", `query ${slug}Lyrics`);
         setText("gql-bpm", bpmLabel);
         setText("cass-label", `SIDE A • ${manifest.track.artist.toUpperCase()} — ${manifest.track.title.toUpperCase()}`);

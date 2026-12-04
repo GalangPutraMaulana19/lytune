@@ -12,10 +12,13 @@ from __future__ import annotations
 
 import inspect
 import json
+import mimetypes
 import re
 import shutil
 import subprocess
 import sys
+import urllib.request
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -173,7 +176,7 @@ def prepare_project(
     chosen_query: str = ""
     if input_source == "Upload Audio":
         chosen_audio = local_audio
-    elif input_source == "Auto Search":
+    elif input_source in ("Search Audio", "Auto Search"):
         chosen_query = (query or "").strip()
     else:
         if sidebar_audio and sidebar_audio.strip() and Path(sidebar_audio.strip()).exists():
@@ -426,6 +429,109 @@ def render_mp4(
     return str(out_mp4), str(out_mp4), f"Done ({enc_label}): {out_mp4.name} ({size_mb:.2f} MB, {dur:.1f}s @ {fps}fps)"
 
 
+def _multipart_upload(
+    url: str,
+    fields: dict[str, str],
+    file_field: str,
+    file_path: Path,
+    timeout: int = 120,
+) -> str:
+    """Upload a binary file via multipart/form-data using pure stdlib urllib."""
+    boundary = f"----LytuneBoundary{uuid.uuid4().hex}"
+    chunks: list[bytes] = []
+    for k, v in fields.items():
+        chunks.append(
+            f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode("utf-8")
+        )
+    ctype = mimetypes.guess_type(file_path.name)[0] or "application/octet-stream"
+    header = (
+        f"--{boundary}\r\n"
+        f"Content-Disposition: form-data; name=\"{file_field}\"; filename=\"{file_path.name}\"\r\n"
+        f"Content-Type: {ctype}\r\n\r\n"
+    ).encode("utf-8")
+    body = b"".join(chunks) + header + file_path.read_bytes() + f"\r\n--{boundary}--\r\n".encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={
+            "Content-Type": f"multipart/form-data; boundary={boundary}",
+            "User-Agent": "LytuneStudio/1.0 (+https://github.com/josskixg/lytune)",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", errors="replace").strip()
+
+
+def upload_to_temp_filebox(file_path: str | Path | None, expiry: str = "24h") -> tuple[str, str]:
+    """Upload rendered MP4 to a temporary public file host (Litterbox -> tmpfiles.org -> 0x0.st)."""
+    if not file_path:
+        return "", "No rendered MP4 yet. Render a video first."
+    p = Path(file_path)
+    if not p.exists():
+        return "", f"File not found: {p}"
+
+    valid_expiry = expiry if expiry in {"1h", "12h", "24h", "72h"} else "24h"
+    errors: list[str] = []
+
+    # 1. Litterbox (temporary catbox file host, up to 1 GB)
+    try:
+        out = _multipart_upload(
+            "https://litterbox.catbox.moe/resources/internals/api.php",
+            {"reqtype": "fileupload", "time": valid_expiry},
+            "fileToUpload",
+            p,
+        )
+        if out.startswith("https://"):
+            return out, f"Uploaded to Litterbox ({valid_expiry}): {out}"
+        errors.append(f"litterbox: {out[:120]}")
+    except Exception as exc:
+        errors.append(f"litterbox: {exc}")
+
+    # 2. tmpfiles.org fallback
+    try:
+        raw = _multipart_upload("https://tmpfiles.org/api/v1/upload", {}, "file", p)
+        payload = json.loads(raw)
+        url = str((payload.get("data") or {}).get("url") or "").strip()
+        if url.startswith("http"):
+            direct = url.replace("tmpfiles.org/", "tmpfiles.org/dl/", 1)
+            return direct, f"Uploaded to tmpfiles.org: {direct}"
+        errors.append(f"tmpfiles: {raw[:120]}")
+    except Exception as exc:
+        errors.append(f"tmpfiles: {exc}")
+
+    # 3. 0x0.st fallback
+    try:
+        out = _multipart_upload("https://0x0.st", {"expires": "24"}, "file", p)
+        if out.startswith("http"):
+            return out, f"Uploaded to 0x0.st: {out}"
+        errors.append(f"0x0.st: {out[:120]}")
+    except Exception as exc:
+        errors.append(f"0x0.st: {exc}")
+
+    raise RuntimeError("Temp File Box upload failed (" + "; ".join(errors) + ")")
+
+
+def search_audio_preview(query: str) -> tuple[str | None, str, str, str]:
+    """Quickly search audio + LRC metadata via acquire_audio.py for preview before rendering."""
+    q = (query or "").strip()
+    if not q:
+        return None, "", "", "Enter a search query like 'Hindia - Evaluasi'."
+    media_dir = WORK / "media"
+    media_dir.mkdir(parents=True, exist_ok=True)
+    run_step([sys.executable, str(ROOT / "scripts/acquire_audio.py"), "--out", str(media_dir), "--query", q])
+    meta = json.loads((media_dir / "acquisition_meta.json").read_text(encoding="utf-8"))
+    audio_p = meta.get("audio_path")
+    found_title = (meta.get("title") or "").strip()
+    found_artist = (meta.get("artist") or "").strip()
+    has_lrc = bool(meta.get("lrc_path") and Path(meta["lrc_path"]).exists())
+    src = meta.get("source") or "search"
+    if not audio_p or not Path(audio_p).exists():
+        return None, found_title, found_artist, f"No downloadable audio found for '{q}'."
+    lrc_note = "LRC found" if has_lrc else "no LRC (Whisper will transcribe)"
+    return str(audio_p), found_title, found_artist, f"Found ({src}, {lrc_note}): {found_artist or 'Unknown'} - {found_title or q}"
+
+
 def one_click_load_and_render(
     input_source: str,
     local_audio: str | None,
@@ -561,10 +667,11 @@ STUDIO_CSS = """
 }
 .lyt-rail label:has(input) > span {
   font-family: "IBM Plex Sans", system-ui, sans-serif !important;
-  font-size: 13px !important;
+  font-size: 12.5px !important;
   text-transform: none !important;
   letter-spacing: 0 !important;
   color: #cbd5e1 !important;
+  white-space: nowrap !important;
 }
 .lyt-rail label:has(input:checked) > span {
   color: #f8fafc !important;
@@ -584,6 +691,7 @@ STUDIO_CSS = """
 .lyt-sec svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; }
 
 /* Buttons */
+.lyt-actions { align-items: flex-end !important; }
 .lyt-actions button { white-space: nowrap !important; min-height: 40px !important; border-radius: 9px !important; font-weight: 600 !important; }
 .lyt-primary button { background: #f8fafc !important; color: #06090e !important; border: 1px solid #f8fafc !important; }
 .lyt-primary button:hover { background: #7dd3fc !important; border-color: #7dd3fc !important; }
@@ -709,12 +817,12 @@ def build_app():
                     """
                     <div class="lyt-sec first">
                       <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                      <span>01 · Audio Source</span>
+                      <span>01 · Audio &amp; Track Info</span>
                     </div>
                     """
                 )
                 input_source = gr.Radio(
-                    ["Sidebar (/content)", "Upload Audio", "Auto Search"],
+                    ["Sidebar (/content)", "Upload Audio", "Search Audio"],
                     value="Sidebar (/content)",
                     show_label=False,
                 )
@@ -729,13 +837,16 @@ def build_app():
                     btn_refresh_sidebar = gr.Button("Refresh", scale=1, min_width=92)
 
                 local_audio = gr.Audio(label="Upload MP3 / WAV / M4A", type="filepath", visible=False)
-                query = gr.Textbox(label="Artist - Song Title", value="Hindia - Evaluasi", visible=False)
+                with gr.Row(visible=False, elem_classes=["lyt-actions"]) as row_search:
+                    query = gr.Textbox(label="Search Song (Artist - Title)", value="Hindia - Evaluasi", scale=4)
+                    btn_search_audio = gr.Button("Search", scale=1, min_width=92)
 
-                with gr.Accordion("Metadata & Custom LRC (optional)", open=False):
-                    with gr.Row():
-                        title = gr.Textbox(label="Title (auto)", value="")
-                        artist = gr.Textbox(label="Artist (auto)", value="")
-                    custom_lrc = gr.Textbox(label="Custom LRC", lines=3, placeholder="[00:01.00] Paste synced lyrics")
+                with gr.Row():
+                    title = gr.Textbox(label="Track Title (auto if blank)", value="", placeholder="e.g. Evaluasi / GMHX")
+                    artist = gr.Textbox(label="Artist Name (auto if blank)", value="", placeholder="e.g. Hindia")
+
+                with gr.Accordion("Custom LRC Lyrics (optional override)", open=False):
+                    custom_lrc = gr.Textbox(label="Paste Timed LRC", lines=3, placeholder="[00:01.00] Paste synced lyrics")
 
                 gr.HTML(
                     """
@@ -770,6 +881,7 @@ def build_app():
                 with gr.Row():
                     whisper_sync = gr.Checkbox(value=True, label="Whisper Sync")
                     snap_beats = gr.Checkbox(value=False, label="Beat-Snap")
+                    auto_temp_box = gr.Checkbox(value=False, label="Temp File Box")
 
                 gr.HTML(
                     """
@@ -821,7 +933,13 @@ def build_app():
                             btn_render = gr.Button("Re-render MP4", variant="secondary")
                             btn_qa = gr.Button("Capture 5 QA Frames", variant="secondary")
                         out_file = gr.File(label="Download MP4", visible=False, elem_classes=["lyt-media"])
+                        with gr.Row(visible=False, elem_classes=["lyt-actions"]) as row_temp_box:
+                            temp_expiry = gr.Dropdown(["1h", "12h", "24h", "72h"], value="24h", label="Retention", scale=1, min_width=95)
+                            temp_url_box = gr.Textbox(label="Temp File Box URL (Litterbox / fallback)", value="", interactive=False, scale=3, placeholder="Click Send to Temp File Box after render...")
+                            btn_upload_temp = gr.Button("Send to Temp File Box", variant="secondary", scale=1, min_width=155)
+                        temp_link_html = gr.HTML("", visible=False)
                         audio_player = gr.Audio(label="Active Audio", interactive=False, visible=False, elem_classes=["lyt-media"])
+                        last_mp4_state = gr.State(value=None)
 
                     with gr.Tab("Lyrics & Code"):
                         with gr.Row(elem_classes=["lyt-actions"]):
@@ -841,7 +959,7 @@ def build_app():
             return (
                 gr.update(visible=(src == "Sidebar (/content)")),
                 gr.update(visible=(src == "Upload Audio")),
-                gr.update(visible=(src == "Auto Search")),
+                gr.update(visible=(src in ("Search Audio", "Auto Search"))),
             )
 
         def toggle_clip(mode: str):
@@ -854,9 +972,33 @@ def build_app():
             choices = scan_sidebar_audio()
             return gr.update(choices=choices, value=(choices[0] if choices else None))
 
-        input_source.change(toggle_source, inputs=[input_source], outputs=[row_sidebar, local_audio, query])
+        input_source.change(toggle_source, inputs=[input_source], outputs=[row_sidebar, local_audio, row_search])
         clip_mode.change(toggle_clip, inputs=[clip_mode], outputs=[clip_duration, row_manual_clip])
         btn_refresh_sidebar.click(refresh_sidebar, inputs=None, outputs=[sidebar_audio])
+
+        def _format_temp_html(url: str) -> str:
+            if not url:
+                return ""
+            return (
+                f'<div class="lyt-hw" style="margin-top:4px;width:100%;justify-content:space-between;">'
+                f'<span style="color:#4ade80;">Temp File Box Ready</span>'
+                f'<a href="{url}" target="_blank" rel="noopener" style="color:#7dd3fc;text-decoration:underline;">{url}</a>'
+                f"</div>"
+            )
+
+        def ui_search_audio(q: str, cur_title: str, cur_artist: str):
+            try:
+                audio_p, ft, fa, msg = search_audio_preview(q)
+                return (
+                    gr.update(value=audio_p, visible=bool(audio_p)),
+                    (cur_title.strip() or ft),
+                    (cur_artist.strip() or fa),
+                    msg,
+                )
+            except Exception as exc:
+                import traceback
+                traceback.print_exc()
+                return gr.update(), gr.update(), gr.update(), f"Error: {exc}"
 
         def ui_prepare(*args, progress=gr.Progress()):
             try:
@@ -867,25 +1009,58 @@ def build_app():
                 traceback.print_exc()
                 return gr.update(), gr.update(), f"Error: {exc}"
 
-        def ui_render(*args, progress=gr.Progress()):
+        def ui_render(variant_v, theme_v, aspect_v, quality_v, fps_v, preset_v, do_temp, expiry_v, progress=gr.Progress()):
             try:
-                vid, dl, msg = render_mp4(*args, progress=progress)
+                vid, dl, msg = render_mp4(variant_v, theme_v, aspect_v, quality_v, fps_v, preset=preset_v, progress=progress)
                 has_vid = bool(vid)
+                t_url = ""
+                if has_vid and do_temp:
+                    if progress is not None:
+                        progress(0.98, desc="Uploading MP4 to Temp File Box...")
+                    try:
+                        t_url, t_msg = upload_to_temp_filebox(vid, expiry_v)
+                        msg = f"{msg}  |  {t_msg}"
+                    except Exception as up_exc:
+                        msg = f"{msg}  |  Temp upload skipped ({up_exc})"
                 return (
                     gr.update(value=vid, visible=has_vid),
                     gr.update(value=dl, visible=has_vid),
                     gr.update(visible=not has_vid),
+                    gr.update(visible=has_vid),
+                    t_url,
+                    gr.update(value=_format_temp_html(t_url), visible=bool(t_url)),
+                    vid,
                     msg,
                 )
             except Exception as exc:
                 import traceback
                 traceback.print_exc()
-                return gr.update(), gr.update(), gr.update(), f"Error: {exc}"
+                return gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), f"Error: {exc}"
 
-        def ui_one_click(*args, progress=gr.Progress()):
+        def ui_one_click(
+            input_src_v, local_aud_v, side_aud_v, query_v, title_v, artist_v, custom_lrc_v,
+            clip_mode_v, clip_dur_v, clip_s_v, clip_e_v,
+            variant_v, theme_v, code_lang_v, aspect_v, quality_v, fps_v, preset_v,
+            whisper_sync_v, whisper_model_v, snap_beats_v, do_temp, expiry_v,
+            progress=gr.Progress(),
+        ):
             try:
-                audio_out, rows, msg, vid, dl = one_click_load_and_render(*args, progress=progress)
+                audio_out, rows, msg, vid, dl = one_click_load_and_render(
+                    input_src_v, local_aud_v, side_aud_v, query_v, title_v, artist_v, custom_lrc_v,
+                    clip_mode_v, clip_dur_v, clip_s_v, clip_e_v,
+                    variant_v, theme_v, code_lang_v, aspect_v, quality_v, fps_v, preset_v,
+                    whisper_sync_v, whisper_model_v, snap_beats_v, progress=progress,
+                )
                 has_vid = bool(vid)
+                t_url = ""
+                if has_vid and do_temp:
+                    if progress is not None:
+                        progress(0.98, desc="Uploading MP4 to Temp File Box...")
+                    try:
+                        t_url, t_msg = upload_to_temp_filebox(vid, expiry_v)
+                        msg = f"{msg}  |  {t_msg}"
+                    except Exception as up_exc:
+                        msg = f"{msg}  |  Temp upload skipped ({up_exc})"
                 return (
                     gr.update(value=audio_out, visible=bool(audio_out)),
                     rows,
@@ -893,11 +1068,24 @@ def build_app():
                     gr.update(value=vid, visible=has_vid),
                     gr.update(value=dl, visible=has_vid),
                     gr.update(visible=not has_vid),
+                    gr.update(visible=has_vid),
+                    t_url,
+                    gr.update(value=_format_temp_html(t_url), visible=bool(t_url)),
+                    vid,
                 )
             except Exception as exc:
                 import traceback
                 traceback.print_exc()
-                return gr.update(), gr.update(), f"Error: {exc}", gr.update(), gr.update(), gr.update()
+                return gr.update(), gr.update(), f"Error: {exc}", gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update()
+
+        def ui_upload_temp(mp4_path_v, expiry_v):
+            try:
+                url, msg = upload_to_temp_filebox(mp4_path_v, expiry_v)
+                return url, gr.update(value=_format_temp_html(url), visible=bool(url)), msg
+            except Exception as exc:
+                import traceback
+                traceback.print_exc()
+                return gr.update(), gr.update(), f"Error: {exc}"
 
         def ui_save_sync(offset_val, table_val):
             try:
@@ -915,6 +1103,11 @@ def build_app():
                 traceback.print_exc()
                 return gr.update(), f"Error: {exc}"
 
+        btn_search_audio.click(
+            ui_search_audio,
+            inputs=[query, title, artist],
+            outputs=[audio_player, title, artist, status_box],
+        )
         btn_prepare.click(
             ui_prepare,
             inputs=[
@@ -927,8 +1120,8 @@ def build_app():
         )
         btn_render.click(
             ui_render,
-            inputs=[variant, theme, aspect, quality, fps, preset],
-            outputs=[out_video, out_file, stage_empty, status_box],
+            inputs=[variant, theme, aspect, quality, fps, preset, auto_temp_box, temp_expiry],
+            outputs=[out_video, out_file, stage_empty, row_temp_box, temp_url_box, temp_link_html, last_mp4_state, status_box],
         )
         btn_one_click.click(
             ui_one_click,
@@ -936,9 +1129,14 @@ def build_app():
                 input_source, local_audio, sidebar_audio, query, title, artist, custom_lrc,
                 clip_mode, clip_duration, clip_start, clip_end,
                 variant, theme, code_lang, aspect, quality, fps, preset,
-                whisper_sync, whisper_model, snap_beats,
+                whisper_sync, whisper_model, snap_beats, auto_temp_box, temp_expiry,
             ],
-            outputs=[audio_player, lyric_table, status_box, out_video, out_file, stage_empty],
+            outputs=[audio_player, lyric_table, status_box, out_video, out_file, stage_empty, row_temp_box, temp_url_box, temp_link_html, last_mp4_state],
+        )
+        btn_upload_temp.click(
+            ui_upload_temp,
+            inputs=[last_mp4_state, temp_expiry],
+            outputs=[temp_url_box, temp_link_html, status_box],
         )
         btn_save_sync.click(ui_save_sync, inputs=[offset_slider, lyric_table], outputs=[lyric_table, status_box])
         btn_qa.click(ui_qa, inputs=[variant, theme, aspect, quality], outputs=[qa_gallery, status_box])
