@@ -213,6 +213,8 @@ def _transcribe_cuda_isolated(audio_path: Path, model_size: str) -> tuple[list[d
         if res.returncode != 0 or not out_json.exists():
             err = (res.stderr or res.stdout or f"exit code {res.returncode}").strip()
             raise RuntimeError(f"CUDA worker failed ({res.returncode}): {err[-400:]}")
+        if res.stdout and res.stdout.strip():
+            print(res.stdout.strip(), flush=True)
         payload = json.loads(out_json.read_text(encoding="utf-8"))
         return payload["spoken_words"], payload["seg_lines"]
     finally:

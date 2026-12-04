@@ -17,10 +17,15 @@ import re
 import shutil
 import subprocess
 import sys
+import time
+import traceback
 import urllib.request
 import uuid
+import zipfile
 from pathlib import Path
 from typing import Any
+
+ALL_VARIANTS_LABEL = "ALL (50 Variants -> ZIP)"
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -148,6 +153,198 @@ def run_step(cmd: list[str]) -> str:
     return res.stdout.strip()
 
 
+def _append_log(log_lines: list[str], line: str, limit: int = 140) -> str:
+    log_lines.append(line)
+    if len(log_lines) > limit:
+        del log_lines[: len(log_lines) - limit]
+    return "\n".join(log_lines)
+
+
+def stream_step(cmd: list[str], log_lines: list[str]):
+    """Run subprocess, yielding live log text blocks as stdout/stderr lines arrive."""
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+    assert proc.stdout is not None
+    step_lines: list[str] = []
+    last_emit = 0.0
+    for raw in proc.stdout:
+        line = raw.rstrip("\r\n")
+        if not line.strip():
+            continue
+        step_lines.append(line)
+        txt = _append_log(log_lines, line)
+        now = time.perf_counter()
+        if now - last_emit >= 0.35 or any(k in line for k in ("[whisper]", "[sync]", "[warn]", "[chromium]", "[encoder]", "[mux]")):
+            last_emit = now
+            yield txt, step_lines
+    ret = proc.wait()
+    if ret != 0:
+        raise RuntimeError(f"Command failed ({Path(cmd[1]).name}):\n" + "\n".join(step_lines[-20:]))
+    yield "\n".join(log_lines), step_lines
+
+
+def stream_prepare_project(
+    input_source: str,
+    local_audio: str | None,
+    sidebar_audio: str | None,
+    query: str,
+    title: str,
+    artist: str,
+    custom_lrc: str,
+    clip_mode: str,
+    clip_duration: float,
+    clip_start: float,
+    clip_end: float,
+    variant: str,
+    theme: str,
+    code_lang: str,
+    aspect: str,
+    whisper_sync: bool,
+    whisper_model: str,
+    snap_beats: bool,
+    progress=None,
+    log_lines: list[str] | None = None,
+):
+    """Generator yielding `(done, audio_out, rows, status, log_text)` updates for Prepare step."""
+    logs = log_lines if log_lines is not None else []
+    media_dir = WORK / "media"
+    media_dir.mkdir(parents=True, exist_ok=True)
+
+    chosen_audio: str | None = None
+    chosen_query: str = ""
+    if input_source == "Upload Audio":
+        chosen_audio = local_audio
+    elif input_source in ("Search Audio", "Auto Search"):
+        chosen_query = (query or "").strip()
+    else:
+        if sidebar_audio and sidebar_audio.strip() and Path(sidebar_audio.strip()).exists():
+            chosen_audio = sidebar_audio.strip()
+        elif local_audio:
+            chosen_audio = local_audio
+
+    if not chosen_audio and not chosen_query:
+        msg = "Select an audio file from /content, upload a file, or enter a search query."
+        yield True, None, [], msg, _append_log(logs, f"[idle] {msg}")
+        return
+
+    if progress is not None:
+        progress(0.12, desc="1/4 Acquiring audio & metadata...")
+    yield False, None, [], "1/4 Acquiring audio & metadata...", _append_log(logs, "[step 1/4] Acquiring audio & metadata...")
+
+    acq_cmd = [sys.executable, str(ROOT / "scripts/acquire_audio.py"), "--out", str(media_dir)]
+    if chosen_audio:
+        acq_cmd += ["--input", str(chosen_audio)]
+    if chosen_query:
+        acq_cmd += ["--query", chosen_query]
+
+    for log_txt, _ in stream_step(acq_cmd, logs):
+        yield False, None, [], "1/4 Acquiring audio & metadata...", log_txt
+
+    meta = json.loads((media_dir / "acquisition_meta.json").read_text(encoding="utf-8"))
+    if not meta.get("audio_path") or not Path(meta["audio_path"]).exists():
+        yield True, None, [], "Failed to resolve audio file.", _append_log(logs, "[error] Failed to resolve audio file.")
+        return
+
+    audio_path = Path(meta["audio_path"])
+    lrc_path = Path(meta["lrc_path"]) if meta.get("lrc_path") else None
+
+    if custom_lrc and custom_lrc.strip():
+        lrc_path = media_dir / "custom.lrc"
+        lrc_path.write_text(custom_lrc.strip(), encoding="utf-8")
+        _append_log(logs, "[lrc] Using Custom LRC override.")
+    elif chosen_audio and Path(chosen_audio).with_suffix(".lrc").exists():
+        lrc_path = Path(chosen_audio).with_suffix(".lrc")
+        _append_log(logs, f"[lrc] Using sibling LRC: {lrc_path.name}")
+
+    lyrics_json = WORK / "lyrics_tokens.json"
+    if lrc_path and lrc_path.exists():
+        for log_txt, _ in stream_step([sys.executable, str(ROOT / "scripts/parse_lrc.py"), "--lrc", str(lrc_path), "--out", str(lyrics_json)], logs):
+            yield False, None, [], "1/4 Parsing synced LRC...", log_txt
+    elif lyrics_json.exists():
+        lyrics_json.unlink()
+
+    if progress is not None:
+        progress(0.32, desc="2/4 Analyzing tempo, beats & energy...")
+    yield False, None, [], "2/4 Analyzing tempo, beats & energy...", _append_log(logs, "[step 2/4] Analyzing audio beats & energy...")
+
+    manifest_path = WORK / "song_manifest.json"
+    fallback_stem = Path(chosen_audio).stem if chosen_audio else audio_path.stem
+    final_title = (title or meta.get("title") or fallback_stem).strip() or fallback_stem
+    final_artist = (artist or meta.get("artist") or "Unknown").strip() or "Unknown"
+    manifest_variant = "vscode-cinema" if variant == ALL_VARIANTS_LABEL else variant
+
+    an_cmd = [
+        sys.executable, str(ROOT / "scripts/analyze_audio.py"),
+        "--audio", str(audio_path),
+        "--title", final_title,
+        "--artist", final_artist,
+        "--theme", theme,
+        "--variant", manifest_variant,
+        "--aspect", aspect,
+        "--out", str(manifest_path),
+    ]
+    if clip_mode == "Manual":
+        s0 = max(0.0, float(clip_start))
+        s1 = max(s0 + 1.0, float(clip_end))
+        an_cmd += ["--clip-start", str(s0), "--clip-end", str(s1)]
+    elif clip_mode == "Full Track":
+        an_cmd += ["--clip-duration", "0"]
+    else:
+        an_cmd += ["--clip-duration", str(float(clip_duration))]
+
+    if snap_beats:
+        an_cmd.append("--snap-beats")
+    if lyrics_json.exists():
+        an_cmd += ["--lyrics", str(lyrics_json)]
+
+    for log_txt, _ in stream_step(an_cmd, logs):
+        yield False, None, [], "2/4 Analyzing tempo, beats & energy...", log_txt
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["art_direction"].setdefault("motion", {})["code_language"] = code_lang
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    sync_msg = f"3/4 Running Whisper sync ({whisper_model})..." if whisper_sync else "3/4 Calibrating lyric timing..."
+    if progress is not None:
+        progress(0.55, desc=sync_msg)
+    yield False, None, [], sync_msg, _append_log(logs, f"[step 3/4] {sync_msg}")
+
+    sync_cmd = [sys.executable, str(ROOT / "scripts/sync_lyrics.py"), str(manifest_path), "--repace"]
+    if whisper_sync:
+        sync_cmd += ["--whisper-align", "--audio", str(audio_path), "--model", whisper_model]
+    sync_lines: list[str] = []
+    for log_txt, sync_lines in stream_step(sync_cmd, logs):
+        yield False, None, [], sync_msg, log_txt
+    for log_txt, _ in stream_step([sys.executable, str(ROOT / "scripts/validate_manifest.py"), str(manifest_path)], logs):
+        yield False, None, [], "4/4 Validating manifest...", log_txt
+
+    if progress is not None:
+        progress(0.92, desc="4/4 Staging HTML5 Studio...")
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    studio_dir = WORK / "studio"
+    studio_dir.mkdir(parents=True, exist_ok=True)
+    for f in (ROOT / "assets/templates/html-studio").glob("*"):
+        shutil.copy2(f, studio_dir / f.name)
+    shutil.copy2(manifest_path, studio_dir / "song_manifest.json")
+    shutil.copy2(audio_path, studio_dir / audio_path.name)
+
+    c0 = manifest["track"]["clip_start"]
+    c1 = manifest["track"]["clip_end"]
+    bpm = manifest["audio_analysis"]["bpm"]
+    n_lines = len(manifest.get("lyrics", []))
+    note = ""
+    if n_lines == 0 and whisper_sync:
+        for ln in sync_lines:
+            if "[whisper]" in ln:
+                note = f" | {ln.replace('[whisper]', '').strip()}"
+                break
+    status = (
+        f"Ready: {final_artist} - {final_title} | {bpm} BPM | {n_lines} lines | "
+        f"{c0:.1f}s -> {c1:.1f}s ({c1 - c0:.1f}s){note}"
+    )
+    yield True, str(audio_path), manifest_to_rows(manifest), status, _append_log(logs, f"[ready] {status}")
+
+
 def prepare_project(
     input_source: str,
     local_audio: str | None,
@@ -169,130 +366,14 @@ def prepare_project(
     snap_beats: bool,
     progress=None,
 ) -> tuple[str | None, list[list[Any]], str]:
-    media_dir = WORK / "media"
-    media_dir.mkdir(parents=True, exist_ok=True)
-
-    chosen_audio: str | None = None
-    chosen_query: str = ""
-    if input_source == "Upload Audio":
-        chosen_audio = local_audio
-    elif input_source in ("Search Audio", "Auto Search"):
-        chosen_query = (query or "").strip()
-    else:
-        if sidebar_audio and sidebar_audio.strip() and Path(sidebar_audio.strip()).exists():
-            chosen_audio = sidebar_audio.strip()
-        elif local_audio:
-            chosen_audio = local_audio
-
-    if not chosen_audio and not chosen_query:
-        return None, [], "Select an audio file from /content, upload a file, or enter a search query."
-
-    if progress is not None:
-        progress(0.12, desc="1/4 Acquiring audio & metadata...")
-
-    acq_cmd = [sys.executable, str(ROOT / "scripts/acquire_audio.py"), "--out", str(media_dir)]
-    if chosen_audio:
-        acq_cmd += ["--input", str(chosen_audio)]
-    if chosen_query:
-        acq_cmd += ["--query", chosen_query]
-
-    run_step(acq_cmd)
-    meta = json.loads((media_dir / "acquisition_meta.json").read_text(encoding="utf-8"))
-    if not meta.get("audio_path") or not Path(meta["audio_path"]).exists():
-        return None, [], "Failed to resolve audio file."
-
-    audio_path = Path(meta["audio_path"])
-    lrc_path = Path(meta["lrc_path"]) if meta.get("lrc_path") else None
-
-    if custom_lrc and custom_lrc.strip():
-        lrc_path = media_dir / "custom.lrc"
-        lrc_path.write_text(custom_lrc.strip(), encoding="utf-8")
-    elif chosen_audio and Path(chosen_audio).with_suffix(".lrc").exists():
-        lrc_path = Path(chosen_audio).with_suffix(".lrc")
-
-    lyrics_json = WORK / "lyrics_tokens.json"
-    if lrc_path and lrc_path.exists():
-        run_step([
-            sys.executable, str(ROOT / "scripts/parse_lrc.py"),
-            "--lrc", str(lrc_path), "--out", str(lyrics_json),
-        ])
-    elif lyrics_json.exists():
-        lyrics_json.unlink()
-
-    if progress is not None:
-        progress(0.32, desc="2/4 Analyzing tempo, beats & energy...")
-
-    manifest_path = WORK / "song_manifest.json"
-    fallback_stem = Path(chosen_audio).stem if chosen_audio else audio_path.stem
-    final_title = (title or meta.get("title") or fallback_stem).strip() or fallback_stem
-    final_artist = (artist or meta.get("artist") or "Unknown").strip() or "Unknown"
-
-    an_cmd = [
-        sys.executable, str(ROOT / "scripts/analyze_audio.py"),
-        "--audio", str(audio_path),
-        "--title", final_title,
-        "--artist", final_artist,
-        "--theme", theme,
-        "--variant", variant,
-        "--aspect", aspect,
-        "--out", str(manifest_path),
-    ]
-    if clip_mode == "Manual":
-        s0 = max(0.0, float(clip_start))
-        s1 = max(s0 + 1.0, float(clip_end))
-        an_cmd += ["--clip-start", str(s0), "--clip-end", str(s1)]
-    elif clip_mode == "Full Track":
-        an_cmd += ["--clip-duration", "0"]
-    else:
-        an_cmd += ["--clip-duration", str(float(clip_duration))]
-
-    if snap_beats:
-        an_cmd.append("--snap-beats")
-    if lyrics_json.exists():
-        an_cmd += ["--lyrics", str(lyrics_json)]
-
-    run_step(an_cmd)
-
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    manifest["art_direction"].setdefault("motion", {})["code_language"] = code_lang
-    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
-
-    if progress is not None:
-        msg = f"3/4 Running Whisper sync ({whisper_model})..." if whisper_sync else "3/4 Calibrating lyric timing..."
-        progress(0.55, desc=msg)
-
-    sync_cmd = [sys.executable, str(ROOT / "scripts/sync_lyrics.py"), str(manifest_path), "--repace"]
-    if whisper_sync:
-        sync_cmd += ["--whisper-align", "--audio", str(audio_path), "--model", whisper_model]
-    sync_out = run_step(sync_cmd)
-    run_step([sys.executable, str(ROOT / "scripts/validate_manifest.py"), str(manifest_path)])
-
-    if progress is not None:
-        progress(0.92, desc="4/4 Staging HTML5 Studio...")
-
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    studio_dir = WORK / "studio"
-    studio_dir.mkdir(parents=True, exist_ok=True)
-    for f in (ROOT / "assets/templates/html-studio").glob("*"):
-        shutil.copy2(f, studio_dir / f.name)
-    shutil.copy2(manifest_path, studio_dir / "song_manifest.json")
-    shutil.copy2(audio_path, studio_dir / audio_path.name)
-
-    c0 = manifest["track"]["clip_start"]
-    c1 = manifest["track"]["clip_end"]
-    bpm = manifest["audio_analysis"]["bpm"]
-    n_lines = len(manifest.get("lyrics", []))
-    note = ""
-    if n_lines == 0 and whisper_sync:
-        for ln in sync_out.splitlines():
-            if "[whisper]" in ln:
-                note = f" | {ln.replace('[whisper]', '').strip()}"
-                break
-    status = (
-        f"Ready: {final_artist} - {final_title} | {bpm} BPM | {n_lines} lines | "
-        f"{c0:.1f}s -> {c1:.1f}s ({c1 - c0:.1f}s){note}"
-    )
-    return str(audio_path), manifest_to_rows(manifest), status
+    last = (True, None, [], "No output.", "")
+    for ev in stream_prepare_project(
+        input_source, local_audio, sidebar_audio, query, title, artist, custom_lrc,
+        clip_mode, clip_duration, clip_start, clip_end, variant, theme, code_lang, aspect,
+        whisper_sync, whisper_model, snap_beats, progress=progress,
+    ):
+        last = ev
+    return last[1], last[2], last[3]
 
 
 def apply_sync_and_table(offset_sec: float, table_rows: Any) -> tuple[list[list[Any]], str]:
@@ -340,6 +421,7 @@ def preview_keyframes(variant: str, theme: str, aspect: str, quality: str, progr
     if not manifest_path.exists():
         return [], "Load an audio track first."
 
+    v_eff = "vscode-cinema" if variant == ALL_VARIANTS_LABEL else variant
     if progress is not None:
         progress(0.25, desc="Capturing 5 QA keyframes...")
 
@@ -357,11 +439,178 @@ def preview_keyframes(variant: str, theme: str, aspect: str, quality: str, progr
         "--audio", str(audio_file),
         "--out", str(kf_dir),
         "--width", str(w), "--height", str(h),
-        "--variant", variant, "--theme", theme,
+        "--variant", v_eff, "--theme", theme,
         "--keyframes-only",
     ])
     images = [(str(p), p.stem) for p in sorted(kf_dir.glob("*.png"))]
-    return images, f"5 QA keyframes ready ({variant} / {theme} @ {w}x{h})."
+    return images, f"5 QA keyframes ready ({v_eff} / {theme} @ {w}x{h})."
+
+
+def _render_single_variant_stream(
+    manifest_path: Path,
+    audio_file: Path,
+    out_mp4: Path,
+    w: int,
+    h: int,
+    fps: int,
+    preset: str,
+    variant_id: str,
+    theme: str,
+    dur: float,
+    log_lines: list[str],
+    progress=None,
+    pct_offset: float = 0.0,
+    pct_span: float = 1.0,
+    label_prefix: str = "",
+):
+    cmd = [
+        sys.executable, str(ROOT / "scripts/render_html_to_mp4.py"),
+        "--studio-dir", str(WORK / "studio"),
+        "--manifest", str(manifest_path),
+        "--audio", str(audio_file),
+        "--out", str(out_mp4),
+        "--width", str(w), "--height", str(h),
+        "--fps", str(int(fps)),
+        "--preset", preset,
+        "--hwaccel", "auto",
+        "--workers", "0",
+        "--max-duration", "0",
+        "--variant", variant_id, "--theme", theme,
+    ]
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+    assert proc.stdout is not None
+    tail: list[str] = []
+    enc_label = "auto"
+    chrome_label = ""
+    frame_re = re.compile(r"\[render\]\s+(\d+)/(\d+)\s+frames\s+\(([\d.]+)%\)")
+    last_yield = 0.0
+    for raw_line in proc.stdout:
+        line = raw_line.rstrip("\r\n")
+        if not line.strip():
+            continue
+        tail.append(line)
+        if len(tail) > 25:
+            tail.pop(0)
+        log_txt = _append_log(log_lines, line)
+        if line.startswith("[chromium]"):
+            chrome_label = line.replace("[chromium]", "").strip()
+        elif line.startswith("[encoder]"):
+            enc_label = line.replace("[encoder]", "").split("|")[0].strip()
+        elif line.startswith("[mux]"):
+            if progress is not None:
+                progress(min(0.99, pct_offset + pct_span * 0.96), desc=f"{label_prefix}Muxing ({enc_label})...")
+            yield f"{label_prefix}Muxing ({enc_label})...", log_txt, chrome_label, enc_label
+            continue
+        m = frame_re.search(line)
+        now = time.perf_counter()
+        if m:
+            frac = min(0.95, max(0.02, float(m.group(3)) / 100.0))
+            tag = f"{chrome_label} · {enc_label}" if chrome_label else enc_label
+            st = f"{label_prefix}Rendering ({tag}) {m.group(1)}/{m.group(2)} frames ({m.group(3)}%)"
+            if progress is not None:
+                progress(pct_offset + pct_span * frac, desc=st)
+            if now - last_yield >= 0.45:
+                last_yield = now
+                yield st, log_txt, chrome_label, enc_label
+        elif now - last_yield >= 0.45 or any(k in line for k in ("[chromium]", "[encoder]", "Rendered")):
+            last_yield = now
+            yield f"{label_prefix}{line}", log_txt, chrome_label, enc_label
+
+    ret = proc.wait()
+    if ret != 0:
+        raise RuntimeError("Render MP4 failed:\n" + "\n".join(tail[-15:]))
+    return "\n".join(log_lines), chrome_label, enc_label
+
+
+def stream_render_mp4(
+    variant: str,
+    theme: str,
+    aspect: str,
+    quality: str,
+    fps: int,
+    preset: str = "veryfast",
+    progress=None,
+    log_lines: list[str] | None = None,
+):
+    """Generator yielding `(done, vid_preview, dl_file, status, log_text)` for single or ALL 50 variants."""
+    logs = log_lines if log_lines is not None else []
+    manifest_path = WORK / "studio/song_manifest.json"
+    if not manifest_path.exists():
+        msg = "Load an audio track first."
+        yield True, None, None, msg, _append_log(logs, f"[idle] {msg}")
+        return
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    audio_file = WORK / "studio" / manifest["track"]["audio_file"]
+    c0 = float(manifest["track"].get("clip_start", 0.0))
+    c1 = float(manifest["track"].get("clip_end", manifest["track"]["duration_sec"]))
+    dur = max(1.0, c1 - c0)
+    w, h = calc_dimensions(aspect, quality)
+
+    if variant == ALL_VARIANTS_LABEL:
+        variants, _ = load_catalogs()
+        all_vars = list(variants.keys())
+        batch_dir = WORK / "batch_all"
+        if batch_dir.exists():
+            shutil.rmtree(batch_dir)
+        batch_dir.mkdir(parents=True, exist_ok=True)
+        out_files: list[Path] = []
+        last_tag = ""
+        n_total = len(all_vars)
+        yield False, None, None, f"Starting batch render {n_total} variants ({dur:.0f}s @ {w}x{h} {fps}fps)...", _append_log(
+            logs, f"[batch] Rendering ALL {n_total} variants | theme={theme} | {dur:.1f}s @ {w}x{h} {fps}fps"
+        )
+        for idx, vid_id in enumerate(all_vars):
+            out_mp4 = batch_dir / f"{idx + 1:02d}_{vid_id}.mp4"
+            pref = f"[{idx + 1}/{n_total} {vid_id}] "
+            log_txt = _append_log(logs, f"[batch {idx + 1}/{n_total}] Rendering {vid_id}...")
+            yield False, None, None, f"{pref}Starting...", log_txt
+            gen = _render_single_variant_stream(
+                manifest_path, audio_file, out_mp4, w, h, fps, preset, vid_id, theme, dur,
+                logs, progress=progress, pct_offset=idx / n_total, pct_span=1.0 / n_total, label_prefix=pref,
+            )
+            chrome_lbl, enc_lbl = "", ""
+            try:
+                while True:
+                    st, log_txt, chrome_lbl, enc_lbl = next(gen)
+                    yield False, (str(out_files[0]) if out_files else None), None, st, log_txt
+            except StopIteration as stop:
+                log_txt, chrome_lbl, enc_lbl = stop.value
+            last_tag = f"{chrome_lbl} · {enc_lbl}" if chrome_lbl else enc_lbl
+            out_files.append(out_mp4)
+            yield False, str(out_files[0]), None, f"Completed {idx + 1}/{n_total}: {vid_id}", log_txt
+
+        zip_path = WORK / f"lytune_all_{n_total}variants_{theme}_{int(round(dur))}s.zip"
+        yield False, str(out_files[0]), None, "Packaging ZIP...", _append_log(logs, f"[zip] Packaging {n_total} MP4 files -> {zip_path.name}")
+        with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_STORED) as zf:
+            for p in out_files:
+                zf.write(p, arcname=p.name)
+        size_mb = zip_path.stat().st_size / 1_000_000
+        done_msg = f"Done ALL {n_total} variants ({last_tag}): {zip_path.name} ({size_mb:.2f} MB, {dur:.1f}s @ {fps}fps)"
+        yield True, str(out_files[0]), str(zip_path), done_msg, _append_log(logs, f"[done] {done_msg}")
+        return
+
+    out_mp4 = WORK / f"lytune_{variant}_{theme}_{int(round(dur))}s.mp4"
+    if progress is not None:
+        progress(0.05, desc=f"Starting render {dur:.0f}s @ {w}x{h} {fps}fps...")
+    yield False, None, None, f"Starting render {dur:.0f}s @ {w}x{h} {fps}fps...", _append_log(
+        logs, f"[start] {variant} / {theme} | {dur:.1f}s @ {w}x{h} {fps}fps | preset={preset}"
+    )
+    gen = _render_single_variant_stream(
+        manifest_path, audio_file, out_mp4, w, h, fps, preset, variant, theme, dur, logs, progress=progress
+    )
+    chrome_lbl, enc_lbl, log_txt = "", "auto", "\n".join(logs)
+    try:
+        while True:
+            st, log_txt, chrome_lbl, enc_lbl = next(gen)
+            yield False, None, None, st, log_txt
+    except StopIteration as stop:
+        log_txt, chrome_lbl, enc_lbl = stop.value
+
+    size_mb = out_mp4.stat().st_size / 1_000_000
+    full_tag = f"{chrome_lbl} · {enc_lbl}" if chrome_lbl else enc_lbl
+    done_msg = f"Done ({full_tag}): {out_mp4.name} ({size_mb:.2f} MB, {dur:.1f}s @ {fps}fps)"
+    yield True, str(out_mp4), str(out_mp4), done_msg, _append_log(logs, f"[done] {done_msg}")
 
 
 def render_mp4(
@@ -373,60 +622,10 @@ def render_mp4(
     preset: str = "veryfast",
     progress=None,
 ) -> tuple[str | None, str | None, str]:
-    manifest_path = WORK / "studio/song_manifest.json"
-    if not manifest_path.exists():
-        return None, None, "Load an audio track first."
-
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    audio_file = WORK / "studio" / manifest["track"]["audio_file"]
-    c0 = float(manifest["track"].get("clip_start", 0.0))
-    c1 = float(manifest["track"].get("clip_end", manifest["track"]["duration_sec"]))
-    dur = max(1.0, c1 - c0)
-    w, h = calc_dimensions(aspect, quality)
-
-    out_mp4 = WORK / f"lytune_{variant}_{theme}_{int(round(dur))}s.mp4"
-    cmd = [
-        sys.executable, str(ROOT / "scripts/render_html_to_mp4.py"),
-        "--studio-dir", str(WORK / "studio"),
-        "--manifest", str(manifest_path),
-        "--audio", str(audio_file),
-        "--out", str(out_mp4),
-        "--width", str(w), "--height", str(h),
-        "--fps", str(int(fps)),
-        "--preset", preset,
-        "--hwaccel", "auto",
-        "--max-duration", "0",
-        "--variant", variant, "--theme", theme,
-    ]
-
-    if progress is not None:
-        progress(0.05, desc=f"Starting render {dur:.0f}s @ {w}x{h} {fps}fps...")
-
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
-    assert proc.stdout is not None
-    tail: list[str] = []
-    enc_label = "auto"
-    frame_re = re.compile(r"\[render\]\s+(\d+)/(\d+)\s+frames\s+\(([\d.]+)%\)")
-    for raw_line in proc.stdout:
-        line = raw_line.strip()
-        if not line:
-            continue
-        tail.append(line)
-        if len(tail) > 25:
-            tail.pop(0)
-        if line.startswith("[encoder]"):
-            enc_label = line.replace("[encoder]", "").split("|")[0].strip()
-        m = frame_re.search(line)
-        if m and progress is not None:
-            pct = min(0.96, max(0.05, float(m.group(3)) / 100.0))
-            progress(pct, desc=f"Rendering ({enc_label}) {m.group(1)}/{m.group(2)} frames ({m.group(3)}%)")
-
-    ret = proc.wait()
-    if ret != 0:
-        raise RuntimeError("Render MP4 failed:\n" + "\n".join(tail[-15:]))
-
-    size_mb = out_mp4.stat().st_size / 1_000_000
-    return str(out_mp4), str(out_mp4), f"Done ({enc_label}): {out_mp4.name} ({size_mb:.2f} MB, {dur:.1f}s @ {fps}fps)"
+    last = (True, None, None, "No output.", "")
+    for ev in stream_render_mp4(variant, theme, aspect, quality, fps, preset=preset, progress=progress):
+        last = ev
+    return last[1], last[2], last[3]
 
 
 def _multipart_upload(
@@ -704,6 +903,16 @@ STUDIO_CSS = """
   border-radius: 8px !important;
   padding: 10px 12px !important;
 }
+.lyt-log textarea {
+  font-family: "JetBrains Mono", monospace !important;
+  font-size: 11.5px !important;
+  line-height: 1.45 !important;
+  background: #05080d !important;
+  border: 1px solid rgba(56, 189, 248, 0.18) !important;
+  color: #93c5fd !important;
+  border-radius: 8px !important;
+  padding: 10px 12px !important;
+}
 .lyt-media {
   background: #070a0f !important;
   border: 1px solid rgba(148, 163, 184, 0.16) !important;
@@ -857,7 +1066,7 @@ def build_app():
                     """
                 )
                 with gr.Row():
-                    variant = gr.Dropdown(variant_choices, value="vscode-cinema", label="Variant")
+                    variant = gr.Dropdown([ALL_VARIANTS_LABEL] + variant_choices, value="vscode-cinema", label="Variant")
                     theme = gr.Dropdown(theme_choices, value="vscode-neon-tokyo", label="Theme")
 
                 clip_mode = gr.Radio(
@@ -932,7 +1141,7 @@ def build_app():
                         with gr.Row(elem_classes=["lyt-actions"]):
                             btn_render = gr.Button("Re-render MP4", variant="secondary")
                             btn_qa = gr.Button("Capture 5 QA Frames", variant="secondary")
-                        out_file = gr.File(label="Download MP4", visible=False, elem_classes=["lyt-media"])
+                        out_file = gr.File(label="Download Output (MP4 / ZIP)", visible=False, elem_classes=["lyt-media"])
                         with gr.Row(visible=False, elem_classes=["lyt-actions"]) as row_temp_box:
                             temp_expiry = gr.Dropdown(["1h", "12h", "24h", "72h"], value="24h", label="Retention", scale=1, min_width=95)
                             temp_url_box = gr.Textbox(label="Temp File Box URL (Litterbox / fallback)", value="", interactive=False, scale=3, placeholder="Click Send to Temp File Box after render...")
@@ -954,6 +1163,15 @@ def build_app():
 
                     with gr.Tab("QA Keyframes"):
                         qa_gallery = gr.Gallery(label="5 Representative Frames", columns=5, height=440)
+
+                log_box = gr.Textbox(
+                    label="Live Pipeline & GPU Log",
+                    value="[ready] Waiting for job — [chromium], [encoder], and [whisper] hardware logs appear here live.",
+                    lines=7,
+                    max_lines=10,
+                    interactive=False,
+                    elem_classes=["lyt-log"],
+                )
 
         def toggle_source(src: str):
             return (
@@ -1001,41 +1219,63 @@ def build_app():
                 return gr.update(), gr.update(), gr.update(), f"Error: {exc}"
 
         def ui_prepare(*args, progress=gr.Progress()):
+            logs: list[str] = []
             try:
-                audio_out, rows, msg = prepare_project(*args, progress=progress)
-                return gr.update(value=audio_out, visible=bool(audio_out)), rows, msg
+                for done, audio_out, rows, msg, log_txt in stream_prepare_project(*args, progress=progress, log_lines=logs):
+                    if done:
+                        yield gr.update(value=audio_out, visible=bool(audio_out)), rows, msg, log_txt
+                    else:
+                        yield gr.update(), gr.update(), msg, log_txt
             except Exception as exc:
-                import traceback
                 traceback.print_exc()
-                return gr.update(), gr.update(), f"Error: {exc}"
+                err_txt = _append_log(logs, f"[error] {exc}")
+                yield gr.update(), gr.update(), f"Error: {exc}", err_txt
 
         def ui_render(variant_v, theme_v, aspect_v, quality_v, fps_v, preset_v, do_temp, expiry_v, progress=gr.Progress()):
+            logs: list[str] = []
             try:
-                vid, dl, msg = render_mp4(variant_v, theme_v, aspect_v, quality_v, fps_v, preset=preset_v, progress=progress)
-                has_vid = bool(vid)
+                final_vid, final_dl, final_msg, final_log = None, None, "", ""
+                for done, vid, dl, msg, log_txt in stream_render_mp4(
+                    variant_v, theme_v, aspect_v, quality_v, fps_v, preset=preset_v, progress=progress, log_lines=logs
+                ):
+                    if not done:
+                        if vid:
+                            yield gr.update(value=vid, visible=True), gr.update(), gr.update(visible=False), gr.update(), gr.update(), gr.update(), gr.update(), msg, log_txt
+                        else:
+                            yield gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), msg, log_txt
+                    else:
+                        final_vid, final_dl, final_msg, final_log = vid, dl, msg, log_txt
+
+                has_out = bool(final_dl or final_vid)
                 t_url = ""
-                if has_vid and do_temp:
+                target_upload = final_dl or final_vid
+                if has_out and do_temp and target_upload:
                     if progress is not None:
-                        progress(0.98, desc="Uploading MP4 to Temp File Box...")
+                        progress(0.98, desc="Uploading output to Temp File Box...")
+                    final_log = _append_log(logs, f"[upload] Sending {Path(target_upload).name} to Temp File Box ({expiry_v})...")
+                    yield gr.update(value=final_vid, visible=bool(final_vid)), gr.update(value=final_dl, visible=bool(final_dl)), gr.update(visible=not bool(final_vid)), gr.update(visible=has_out), "", gr.update(visible=False), target_upload, "Uploading to Temp File Box...", final_log
                     try:
-                        t_url, t_msg = upload_to_temp_filebox(vid, expiry_v)
-                        msg = f"{msg}  |  {t_msg}"
+                        t_url, t_msg = upload_to_temp_filebox(target_upload, expiry_v)
+                        final_msg = f"{final_msg}  |  {t_msg}"
+                        final_log = _append_log(logs, f"[upload] {t_msg}")
                     except Exception as up_exc:
-                        msg = f"{msg}  |  Temp upload skipped ({up_exc})"
-                return (
-                    gr.update(value=vid, visible=has_vid),
-                    gr.update(value=dl, visible=has_vid),
-                    gr.update(visible=not has_vid),
-                    gr.update(visible=has_vid),
+                        final_msg = f"{final_msg}  |  Temp upload skipped ({up_exc})"
+                        final_log = _append_log(logs, f"[warn] Temp upload skipped: {up_exc}")
+                yield (
+                    gr.update(value=final_vid, visible=bool(final_vid)),
+                    gr.update(value=final_dl, visible=bool(final_dl)),
+                    gr.update(visible=not bool(final_vid)),
+                    gr.update(visible=has_out),
                     t_url,
                     gr.update(value=_format_temp_html(t_url), visible=bool(t_url)),
-                    vid,
-                    msg,
+                    target_upload,
+                    final_msg,
+                    final_log,
                 )
             except Exception as exc:
-                import traceback
                 traceback.print_exc()
-                return gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), f"Error: {exc}"
+                err_txt = _append_log(logs, f"[error] {exc}")
+                yield gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), f"Error: {exc}", err_txt
 
         def ui_one_click(
             input_src_v, local_aud_v, side_aud_v, query_v, title_v, artist_v, custom_lrc_v,
@@ -1044,64 +1284,107 @@ def build_app():
             whisper_sync_v, whisper_model_v, snap_beats_v, do_temp, expiry_v,
             progress=gr.Progress(),
         ):
+            logs: list[str] = []
             try:
-                audio_out, rows, msg, vid, dl = one_click_load_and_render(
+                audio_out, rows, prep_msg, log_txt = None, [], "", ""
+                for done, ao, rw, pm, lt in stream_prepare_project(
                     input_src_v, local_aud_v, side_aud_v, query_v, title_v, artist_v, custom_lrc_v,
                     clip_mode_v, clip_dur_v, clip_s_v, clip_e_v,
-                    variant_v, theme_v, code_lang_v, aspect_v, quality_v, fps_v, preset_v,
-                    whisper_sync_v, whisper_model_v, snap_beats_v, progress=progress,
-                )
-                has_vid = bool(vid)
+                    variant_v, theme_v, code_lang_v, aspect_v,
+                    whisper_sync_v, whisper_model_v, snap_beats_v, progress=progress, log_lines=logs,
+                ):
+                    if not done:
+                        yield gr.update(), gr.update(), pm, gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), lt
+                    else:
+                        audio_out, rows, prep_msg, log_txt = ao, rw, pm, lt
+
+                if not audio_out:
+                    yield gr.update(), rows, prep_msg, gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), log_txt
+                    return
+
+                yield gr.update(value=audio_out, visible=True), rows, prep_msg, gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), log_txt
+
+                final_vid, final_dl, ren_msg = None, None, ""
+                for done, vid, dl, rm, lt in stream_render_mp4(
+                    variant_v, theme_v, aspect_v, quality_v, fps_v, preset=preset_v, progress=progress, log_lines=logs
+                ):
+                    log_txt = lt
+                    if not done:
+                        yield (
+                            gr.update(), gr.update(), f"{prep_msg}  |  {rm}",
+                            gr.update(value=vid, visible=bool(vid)) if vid else gr.update(),
+                            gr.update(), gr.update(visible=False) if vid else gr.update(),
+                            gr.update(), gr.update(), gr.update(), gr.update(), lt,
+                        )
+                    else:
+                        final_vid, final_dl, ren_msg = vid, dl, rm
+
+                full_msg = f"{prep_msg}  |  {ren_msg}"
+                has_out = bool(final_dl or final_vid)
                 t_url = ""
-                if has_vid and do_temp:
+                target_upload = final_dl or final_vid
+                if has_out and do_temp and target_upload:
                     if progress is not None:
-                        progress(0.98, desc="Uploading MP4 to Temp File Box...")
+                        progress(0.98, desc="Uploading output to Temp File Box...")
+                    log_txt = _append_log(logs, f"[upload] Sending {Path(target_upload).name} to Temp File Box ({expiry_v})...")
+                    yield (
+                        gr.update(), gr.update(), "Uploading to Temp File Box...",
+                        gr.update(value=final_vid, visible=bool(final_vid)),
+                        gr.update(value=final_dl, visible=bool(final_dl)),
+                        gr.update(visible=not bool(final_vid)), gr.update(visible=has_out),
+                        "", gr.update(visible=False), target_upload, log_txt,
+                    )
                     try:
-                        t_url, t_msg = upload_to_temp_filebox(vid, expiry_v)
-                        msg = f"{msg}  |  {t_msg}"
+                        t_url, t_msg = upload_to_temp_filebox(target_upload, expiry_v)
+                        full_msg = f"{full_msg}  |  {t_msg}"
+                        log_txt = _append_log(logs, f"[upload] {t_msg}")
                     except Exception as up_exc:
-                        msg = f"{msg}  |  Temp upload skipped ({up_exc})"
-                return (
-                    gr.update(value=audio_out, visible=bool(audio_out)),
+                        full_msg = f"{full_msg}  |  Temp upload skipped ({up_exc})"
+                        log_txt = _append_log(logs, f"[warn] Temp upload skipped: {up_exc}")
+                yield (
+                    gr.update(value=audio_out, visible=True),
                     rows,
-                    msg,
-                    gr.update(value=vid, visible=has_vid),
-                    gr.update(value=dl, visible=has_vid),
-                    gr.update(visible=not has_vid),
-                    gr.update(visible=has_vid),
+                    full_msg,
+                    gr.update(value=final_vid, visible=bool(final_vid)),
+                    gr.update(value=final_dl, visible=bool(final_dl)),
+                    gr.update(visible=not bool(final_vid)),
+                    gr.update(visible=has_out),
                     t_url,
                     gr.update(value=_format_temp_html(t_url), visible=bool(t_url)),
-                    vid,
+                    target_upload,
+                    log_txt,
                 )
             except Exception as exc:
-                import traceback
                 traceback.print_exc()
-                return gr.update(), gr.update(), f"Error: {exc}", gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update()
+                err_txt = _append_log(logs, f"[error] {exc}")
+                yield gr.update(), gr.update(), f"Error: {exc}", gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), err_txt
 
-        def ui_upload_temp(mp4_path_v, expiry_v):
+        def ui_upload_temp(mp4_path_v, expiry_v, cur_log: str):
+            logs = cur_log.splitlines() if cur_log else []
             try:
                 url, msg = upload_to_temp_filebox(mp4_path_v, expiry_v)
-                return url, gr.update(value=_format_temp_html(url), visible=bool(url)), msg
+                return url, gr.update(value=_format_temp_html(url), visible=bool(url)), msg, _append_log(logs, f"[upload] {msg}")
             except Exception as exc:
-                import traceback
                 traceback.print_exc()
-                return gr.update(), gr.update(), f"Error: {exc}"
+                return gr.update(), gr.update(), f"Error: {exc}", _append_log(logs, f"[error] Temp upload: {exc}")
 
-        def ui_save_sync(offset_val, table_val):
+        def ui_save_sync(offset_val, table_val, cur_log: str):
+            logs = cur_log.splitlines() if cur_log else []
             try:
-                return apply_sync_and_table(offset_val, table_val)
+                rows, msg = apply_sync_and_table(offset_val, table_val)
+                return rows, msg, _append_log(logs, f"[sync] {msg}")
             except Exception as exc:
-                import traceback
                 traceback.print_exc()
-                return gr.update(), f"Error: {exc}"
+                return gr.update(), f"Error: {exc}", _append_log(logs, f"[error] {exc}")
 
-        def ui_qa(*args):
+        def ui_qa(variant_v, theme_v, aspect_v, quality_v, cur_log: str):
+            logs = cur_log.splitlines() if cur_log else []
             try:
-                return preview_keyframes(*args)
+                imgs, msg = preview_keyframes(variant_v, theme_v, aspect_v, quality_v)
+                return imgs, msg, _append_log(logs, f"[qa] {msg}")
             except Exception as exc:
-                import traceback
                 traceback.print_exc()
-                return gr.update(), f"Error: {exc}"
+                return gr.update(), f"Error: {exc}", _append_log(logs, f"[error] QA: {exc}")
 
         btn_search_audio.click(
             ui_search_audio,
@@ -1116,12 +1399,12 @@ def build_app():
                 variant, theme, code_lang, aspect,
                 whisper_sync, whisper_model, snap_beats,
             ],
-            outputs=[audio_player, lyric_table, status_box],
+            outputs=[audio_player, lyric_table, status_box, log_box],
         )
         btn_render.click(
             ui_render,
             inputs=[variant, theme, aspect, quality, fps, preset, auto_temp_box, temp_expiry],
-            outputs=[out_video, out_file, stage_empty, row_temp_box, temp_url_box, temp_link_html, last_mp4_state, status_box],
+            outputs=[out_video, out_file, stage_empty, row_temp_box, temp_url_box, temp_link_html, last_mp4_state, status_box, log_box],
         )
         btn_one_click.click(
             ui_one_click,
@@ -1131,15 +1414,15 @@ def build_app():
                 variant, theme, code_lang, aspect, quality, fps, preset,
                 whisper_sync, whisper_model, snap_beats, auto_temp_box, temp_expiry,
             ],
-            outputs=[audio_player, lyric_table, status_box, out_video, out_file, stage_empty, row_temp_box, temp_url_box, temp_link_html, last_mp4_state],
+            outputs=[audio_player, lyric_table, status_box, out_video, out_file, stage_empty, row_temp_box, temp_url_box, temp_link_html, last_mp4_state, log_box],
         )
         btn_upload_temp.click(
             ui_upload_temp,
-            inputs=[last_mp4_state, temp_expiry],
-            outputs=[temp_url_box, temp_link_html, status_box],
+            inputs=[last_mp4_state, temp_expiry, log_box],
+            outputs=[temp_url_box, temp_link_html, status_box, log_box],
         )
-        btn_save_sync.click(ui_save_sync, inputs=[offset_slider, lyric_table], outputs=[lyric_table, status_box])
-        btn_qa.click(ui_qa, inputs=[variant, theme, aspect, quality], outputs=[qa_gallery, status_box])
+        btn_save_sync.click(ui_save_sync, inputs=[offset_slider, lyric_table, log_box], outputs=[lyric_table, status_box, log_box])
+        btn_qa.click(ui_qa, inputs=[variant, theme, aspect, quality, log_box], outputs=[qa_gallery, status_box, log_box])
 
     return demo
 

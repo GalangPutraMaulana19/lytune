@@ -17,6 +17,7 @@ import base64
 import functools
 import http.server
 import json
+import os
 import shutil
 import socketserver
 import subprocess
@@ -86,6 +87,121 @@ def start_static_server(directory: Path) -> tuple[socketserver.TCPServer, int]:
     return server, port
 
 
+def resolve_worker_count(requested: int, total_frames: int) -> int:
+    """Choose safe parallel Chromium worker count."""
+    if total_frames < 90:
+        return 1
+    if requested > 0:
+        return min(requested, max(1, total_frames // 30))
+    cpus = os.cpu_count() or 2
+    return max(2, min(4, cpus))
+
+
+def select_chromium_launch_args(playwright_obj: Any) -> tuple[list[str], str]:
+    """Probe headless Chromium GPU EGL rasterization on Linux NVIDIA hosts with safe CPU fallback."""
+    base_args: list[str] = []
+    if sys.platform != "win32":
+        base_args = ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"]
+
+    if sys.platform == "win32" or not shutil.which("nvidia-smi"):
+        return base_args, "cpu-raster"
+
+    gpu_candidates = [
+        ["--use-gl=angle", "--use-angle=gl-egl", "--enable-webgl", "--enable-gpu-rasterization", "--ignore-gpu-blocklist"],
+        ["--use-gl=egl", "--enable-webgl", "--enable-gpu-rasterization", "--ignore-gpu-blocklist"],
+    ]
+    for cand in gpu_candidates:
+        probe_args = base_args + cand
+        browser = None
+        try:
+            browser = playwright_obj.chromium.launch(headless=True, args=probe_args)
+            page = browser.new_page(viewport={"width": 128, "height": 128})
+            page.set_content("<canvas id='c' width='64' height='64'></canvas>")
+            renderer = page.evaluate(
+                """() => {
+                    const c = document.getElementById('c');
+                    const gl = c.getContext('webgl2') || c.getContext('webgl');
+                    if (!gl) return '';
+                    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+                    return dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : String(gl.getParameter(gl.RENDERER) || '');
+                }"""
+            )
+            shot = page.screenshot(type="jpeg", quality=60)
+            browser.close()
+            browser = None
+            low = (renderer or "").lower()
+            is_sw = any(k in low for k in ("swiftshader", "llvmpipe", "softpipe", "microsoft basic"))
+            if renderer and not is_sw and len(shot) > 100:
+                return probe_args, f"gpu-egl ({renderer[:42]})"
+        except Exception:
+            if browser is not None:
+                try:
+                    browser.close()
+                except Exception:
+                    pass
+    return base_args, "cpu-raster"
+
+
+def _render_frame_slice(
+    playwright_obj: Any,
+    url: str,
+    width: int,
+    height: int,
+    fps: int,
+    clip_start: float,
+    start_frame: int,
+    end_frame: int,
+    ffmpeg_cmd: list[str],
+    launch_args: list[str],
+    jpeg_quality: int,
+    no_cdp: bool,
+    progress_cb: Any = None,
+) -> None:
+    """Render frames [start_frame, end_frame) in a single Chromium instance piped to FFmpeg."""
+    browser = playwright_obj.chromium.launch(headless=True, args=launch_args)
+    try:
+        page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
+        page.goto(url, wait_until="domcontentloaded")
+        page.wait_for_function("() => window.__LYRIC_STUDIO__ && window.__LYRIC_STUDIO__.ready === true")
+        page.evaluate("() => document.fonts.ready")
+
+        cdp = None
+        if not no_cdp:
+            try:
+                cdp = page.context.new_cdp_session(page)
+            except Exception:
+                cdp = None
+
+        proc = subprocess.Popen(ffmpeg_cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+        assert proc.stdin is not None
+        tick_every = max(1, min(fps, 15))
+        since_tick = 0
+        for frame_idx in range(start_frame, end_frame):
+            t = clip_start + (frame_idx / fps)
+            page.evaluate("t => window.__LYRIC_STUDIO__.seekTo(t)", t)
+            if cdp is not None:
+                res = cdp.send("Page.captureScreenshot", {"format": "jpeg", "quality": jpeg_quality})
+                frame_bytes = base64.b64decode(res["data"])
+            else:
+                frame_bytes = page.screenshot(type="jpeg", quality=jpeg_quality)
+            proc.stdin.write(frame_bytes)
+            since_tick += 1
+            if since_tick >= tick_every:
+                if progress_cb is not None:
+                    progress_cb(since_tick)
+                since_tick = 0
+        if since_tick > 0 and progress_cb is not None:
+            progress_cb(since_tick)
+        proc.stdin.close()
+        err_bytes = proc.stderr.read() if proc.stderr is not None else b""
+        ret = proc.wait()
+        if ret != 0:
+            err_txt = err_bytes.decode("utf-8", errors="ignore").strip()
+            raise RuntimeError(f"FFmpeg pipe failed ({ret}): {err_txt[-500:]}")
+    finally:
+        browser.close()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Render HTML Studio to MP4 or QA keyframes.")
     parser.add_argument("--studio-dir", type=Path, required=True, help="Directory with index.html & song_manifest.json.")
@@ -105,6 +221,13 @@ def main() -> int:
     parser.add_argument("--no-cdp", action="store_true", help="Disable Chromium CDP fast capture and use Playwright screenshot().")
     parser.add_argument("--keyframes-only", action="store_true", help="Only capture 5 representative PNG keyframes for QA.")
     parser.add_argument("--lossless-png", action="store_true", help="Use temp PNG files instead of fast in-memory JPEG pipe.")
+    parser.add_argument("--workers", type=int, default=0, help="Parallel Chromium worker processes (0 = auto).")
+    parser.add_argument("--shard-url", type=str, default="", help=argparse.SUPPRESS)
+    parser.add_argument("--shard-start", type=int, default=-1, help=argparse.SUPPRESS)
+    parser.add_argument("--shard-end", type=int, default=-1, help=argparse.SUPPRESS)
+    parser.add_argument("--shard-out", type=Path, default=None, help=argparse.SUPPRESS)
+    parser.add_argument("--shard-clip-start", type=float, default=0.0, help=argparse.SUPPRESS)
+    parser.add_argument("--chrome-args-json", type=str, default="", help=argparse.SUPPRESS)
     args = parser.parse_args()
 
     try:
@@ -112,6 +235,31 @@ def main() -> int:
     except ImportError:
         print("[error] Playwright is required: pip install playwright && playwright install chromium", file=sys.stderr)
         return 1
+
+    if args.shard_out is not None and args.shard_url:
+        launch_args = json.loads(args.chrome_args_json) if args.chrome_args_json else []
+        shard_ff_cmd = [
+            "ffmpeg", "-y",
+            "-f", "image2pipe", "-vcodec", "mjpeg", "-framerate", str(args.fps), "-i", "-",
+            "-c:v", "copy", str(args.shard_out),
+        ]
+        with sync_playwright() as p:
+            _render_frame_slice(
+                p,
+                args.shard_url,
+                args.width,
+                args.height,
+                args.fps,
+                args.shard_clip_start,
+                args.shard_start,
+                args.shard_end,
+                shard_ff_cmd,
+                launch_args,
+                args.jpeg_quality,
+                args.no_cdp,
+                progress_cb=lambda n: print(f"[tick] {n}", flush=True),
+            )
+        return 0
 
     if not args.keyframes_only and not shutil.which("ffmpeg"):
         print("[error] FFmpeg binary not found on PATH.", file=sys.stderr)
@@ -141,16 +289,14 @@ def main() -> int:
     try:
         t_start = time.perf_counter()
         with sync_playwright() as p:
-            launch_args = []
-            if sys.platform != "win32":
-                launch_args = ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"]
-            browser = p.chromium.launch(headless=True, args=launch_args)
-            page = browser.new_page(viewport={"width": args.width, "height": args.height}, device_scale_factor=1)
-            page.goto(url, wait_until="domcontentloaded")
-            page.wait_for_function("() => window.__LYRIC_STUDIO__ && window.__LYRIC_STUDIO__.ready === true")
-            page.evaluate("() => document.fonts.ready")
+            launch_args, chrome_mode = select_chromium_launch_args(p)
 
             if args.keyframes_only:
+                browser = p.chromium.launch(headless=True, args=launch_args)
+                page = browser.new_page(viewport={"width": args.width, "height": args.height}, device_scale_factor=1)
+                page.goto(url, wait_until="domcontentloaded")
+                page.wait_for_function("() => window.__LYRIC_STUDIO__ && window.__LYRIC_STUDIO__.ready === true")
+                page.evaluate("() => document.fonts.ready")
                 out_dir = args.out if args.out.suffix == "" else args.out.parent / "keyframes"
                 out_dir.mkdir(parents=True, exist_ok=True)
                 samples = [
@@ -169,11 +315,18 @@ def main() -> int:
                 return 0
 
             total_frames = int(round(clip_duration * args.fps))
+            workers = 1 if args.lossless_png else resolve_worker_count(args.workers, total_frames)
             args.out.parent.mkdir(parents=True, exist_ok=True)
             vcodec_args, vcodec_label = build_video_codec_args(args.hwaccel, args.preset, args.crf)
+            print(f"[chromium] {chrome_mode} | workers={workers}", flush=True)
             print(f"[encoder] {vcodec_label} | {total_frames} frames @ {args.width}x{args.height} {args.fps}fps", flush=True)
 
             if args.lossless_png:
+                browser = p.chromium.launch(headless=True, args=launch_args)
+                page = browser.new_page(viewport={"width": args.width, "height": args.height}, device_scale_factor=1)
+                page.goto(url, wait_until="domcontentloaded")
+                page.wait_for_function("() => window.__LYRIC_STUDIO__ && window.__LYRIC_STUDIO__.ready === true")
+                page.evaluate("() => document.fonts.ready")
                 with tempfile.TemporaryDirectory(prefix="lyric_frames_") as tmp_dir:
                     tmp_path = Path(tmp_dir)
                     for frame_idx in range(total_frames):
@@ -194,14 +347,7 @@ def main() -> int:
                         str(args.out),
                     ]
                     subprocess.run(ffmpeg_cmd, check=True)
-            else:
-                cdp = None
-                if not args.no_cdp:
-                    try:
-                        cdp = page.context.new_cdp_session(page)
-                    except Exception:
-                        cdp = None
-
+            elif workers <= 1:
                 ffmpeg_cmd = [
                     "ffmpeg", "-y",
                     "-f", "image2pipe", "-vcodec", "mjpeg", "-framerate", str(args.fps), "-i", "-",
@@ -211,25 +357,120 @@ def main() -> int:
                     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k", "-shortest",
                     str(args.out),
                 ]
-                proc = subprocess.Popen(ffmpeg_cmd, stdin=subprocess.PIPE)
-                assert proc.stdin is not None
-                for frame_idx in range(total_frames):
-                    t = clip_start + (frame_idx / args.fps)
-                    page.evaluate("t => window.__LYRIC_STUDIO__.seekTo(t)", t)
-                    if cdp is not None:
-                        res = cdp.send("Page.captureScreenshot", {"format": "jpeg", "quality": args.jpeg_quality})
-                        frame_bytes = base64.b64decode(res["data"])
-                    else:
-                        frame_bytes = page.screenshot(type="jpeg", quality=args.jpeg_quality)
-                    proc.stdin.write(frame_bytes)
-                    if frame_idx % max(1, args.fps) == 0:
-                        pct = (frame_idx / max(1, total_frames)) * 100
-                        print(f"[render] {frame_idx}/{total_frames} frames ({pct:.1f}%)", flush=True)
-                proc.stdin.close()
-                ret = proc.wait()
-                browser.close()
-                if ret != 0:
-                    raise subprocess.CalledProcessError(ret, ffmpeg_cmd)
+                done_state = [0]
+
+                def _single_tick(delta: int) -> None:
+                    done_state[0] += delta
+                    pct = (done_state[0] / max(1, total_frames)) * 100
+                    print(f"[render] {done_state[0]}/{total_frames} frames ({pct:.1f}%)", flush=True)
+
+                _render_frame_slice(
+                    p,
+                    url,
+                    args.width,
+                    args.height,
+                    args.fps,
+                    clip_start,
+                    0,
+                    total_frames,
+                    ffmpeg_cmd,
+                    launch_args,
+                    args.jpeg_quality,
+                    args.no_cdp,
+                    progress_cb=_single_tick,
+                )
+            else:
+                with tempfile.TemporaryDirectory(prefix="lytune_shards_") as shard_dir:
+                    shard_root = Path(shard_dir)
+                    chunk = (total_frames + workers - 1) // workers
+                    shard_specs: list[tuple[int, int, int, Path]] = []
+                    for sid in range(workers):
+                        s0 = sid * chunk
+                        s1 = min(total_frames, s0 + chunk)
+                        if s0 < s1:
+                            shard_specs.append((sid, s0, s1, shard_root / f"shard_{sid:02d}.mp4"))
+
+                    chrome_json = json.dumps(launch_args)
+                    procs: list[tuple[int, subprocess.Popen[str]]] = []
+                    for sid, s0, s1, s_out in shard_specs:
+                        w_cmd = [
+                            sys.executable, str(Path(__file__).resolve()),
+                            "--studio-dir", str(args.studio_dir),
+                            "--manifest", str(args.manifest),
+                            "--audio", str(args.audio),
+                            "--out", str(args.out),
+                            "--width", str(args.width),
+                            "--height", str(args.height),
+                            "--fps", str(args.fps),
+                            "--jpeg-quality", str(args.jpeg_quality),
+                            "--shard-url", url,
+                            "--shard-clip-start", f"{clip_start:.6f}",
+                            "--shard-start", str(s0),
+                            "--shard-end", str(s1),
+                            "--shard-out", str(s_out),
+                            "--chrome-args-json", chrome_json,
+                        ]
+                        if args.no_cdp:
+                            w_cmd.append("--no-cdp")
+                        procs.append((
+                            sid,
+                            subprocess.Popen(w_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1),
+                        ))
+
+                    lock = threading.Lock()
+                    done_count = [0]
+                    last_report = [0.0]
+
+                    def _pump(pr: subprocess.Popen[str]) -> None:
+                        assert pr.stdout is not None
+                        for raw in pr.stdout:
+                            line = raw.strip()
+                            if line.startswith("[tick]"):
+                                try:
+                                    n = int(line.split()[1])
+                                except Exception:
+                                    n = 1
+                                with lock:
+                                    done_count[0] += n
+                                    now = time.perf_counter()
+                                    if now - last_report[0] >= 0.7 or done_count[0] >= total_frames:
+                                        last_report[0] = now
+                                        pct = (done_count[0] / max(1, total_frames)) * 100
+                                        print(f"[render] {done_count[0]}/{total_frames} frames ({pct:.1f}%)", flush=True)
+
+                    threads = [threading.Thread(target=_pump, args=(pr,), daemon=True) for _, pr in procs]
+                    for th in threads:
+                        th.start()
+                    failed: list[str] = []
+                    for sid, pr in procs:
+                        err_txt = pr.stderr.read() if pr.stderr is not None else ""
+                        rc = pr.wait()
+                        if rc != 0:
+                            failed.append(f"shard {sid} (exit {rc}): {err_txt.strip()[-400:]}")
+                    for th in threads:
+                        th.join(timeout=2)
+                    if failed:
+                        raise RuntimeError("Parallel render worker failed:\n" + "\n".join(failed))
+
+                    concat_file = shard_root / "concat.txt"
+                    concat_file.write_text(
+                        "\n".join(f"file '{s_out.as_posix()}'" for _, _, _, s_out in shard_specs),
+                        encoding="utf-8",
+                    )
+                    print(f"[mux] Encoding {vcodec_label} from {len(shard_specs)} shards...", flush=True)
+                    mux_cmd = [
+                        "ffmpeg", "-y",
+                        "-f", "concat", "-safe", "0", "-i", str(concat_file),
+                        "-ss", f"{clip_start:.3f}", "-t", f"{clip_duration:.3f}",
+                        "-i", str(args.audio),
+                        "-r", str(args.fps),
+                        *vcodec_args,
+                        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k", "-shortest",
+                        str(args.out),
+                    ]
+                    mux_res = subprocess.run(mux_cmd, capture_output=True, text=True)
+                    if mux_res.returncode != 0:
+                        raise RuntimeError(f"Final NVENC/H264 mux failed:\n{mux_res.stderr[-800:]}")
 
             elapsed = max(0.001, time.perf_counter() - t_start)
             print(f"Rendered final video ({total_frames} frames in {elapsed:.2f}s, {total_frames / elapsed:.1f} fps) -> {args.out}", flush=True)
