@@ -70,6 +70,26 @@
     { id: "cursor-ai-composer", name: "Cursor AI Agent Composer", desc: "AI IDE Composer card with glowing green diff patch, Accept All pill, and kinetic lyric headline." },
     { id: "lyrics-karaoke-glow", name: "Viral TikTok Word-Pop Glow", desc: "Centered word-by-word typography lighting up each spoken word inside a glowing accent pill." },
     { id: "iphone-notes-confession", name: "Apple Notes Late-Night Draft", desc: "Minimalist dark iOS Notes draft stamped 02:17 AM typing raw confessions with warm gold cursor." },
+    { id: "macro-cursor-zoom-type", name: "Viral Cursor-Follow Zoom Type", desc: "Macro 1.48x camera panning left-to-right tracking each typed character and neon caret." },
+    { id: "google-search-zoom", name: "Search Bar Autocomplete Zoom", desc: "Close-up zoom-pan across a sleek search bar typing lyrics with live autocomplete chips." },
+    { id: "typewriter-carriage-zoom", name: "Paper Typewriter Carriage Pan", desc: "Editorial paper sheet sliding horizontally like a mechanical typewriter carriage." },
+    { id: "whatsapp-dark-chat", name: "WhatsApp Dark Chat & Voice Note", desc: "Dark WA thread with voice-note waveform pill, outgoing green bubble, and blue ticks." },
+    { id: "capcut-3d-tilt-bounce", name: "Viral 3D Perspective Tilt-Bounce", desc: "Glossy 3D floating card tilting in perspective with beat-synced zoom bounce." },
+    { id: "tiktok-live-stream", name: "TikTok LIVE Comment & Hearts", desc: "Vertical LIVE stream HUD with viewer pill, chat comments, pinned lyric, and hearts." },
+    { id: "arc-browser-url-zoom", name: "Browser Command URL Zoom", desc: "Floating browser command bar zooming across URL slugs above a lyric glass stage." },
+    { id: "handycam-rec-viewfinder", name: "90s Camcorder REC Zoom Frame", desc: "Optical viewfinder with corner focus brackets, REC dot, and dynamic zoom bar." },
+    { id: "instagram-close-friends", name: "IG Story Close-Friends Sticker", desc: "Story progress bars, Close Friends badge, tilted frosted lyric sticker, and code bar." },
+    { id: "spotify-wrapped-poster", name: "Wrapped Aura Kinetic Poster", desc: "Vibrant aura poster with bold stacked lyric typography and TOP 0.01% badge." },
+    { id: "discord-cyber-dm", name: "Discord Dark DM & Rich Presence", desc: "Dark Discord thread with Listening to Track embed card and highlighted code block." },
+    { id: "sublime-minimap-zoom", name: "IDE Minimap & Caret Tracking", desc: "Zoomed editor panning with glowing caret beside a live scrolling code minimap rail." },
+    { id: "kinetic-crash-zoom", name: "Beat-Sync Strobe Crash-Zoom", desc: "High-impact chorus frame with rhythmic zoom punches and RAW 60FPS crop marks." },
+    { id: "cinema-pause-overlay", name: "Streaming Pause HUD Frame", desc: "Darkened pause screen S01:E07 with italic film subtitles and red scrub timeline." },
+    { id: "waveform-seekbar-zoom", name: "Audio Waveform Playhead Zoom", desc: "32-bar interactive waveform lighting up across the center playhead above lyrics." },
+    { id: "sniper-hud-reticle", name: "Tactical Lock-On Zoom Frame", desc: "Contracting tactical reticle brackets locking onto each new lyric with ZOOM 2.8x." },
+    { id: "figma-infinite-canvas", name: "Infinite Canvas Pan & Zoom", desc: "Design canvas panning across an active artboard frame with 164% zoom indicator." },
+    { id: "ai-slash-command-zoom", name: "Slash-Command /lyrics Zoom", desc: "Dark editor zooming onto a typed /lyrics command chip expanding an AI lyric card." },
+    { id: "instant-polaroid-frame", name: "35mm Instant Film Frame", desc: "Gently swaying instant-film frame pairing a glowing window with EXIF code stamp." },
+    { id: "spatial-vision-glass", name: "VisionOS Spatial Glass Stage", desc: "Frosted spatial glass window floating in 3D perspective with bottom grabber bar." },
   ];
 
   const THEMES = {
@@ -85,6 +105,24 @@
     "liquid-glass": { bg: "#0b0e20", surface: "#171c3a", text: "#ffffff", muted: "#a5b4fc", accent: "#ff7eb6", accent2: "#60a5fa", kw: "#ff7eb6", fn: "#60a5fa", str: "#a7f3d0" },
     "vaporwave-crt": { bg: "#110624", surface: "#210e40", text: "#fff1ff", muted: "#c084fc", accent: "#ff71ce", accent2: "#01cdfe", kw: "#ff71ce", fn: "#01cdfe", str: "#b967ff" },
     "lofi-cassette": { bg: "#181311", surface: "#261e1a", text: "#f3e9dc", muted: "#a68a64", accent: "#f59e0b", accent2: "#fb923c", kw: "#f59e0b", fn: "#a3e635", str: "#bef264" },
+    "vscode-rose-pine": { bg: "#191724", surface: "#1f1d2e", text: "#e0def4", muted: "#908caa", accent: "#ebbcba", accent2: "#c4a7e7", kw: "#31748f", fn: "#ebbcba", str: "#f6c177" },
+    "vscode-kanagawa-wave": { bg: "#16161d", surface: "#1f1f28", text: "#dcd7ba", muted: "#727169", accent: "#7e9cd8", accent2: "#ffa066", kw: "#957fb8", fn: "#7e9cd8", str: "#98bb6c" },
+    "vscode-github-dark": { bg: "#0d1117", surface: "#161b22", text: "#e6edf3", muted: "#8b949e", accent: "#58a6ff", accent2: "#f78166", kw: "#ff7b72", fn: "#d2a8ff", str: "#a5d6ff" },
+    "vscode-one-dark-pro": { bg: "#1e222a", surface: "#282c34", text: "#dcdfe4", muted: "#7f848e", accent: "#61afef", accent2: "#c678dd", kw: "#c678dd", fn: "#61afef", str: "#98c379" },
+    "vscode-ayu-mirage": { bg: "#171b24", surface: "#1f2430", text: "#e6e1cf", muted: "#707a8c", accent: "#ffcc66", accent2: "#73d0ff", kw: "#ffa759", fn: "#ffd580", str: "#bae67e" },
+    "vscode-solarized-osaka": { bg: "#001419", surface: "#072731", text: "#eee8d5", muted: "#657b83", accent: "#2aa198", accent2: "#b58900", kw: "#859900", fn: "#268bd2", str: "#2aa198" },
+    "vscode-everforest": { bg: "#1e2326", surface: "#272e33", text: "#ebe4d1", muted: "#859289", accent: "#a7c080", accent2: "#e69875", kw: "#e67e80", fn: "#a7c080", str: "#83c092" },
+    "vscode-synthwave-84": { bg: "#171529", surface: "#241b35", text: "#fff5f6", muted: "#848bbd", accent: "#ff7edb", accent2: "#36f9f6", kw: "#fede5d", fn: "#36f9f6", str: "#ff8b39" },
+    "vscode-vesper-amber": { bg: "#101010", surface: "#181818", text: "#f5f5f5", muted: "#7e7e7e", accent: "#ffc799", accent2: "#99ffe4", kw: "#a0a0a0", fn: "#ffc799", str: "#99ffe4" },
+    "spotify-emerald-stage": { bg: "#080d0a", surface: "#121c16", text: "#f0fdf4", muted: "#749180", accent: "#1ed760", accent2: "#38bdf8", kw: "#1ed760", fn: "#4ade80", str: "#86efac" },
+    "imessage-midnight-blue": { bg: "#050811", surface: "#111827", text: "#f8fafc", muted: "#8e8e93", accent: "#0a84ff", accent2: "#5e5ce6", kw: "#5e5ce6", fn: "#0a84ff", str: "#64d2ff" },
+    "matcha-latte-zen": { bg: "#111713", surface: "#1b241e", text: "#edf5ee", muted: "#849a89", accent: "#86efac", accent2: "#fcd34d", kw: "#bef264", fn: "#86efac", str: "#bbf7d0" },
+    "cherry-blossom-night": { bg: "#160c14", surface: "#241421", text: "#fdf2f8", muted: "#a67c94", accent: "#fb7185", accent2: "#f9a8d4", kw: "#fb7185", fn: "#f472b6", str: "#fde047" },
+    "matrix-phosphor-green": { bg: "#030904", surface: "#08150b", text: "#dcffe4", muted: "#4d7c59", accent: "#22c55e", accent2: "#84cc16", kw: "#4ade80", fn: "#22c55e", str: "#bbf7d0" },
+    "amber-crt-vintage": { bg: "#120b02", surface: "#1f1405", text: "#fef3c7", muted: "#9a7b3e", accent: "#ffb000", accent2: "#f97316", kw: "#fb923c", fn: "#ffb000", str: "#fcd34d" },
+    "crimson-velvet-noir": { bg: "#120608", surface: "#210c11", text: "#ffe4e6", muted: "#9f7078", accent: "#f43f5e", accent2: "#fb923c", kw: "#f43f5e", fn: "#fb7185", str: "#fecdd3" },
+    "arctic-aurora-borealis": { bg: "#06101a", surface: "#0d1d2c", text: "#ecfeff", muted: "#6e8ca0", accent: "#2dd4bf", accent2: "#a78bfa", kw: "#a78bfa", fn: "#2dd4bf", str: "#5eead4" },
+    "sunset-miami-drive": { bg: "#14091d", surface: "#231130", text: "#fff7ed", muted: "#9d7bb0", accent: "#fb923c", accent2: "#ec4899", kw: "#ec4899", fn: "#fb923c", str: "#fdba74" },
   };
 
   const ASPECTS = {
@@ -103,6 +141,7 @@
 
   let activeVariant = "vscode-cinema";
   let activeTheme = "vscode-neon-tokyo";
+  let activeFx = "none";
   let activeAspect = "9:16";
   let demoTime = 7.2;
   let totalDur = 24.0;
@@ -128,6 +167,8 @@
   const prevVarBtn = document.getElementById("pg-prev-var");
   const nextVarBtn = document.getElementById("pg-next-var");
   const aspectSelect = document.getElementById("pg-aspect");
+  const selectTheme = document.getElementById("pg-theme-select");
+  const selectFx = document.getElementById("pg-fx-select");
   const swatchBar = document.getElementById("pg-swatches");
   const cmdEl = document.getElementById("pg-cmd");
   const copyCmdBtn = document.getElementById("pg-copy-cmd");
@@ -308,6 +349,69 @@
     c.textAlign = "left";
   }
 
+  function applyCanvasCameraFx(c, w, h, t, prog, pulse, energy) {
+    if (activeFx === "typing-zoom") {
+      const z = 1.06 + Math.sin(prog * Math.PI) * 0.24 + pulse * 0.03;
+      const px = (0.34 - prog * 0.68) * w * 0.14;
+      c.translate(w / 2 + px, h * 0.46);
+      c.scale(z, z);
+      c.translate(-w / 2, -h * 0.46);
+    } else if (activeFx === "keystroke-shake") {
+      const ch = Math.round(prog * 30);
+      const z = 1.08 + pulse * 0.08;
+      c.translate(w / 2 + Math.sin(ch * 3.7) * 5, h / 2 + Math.cos(ch * 5.1) * 4);
+      c.scale(z, z);
+      c.translate(-w / 2, -h / 2);
+    } else if (activeFx === "beat-punch") {
+      const z = 1.0 + Math.pow(pulse, 1.4) * 0.2;
+      c.translate(w / 2, h / 2);
+      c.rotate(Math.sin(t * 2.2) * pulse * 0.03);
+      c.scale(z, z);
+      c.translate(-w / 2, -h / 2);
+    } else if (activeFx === "gimbal-3d") {
+      const z = 0.96 + energy * 0.06;
+      c.translate(w / 2 + Math.cos(t * 1.1) * 14, h / 2 + Math.sin(t * 1.3) * 10);
+      c.rotate(Math.sin(t * 1.2) * 0.025);
+      c.scale(z, z);
+      c.translate(-w / 2, -h / 2);
+    }
+  }
+
+  function drawCanvasFrameOverlay(c, w, h, t, energy, th) {
+    if (activeFx === "rec-viewfinder") {
+      const m = 22, len = 26;
+      c.strokeStyle = "rgba(248,250,252,0.78)"; c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(m, m + len); c.lineTo(m, m); c.lineTo(m + len, m);
+      c.moveTo(w - m - len, m); c.lineTo(w - m, m); c.lineTo(w - m, m + len);
+      c.moveTo(m, h - m - len); c.lineTo(m, h - m); c.lineTo(m + len, h - m);
+      c.moveTo(w - m - len, h - m); c.lineTo(w - m, h - m); c.lineTo(w - m, h - m - len);
+      c.stroke();
+      c.fillStyle = Math.floor(t * 2) % 2 === 0 ? "#ef4444" : "rgba(239,68,68,0.35)";
+      c.beginPath(); c.arc(44, 46, 6, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#f8fafc"; c.font = '700 15px "JetBrains Mono", monospace';
+      c.fillText(`REC  ISO 800  ${(1.1 + energy * 0.8).toFixed(1)}x`, 58, 51);
+      c.textAlign = "right"; c.fillText(fmtTime(t), w - 36, 51); c.textAlign = "left";
+    } else if (activeFx === "iphone-frame") {
+      rr(c, 8, 8, w - 16, h - 16, 36);
+      c.strokeStyle = "rgba(255,255,255,0.28)"; c.lineWidth = 5; c.stroke();
+      rr(c, w / 2 - 96, 18, 192, 30, 15);
+      c.fillStyle = "#020617"; c.fill();
+      c.strokeStyle = "rgba(255,255,255,0.16)"; c.lineWidth = 1.5; c.stroke();
+      c.fillStyle = th.accent; c.beginPath(); c.arc(w / 2 - 74, 33, 4.5, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#e2e8f0"; c.font = '600 12px "JetBrains Mono", monospace';
+      c.fillText(`Lytune Audio · ${fmtTime(t)}`, w / 2 - 60, 37);
+      rr(c, w / 2 - 58, h - 24, 116, 4, 2);
+      c.fillStyle = "rgba(255,255,255,0.5)"; c.fill();
+    } else if (activeFx === "cinema-239") {
+      const matte = Math.round(h * 0.11);
+      c.fillStyle = "#000000"; c.fillRect(0, 0, w, matte); c.fillRect(0, h - matte, w, matte);
+      c.fillStyle = "#94a3b8"; c.font = '600 13px "JetBrains Mono", monospace';
+      c.fillText("2.39:1 ANAMORPHIC", 26, matte / 2 + 4);
+      c.textAlign = "right"; c.fillText(`${fmtTime(t)}:00`, w - 26, matte / 2 + 4); c.textAlign = "left";
+    }
+  }
+
   function drawStudioFrame(t) {
     const w = canvas.width;
     const h = canvas.height;
@@ -326,10 +430,20 @@
     const slug = makeSlug(title);
     const pad = Math.round(Math.min(w, h) * 0.055);
     const cw = w - pad * 2;
+    const heroSize = Math.round(Math.min(w, h) * 0.054);
 
-    // Background + subtle ambient glow + dust particles
     ctx.fillStyle = th.bg;
     ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    applyCanvasCameraFx(ctx, w, h, t, prog, pulse, energy);
+    drawVariantContent(t, w, h, th, lines, activeIdx, entry, prog, energy, pulse, title, artist, slug, pad, cw, heroSize);
+    ctx.restore();
+    drawCanvasFrameOverlay(ctx, w, h, t, energy, th);
+  }
+
+  function drawVariantContent(t, w, h, th, lines, activeIdx, entry, prog, energy, pulse, title, artist, slug, pad, cw, heroSize) {
+    // Background ambient glow + dust particles
     const g = ctx.createRadialGradient(w * 0.5, h * 0.42, 10, w * 0.5, h * 0.42, Math.max(w, h) * 0.7);
     g.addColorStop(0, `${th.accent}${Math.round((0.10 + pulse * 0.10) * 255).toString(16).padStart(2, "0")}`);
     g.addColorStop(0.55, `${th.accent2}0d`);
@@ -346,9 +460,7 @@
       ctx.fill();
     }
 
-    const heroSize = Math.round(Math.min(w, h) * 0.054);
-
-    // Specialized visual layouts across all 65 variants
+    // Specialized visual layouts across 90 variants
     if (activeVariant === "matrix-audio-equalizer") {
       drawTopBar(ctx, w, pad, `DSP // ${title.toUpperCase()}`, `133 BPM`, th);
       const topY = pad + 68;
@@ -744,6 +856,132 @@
       return;
     }
 
+    if (activeVariant === "macro-cursor-zoom-type" || activeVariant === "sublime-minimap-zoom") {
+      const z = 1.24 + Math.sin(prog * Math.PI) * 0.26 + pulse * 0.04;
+      const panX = (0.36 - prog * 0.72) * w * 0.14;
+      ctx.save();
+      ctx.translate(w / 2 + panX, h * 0.48);
+      ctx.scale(z, z);
+      ctx.translate(-w / 2, -h * 0.48);
+      const boxY = Math.round(h * 0.22), boxH = Math.round(h * 0.28);
+      rr(ctx, pad, boxY, cw, boxH, 16);
+      ctx.fillStyle = th.surface; ctx.fill();
+      ctx.strokeStyle = th.accent; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = th.muted; ctx.font = '600 14px "JetBrains Mono", monospace';
+      ctx.fillText(`${slug}.ts   ZOOM ${z.toFixed(2)}x`, pad + 18, boxY + 28);
+      const typed = entry.code.slice(0, Math.max(1, Math.round(entry.code.length * prog)));
+      ctx.fillStyle = th.fn; ctx.font = '700 20px "JetBrains Mono", monospace';
+      ctx.fillText(`${activeIdx + 1}  ${typed}▌`, pad + 18, boxY + boxH * 0.56, cw - 36);
+      if (activeVariant === "sublime-minimap-zoom") {
+        for (let i = 0; i < 8; i++) {
+          ctx.fillStyle = i === 3 ? th.accent : "rgba(255,255,255,0.22)";
+          ctx.fillRect(w - pad - 54, boxY + 42 + i * 16, 22 + ((i * 7) % 18), 5);
+        }
+      }
+      drawLyricCenter(ctx, w / 2, boxY + boxH + 110, cw - 20, entry.text, th, pulse, Math.round(heroSize * 0.9));
+      ctx.restore();
+      return;
+    }
+
+    if (activeVariant === "google-search-zoom" || activeVariant === "arc-browser-url-zoom" || activeVariant === "ai-slash-command-zoom") {
+      const z = 1.12 + Math.sin(prog * Math.PI) * 0.18;
+      const panX = (0.3 - prog * 0.6) * w * 0.10;
+      ctx.save();
+      ctx.translate(w / 2 + panX, h * 0.46);
+      ctx.scale(z, z);
+      ctx.translate(-w / 2, -h * 0.46);
+      const by = Math.round(h * 0.30);
+      rr(ctx, pad, by, cw, 68, 34);
+      ctx.fillStyle = th.surface; ctx.fill();
+      ctx.strokeStyle = th.accent; ctx.lineWidth = 2; ctx.stroke();
+      const prefix = activeVariant === "arc-browser-url-zoom" ? "⌘T  https://lytune.dev/" : activeVariant === "ai-slash-command-zoom" ? "/lyrics  " : "⌕  ";
+      const typed = entry.text.slice(0, Math.max(1, Math.round(entry.text.length * Math.min(1, prog * 1.15))));
+      ctx.fillStyle = th.text; ctx.font = '700 20px "Space Grotesk", sans-serif';
+      ctx.textBaseline = "middle";
+      ctx.fillText(`${prefix}${typed}|`, pad + 24, by + 34, cw - 48);
+      rr(ctx, pad, by + 84, cw, 128, 16);
+      ctx.fillStyle = th.surface; ctx.fill();
+      ctx.fillStyle = th.accent; ctx.font = '700 24px "Bricolage Grotesque", sans-serif';
+      ctx.fillText(entry.text, pad + 22, by + 132, cw - 44);
+      ctx.fillStyle = th.fn; ctx.font = '500 16px "JetBrains Mono", monospace';
+      ctx.fillText(entry.code, pad + 22, by + 178, cw - 44);
+      ctx.restore();
+      return;
+    }
+
+    if (activeVariant === "typewriter-carriage-zoom" || activeVariant === "instant-polaroid-frame") {
+      const carriageX = activeVariant === "typewriter-carriage-zoom" ? (0.28 - prog * 0.56) * 56 : 0;
+      ctx.save();
+      ctx.translate(w / 2 + carriageX, h / 2);
+      if (activeVariant === "instant-polaroid-frame") ctx.rotate(Math.sin(t * 1.4) * 0.04);
+      ctx.translate(-w / 2, -h / 2);
+      const ry = Math.round(h * 0.18), rh = Math.round(h * 0.64);
+      rr(ctx, pad, ry, cw, rh, 14);
+      ctx.fillStyle = "#f5efe6"; ctx.fill();
+      if (activeVariant === "instant-polaroid-frame") {
+        rr(ctx, pad + 20, ry + 20, cw - 40, Math.round(rh * 0.56), 8);
+        ctx.fillStyle = th.bg; ctx.fill();
+        drawLyricCenter(ctx, w / 2, ry + 20 + Math.round(rh * 0.28), cw - 70, entry.text, th, pulse, Math.round(heroSize * 0.85));
+        ctx.fillStyle = "#334155"; ctx.font = '700 16px "JetBrains Mono", monospace';
+        ctx.fillText(`${artist} · ${title}`, pad + 24, ry + rh - 96, cw - 48);
+        ctx.fillText(entry.code, pad + 24, ry + rh - 56, cw - 48);
+      } else {
+        const typed = entry.text.slice(0, Math.max(1, Math.round(entry.text.length * Math.min(1, prog * 1.1))));
+        ctx.fillStyle = "#1c1917"; ctx.font = `700 ${Math.round(heroSize * 0.85)}px "JetBrains Mono", monospace`;
+        wrapLines(ctx, `${typed}|`, cw - 48).slice(0, 3).forEach((ln, i) => ctx.fillText(ln, pad + 24, ry + 110 + i * 48, cw - 48));
+        ctx.fillStyle = "#57534e"; ctx.font = '500 16px "JetBrains Mono", monospace';
+        ctx.fillText(entry.code, pad + 24, ry + rh - 60, cw - 48);
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (activeVariant === "whatsapp-dark-chat" || activeVariant === "tiktok-live-stream" || activeVariant === "instagram-close-friends" || activeVariant === "discord-cyber-dm") {
+      drawTopBar(ctx, w, pad, activeVariant === "tiktok-live-stream" ? `@${slug}  ● LIVE` : activeVariant === "instagram-close-friends" ? "★ Close Friends" : `${artist} · online`, fmtTime(t), th);
+      const midY = Math.round(h * 0.42);
+      rr(ctx, pad + 12, midY - 70, cw - 24, 150, 22);
+      ctx.fillStyle = activeVariant === "whatsapp-dark-chat" ? "#005c4b" : th.surface; ctx.fill();
+      ctx.strokeStyle = activeVariant === "instagram-close-friends" ? "#22c55e" : th.accent; ctx.lineWidth = 2; ctx.stroke();
+      drawLyricCenter(ctx, w / 2, midY + 4, cw - 60, entry.text, th, pulse, Math.round(heroSize * 0.85));
+      if (activeVariant === "whatsapp-dark-chat") {
+        ctx.fillStyle = "#53bdeb"; ctx.font = '700 13px "JetBrains Mono", monospace'; ctx.textAlign = "right";
+        ctx.fillText(`${fmtTime(t)} ✓✓`, w - pad - 28, midY + 62); ctx.textAlign = "left";
+      }
+      drawCodeBar(ctx, pad, h - pad - 74, cw, 74, entry.code, prog, th);
+      return;
+    }
+
+    if (activeVariant === "capcut-3d-tilt-bounce" || activeVariant === "kinetic-crash-zoom" || activeVariant === "spotify-wrapped-poster" || activeVariant === "spatial-vision-glass" || activeVariant === "sniper-hud-reticle" || activeVariant === "handycam-rec-viewfinder") {
+      const z = 0.96 + Math.pow(pulse, 1.3) * 0.16;
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      if (activeVariant === "capcut-3d-tilt-bounce" || activeVariant === "spatial-vision-glass") ctx.rotate(Math.sin(t * 2.1) * 0.06);
+      ctx.scale(z, z);
+      ctx.translate(-w / 2, -h / 2);
+      drawTopBar(ctx, w, pad, activeVariant === "handycam-rec-viewfinder" ? "● REC  ZOOM 1.8x" : activeVariant === "sniper-hud-reticle" ? "LOCKED · 2.8x" : `${title.toUpperCase()}`, fmtTime(t), th);
+      rr(ctx, pad + 8, Math.round(h * 0.25), cw - 16, Math.round(h * 0.42), 24);
+      ctx.fillStyle = `${th.surface}dd`; ctx.fill();
+      ctx.strokeStyle = th.accent; ctx.lineWidth = 2.5; ctx.stroke();
+      drawLyricCenter(ctx, w / 2, Math.round(h * 0.46), cw - 52, entry.text, th, pulse, Math.round(heroSize * 0.98));
+      drawCodeBar(ctx, pad, h - pad - 74, cw, 74, entry.code, prog, th);
+      ctx.restore();
+      return;
+    }
+
+    if (activeVariant === "waveform-seekbar-zoom" || activeVariant === "cinema-pause-overlay" || activeVariant === "figma-infinite-canvas") {
+      drawTopBar(ctx, w, pad, activeVariant === "cinema-pause-overlay" ? "PAUSED · S01:E07" : activeVariant === "figma-infinite-canvas" ? "Artboard · 164%" : `WAVEFORM · ${title}`, fmtTime(t), th);
+      const midY = Math.round(h * 0.34);
+      for (let i = 0; i < 28; i++) {
+        const bh = 20 + Math.round((0.25 + energy * 0.45 + Math.abs(Math.sin(i * 0.55 + t * 5)) * 0.45) * 90);
+        const bx = pad + (i / 28) * cw;
+        ctx.fillStyle = (i / 28) <= clamp01(t / Math.max(1, totalDur)) ? th.accent : "rgba(255,255,255,0.2)";
+        ctx.fillRect(bx, midY - bh / 2, Math.max(4, cw / 36), bh);
+      }
+      drawLyricCenter(ctx, w / 2, Math.round(h * 0.60), cw - 20, entry.text, th, pulse, heroSize);
+      drawCodeBar(ctx, pad, h - pad - 74, cw, 74, entry.code, prog, th);
+      return;
+    }
+
     // Default adaptable studio blueprint for code-IDE / diff / terminal / pipeline / dashboard variants
     drawTopBar(ctx, w, pad, `${activeVariant} · ${slug}.ts`, `${fmtTime(t)} / ${fmtTime(totalDur)}`, th);
     const bodyY = pad + 68;
@@ -784,8 +1022,8 @@
 
   function renderStage() {
     drawStudioFrame(demoTime);
-    if (titleLabel) titleLabel.textContent = `${activeVariant} / ${activeTheme} (${activeAspect})`;
-    if (cmdEl) cmdEl.textContent = `python scripts/render_html_to_mp4.py --variant ${activeVariant} --theme ${activeTheme} --aspect ${activeAspect} --max-duration 30`;
+    if (titleLabel) titleLabel.textContent = `${activeVariant} / ${activeTheme} (${activeAspect})${activeFx !== "none" ? ` · fx:${activeFx}` : ""}`;
+    if (cmdEl) cmdEl.textContent = `python scripts/render_html_to_mp4.py --variant ${activeVariant} --theme ${activeTheme} --aspect ${activeAspect}${activeFx !== "none" ? ` --fx ${activeFx}` : ""} --max-duration 30`;
     if (scrubber) {
       scrubber.max = String(totalDur);
       scrubber.value = String(demoTime.toFixed(2));
@@ -932,7 +1170,7 @@
     }
   }
 
-  // Populate 70 variants dropdown & grid
+  // Populate 90 variants dropdown & grid
   const optFrag = document.createDocumentFragment();
   const tileFrag = document.createDocumentFragment();
   VARIANTS.forEach((v, idx) => {
@@ -991,8 +1229,15 @@
     });
   }
 
+  const themeOptFrag = document.createDocumentFragment();
   const swatchFrag = document.createDocumentFragment();
-  Object.entries(THEMES).forEach(([id, t]) => {
+  Object.entries(THEMES).forEach(([id, t], idx) => {
+    if (selectTheme) {
+      const opt = document.createElement("option");
+      opt.value = id;
+      opt.textContent = `${String(idx + 1).padStart(2, "0")}. ${id}`;
+      themeOptFrag.appendChild(opt);
+    }
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "swatch-dot" + (id === activeTheme ? " active" : "");
@@ -1002,16 +1247,34 @@
     btn.style.background = `linear-gradient(135deg, ${t.accent} 50%, ${t.accent2} 50%)`;
     swatchFrag.appendChild(btn);
   });
+  if (selectTheme) {
+    selectTheme.appendChild(themeOptFrag);
+    selectTheme.value = activeTheme;
+  }
   swatchBar.appendChild(swatchFrag);
+
+  function setTheme(tid) {
+    if (!THEMES[tid]) return;
+    activeTheme = tid;
+    if (selectTheme) selectTheme.value = tid;
+    swatchBar.querySelectorAll(".swatch-dot").forEach((d) => d.classList.toggle("active", d.dataset.theme === tid));
+    renderStage();
+  }
 
   swatchBar.addEventListener("click", (e) => {
     const btn = e.target.closest(".swatch-dot");
     if (!btn) return;
-    activeTheme = btn.dataset.theme;
-    swatchBar.querySelectorAll(".swatch-dot").forEach((d) => d.classList.remove("active"));
-    btn.classList.add("active");
-    renderStage();
+    setTheme(btn.dataset.theme);
   });
+  if (selectTheme) {
+    selectTheme.addEventListener("change", () => setTheme(selectTheme.value));
+  }
+  if (selectFx) {
+    selectFx.addEventListener("change", () => {
+      activeFx = selectFx.value || "none";
+      renderStage();
+    });
+  }
 
   selectVariant.addEventListener("change", () => setVariant(selectVariant.value));
 
@@ -1114,7 +1377,7 @@
 
   const snippets = {
     colab: `# 1. Open Google Colab (T4 GPU recommended):\nhttps://colab.research.google.com/github/josskixg/lytune/blob/main/lytune_colab.ipynb\n\n# 2. Run Step 1 to clone https://github.com/josskixg/lytune.git automatically\n# 3. Pick your song or upload an MP3, choose clip duration, variant, and theme, then render MP4`,
-    skill: `# Install globally as an Agent Skill\ngit clone https://github.com/josskixg/lytune.git ~/.agents/skills/lyric-code-studio\n\n# Or install inside a single project\ngit clone https://github.com/josskixg/lytune.git .agents/skills/lyric-code-studio`,
+    skill: `# Install & update via skills CLI or Git\nnpx skills add https://github.com/josskixg/lytune\n\n# Or manual clone + pull latest updates\ngit clone https://github.com/josskixg/lytune.git ~/.agents/skills/lyric-code-studio\ngit -C ~/.agents/skills/lyric-code-studio pull --ff-only origin main`,
     cli: `# Install dependencies\npip install numpy jsonschema playwright faster-whisper yt-dlp\nplaywright install chromium\n\n# Run a 30-second vocal-synced render\npython scripts/acquire_audio.py --query "Hindia - Evaluasi" --out ./work/media\npython scripts/parse_lrc.py --lrc ./work/media/lyrics.lrc --out ./work/lyrics_tokens.json\npython scripts/analyze_audio.py --audio ./work/media/audio.mp3 --lyrics ./work/lyrics_tokens.json --title "Evaluasi" --artist "Hindia" --clip-duration 30 --out ./work/song_manifest.json\npython scripts/sync_lyrics.py ./work/song_manifest.json --whisper-align --audio ./work/media/audio.mp3 --repace --audit\npython scripts/render_variants.py --studio-dir ./work/studio --manifest ./work/studio/song_manifest.json --audio ./work/media/audio.mp3 --out-dir ./work/variants_30s --fps 30 --max-duration 30`,
   };
 

@@ -6,16 +6,16 @@ Great lyric videos succeed or fail on **typography hierarchy**, **pacing**, and 
 
 ## Curated Font Pairings (Google Fonts)
 
-| Theme ID | Primary Lyric Font | Accent / Emphasis / HUD Font | Aesthetic Effect |
+| Theme ID (`assets/themes.json`) | Primary Monospace Font | Accent / Display Font | Aesthetic Effect |
 | :--- | :--- | :--- | :--- |
-| `code-terminal` | `JetBrains Mono` (500/700) | `Space Grotesk` (700) | Crisp developer IDE precision with bold modern hook contrast |
-| `cyberpunk-glitch` | `Syne` (700/800) | `Space Mono` (400/700) | Wide, futuristic display headlines paired with HUD telemetry |
-| `editorial-film` | `Instrument Serif` (400 italic) | `Inter` (400/600) | Poetic cinema subtitles with clean metadata captioning |
-| `liquid-glass` | `Plus Jakarta Sans` (700/800) | `DM Sans` (500) | Apple Music-inspired smooth geometric warmth |
-| `brutalist-zine` | `Oswald` (700) | `IBM Plex Mono` (500) | Tall, punchy poster typography with technical stamps |
-| `vaporwave-crt` | `Orbitron` (700/900) | `VT323` (400) | Retro-futuristic chrome arcade + phosphor terminal |
-| `minimal-swiss` | `Inter` (700/800) | `JetBrains Mono` (400) | Swiss International Style clarity and tight tracking |
-| `lofi-cassette` | `Fraunces` (600) | `Courier Prime` (400/700) | Warm, slightly nostalgic serif paired with typewriter labels |
+| `vscode-neon-tokyo` / `code-terminal` | `JetBrains Mono` (600) | `Space Grotesk` (700) | Crisp developer IDE precision with bold modern hook contrast |
+| `cyberpunk-glitch` / `crimson-velvet-noir` | `Space Mono` / `JetBrains Mono` | `Syne` (700) | Wide, futuristic display headlines paired with HUD telemetry |
+| `editorial-film` / `vscode-rose-pine` | `Courier Prime` / `JetBrains Mono` | `Instrument Serif` (italic) | Poetic cinema subtitles with clean metadata captioning |
+| `liquid-glass` / `spotify-emerald-stage` | `JetBrains Mono` (700) | `Plus Jakarta Sans` (700) | Apple Music / Spotify-inspired smooth geometric warmth |
+| `amber-crt-vintage` | `IBM Plex Mono` (700) | `Oswald` (700) | Tall, punchy retro BIOS & thermal receipt typography |
+| `vaporwave-crt` / `vscode-synthwave-84` | `Space Mono` / `JetBrains Mono` | `Orbitron` (700) | Retro-futuristic chrome arcade + phosphor terminal |
+| `vscode-github-dark` / `imessage-midnight-blue` | `JetBrains Mono` (600) | `Inter` (700) | Crisp iOS / GitHub UI clarity and tight tracking |
+| `lofi-cassette` / `vscode-everforest` | `Courier Prime` / `IBM Plex Mono` | `Fraunces` (600) | Warm, slightly nostalgic serif paired with typewriter labels |
 
 ---
 

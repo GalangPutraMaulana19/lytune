@@ -30,7 +30,8 @@
 - **Cause**: Long unbreakable words or excessive font size.
 - **Fix**: Lower font size in `styles.css` or break lines > 28 characters in `song_manifest.json` while preserving `words[]` timestamps.
 
-## 6. Running on Google Colab / Linux Root Containers
-- **Chromium Sandbox Error**: `render_html_to_mp4.py` automatically passes `--no-sandbox`, `--disable-setuid-sandbox`, and `--disable-dev-shm-usage` on Linux. Make sure you run `playwright install chromium && playwright install-deps chromium` once per Colab runtime.
-- **Slow CPU Whisper Sync**: Switch Colab runtime to **T4 GPU** (`Runtime → Change runtime type → T4 GPU`); `sync_lyrics.py --whisper-align` automatically detects CUDA and uses `float16`.
-- **Typing Feels Slow / Late Across Pauses**: Always run `python scripts/sync_lyrics.py song_manifest.json --repace --audit` so `speak_end` matches actual singing speed instead of stretching into instrumental gaps.
+## 6. Running on Google Colab / Linux Root Containers (GPU & UI)
+- **Chromium Sandbox & Vulkan GPU on T4/L4**: `render_html_to_mp4.py` automatically passes `--no-sandbox`, probes `channel="chromium"` (`chrome-for-testing`) with Vulkan + `VK_ICD_FILENAMES=/tmp/lytune_nvidia_icd.json` (`--chromium-gl auto`), and uses `h264_nvenc` (`--hwaccel auto`). Avoid installing `libnvidia-gl-*` via `apt-get` inside Colab containers (it can break `nvidia-smi`).
+- **Whisper CUDA & PyAV `metadata_errors`**: Switch Colab runtime to **T4 / L4 GPU**; `sync_lyrics.py --whisper-align` decodes audio via FFmpeg 16kHz PCM (`float32`), bypassing PyAV `metadata_errors`, and runs `faster-whisper` on CUDA `float16`.
+- **Slow Typing Across Pauses**: Always run `python scripts/sync_lyrics.py song_manifest.json --repace --audit` so `speak_end` matches actual singing speed instead of stretching into instrumental gaps.
+- **Gradio `413 File Too Large` on Upload or Temp Link**: `scripts/colab_ui.py` configures `max_file_size="2gb"` and streams Temp File Box uploads chunk-by-chunk with automatic **HTTP 413 -> Gofile (unlimited)** fallback; for very large MP3/WAV inputs (>50 MB), upload via Colab's left **Files (`📁`)** panel into `/content/audio` and pick **Sidebar (`/content`)**.

@@ -18,6 +18,9 @@ npx remotion studio
 
 # Render 9:16 Reels/TikTok MP4
 npx remotion render src/index.ts LyricReels out/video.mp4
+
+# Colab T4 / L4 GPU Render Flags (Vulkan raster + NVENC hardware encode)
+npx remotion render src/index.ts LyricReels out/video.mp4 --chrome-mode=chrome-for-testing --gl=vulkan --hardware-acceleration=if-possible --image-format=jpeg
 ```
 
 ---

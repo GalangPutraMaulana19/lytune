@@ -18,9 +18,14 @@ Lyric Code Studio separates **Audio Analysis**, **Art Direction**, and **Visual 
         ▼  scripts/analyze_audio.py
   song_manifest.json  (track + beats + energy_envelope + art_direction + lyrics)
         │
+        ▼  scripts/sync_lyrics.py (--repace / --whisper-align CUDA / --offset)
+  Calibrated Manifest
+        │
         ▼  scripts/validate_manifest.py
   Verified Manifest
-        ├──► HTML5 Studio (index.html + styles.css) ──► Playwright + FFmpeg ──► .mp4
+        ├──► HTML5 Studio (index.html + styles.css + ?fx=...) ──► Playwright (Vulkan/CDP) + FFmpeg (NVENC) ──► .mp4
+        ├──► Colab Gradio Studio (scripts/colab_ui.py) ──► Single MP4 or ALL (90 Variants -> ZIP)
+        ├──► GitHub Pages Browser Studio (docs/) ──► Canvas2D + WebAudio + MediaRecorder ──► PNG / MP4
         └──► Remotion Starter (Root.tsx + LyricVideo.tsx) ──► npx remotion render ──► .mp4
 ```
 
@@ -41,13 +46,15 @@ Lyric Code Studio separates **Audio Analysis**, **Art Direction**, and **Visual 
    - `sections`: Macro structure (`intro`, `verse`, `pre_chorus`, `chorus`, `bridge`, `outro`) so background intensity can escalate during choruses.
 
 3. **`art_direction`**:
-   - `theme`: One of the 8 preset IDs from `assets/themes.json`.
+   - `theme`: One of the **30** preset IDs from `assets/themes.json`.
+   - `variant`: One of the **90** layout variant IDs from `assets/variants.json` (`vscode-cinema`, `macro-cursor-zoom-type`, `iphone-imessage-typing`, etc.).
+   - `fx` *(optional)*: One of the **8** universal camera/frame FX modes (`none`, `typing-zoom`, `keystroke-shake`, `beat-punch`, `gimbal-3d`, `rec-viewfinder`, `iphone-frame`, `cinema-239`).
    - `mood`: Semantic mood tag (`hype_electronic`, `melancholic_warm`, `focused_groove`, etc.).
    - `aspect_ratio`: `"9:16"`, `"16:9"`, or `"1:1"`.
-   - `palette`: `bg`, `surface`, `text`, `accent`, `muted`, and optional `secondary_accent`.
+   - `palette`: `bg`, `surface`, `text`, `accent`, `muted`, `secondary_accent`, and `syntax`.
    - `typography`: `primary_font`, `accent_font`, `weight`, `letter_spacing`, `line_height`.
-   - `motion`: `curve`, `beat_pulse`, `particles`, `code_language` (when using `code-terminal`).
+   - `motion`: `curve`, `beat_pulse`, `particles`, `code_language` (`ts`, `py`, `rs`, `bash`).
 
 4. **`lyrics`**:
-   - Array of line objects with `start`, `end`, `text`, `is_instrumental`, `beat_snapped`, and `words[]`.
+   - Array of line objects with `index`, `start`, `end`, `speak_end`, `text`, `code_line`, optional `diff_old` & `diagnostic`, `is_instrumental`, `beat_snapped`, and `words[]`.
    - Each word object includes `text`, `start`, `end`, and `emphasis` (`true` triggers accent styling, italic/serif swap, or kinetic pop).

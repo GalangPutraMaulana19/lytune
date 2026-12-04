@@ -406,5 +406,617 @@
       "particles": "film_dust",
       "code_language": "py"
     }
+  },
+  "vscode-rose-pine": {
+    "theme": "vscode-rose-pine",
+    "default_variant": "notion-minimal-doc",
+    "palette": {
+      "bg": "#191724",
+      "surface": "#1f1d2e",
+      "text": "#e0def4",
+      "accent": "#ebbcba",
+      "secondary_accent": "#c4a7e7",
+      "muted": "#908caa",
+      "syntax": {
+        "kw": "#31748f",
+        "fn": "#ebbcba",
+        "id": "#f6c177",
+        "prop": "#9ccfd8",
+        "str": "#f6c177",
+        "num": "#eb6f92",
+        "cmt": "#6e6a86"
+      }
+    },
+    "typography": {
+      "primary_font": "JetBrains Mono",
+      "accent_font": "Instrument Serif",
+      "weight": 600,
+      "letter_spacing": "-0.01em",
+      "line_height": 1.48
+    },
+    "motion": {
+      "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "beat_pulse": 0.04,
+      "particles": "monitor_dust",
+      "code_language": "ts"
+    }
+  },
+  "vscode-kanagawa-wave": {
+    "theme": "vscode-kanagawa-wave",
+    "default_variant": "vim-neovim-zen",
+    "palette": {
+      "bg": "#16161d",
+      "surface": "#1f1f28",
+      "text": "#dcd7ba",
+      "accent": "#7e9cd8",
+      "secondary_accent": "#ffa066",
+      "muted": "#727169",
+      "syntax": {
+        "kw": "#957fb8",
+        "fn": "#7e9cd8",
+        "id": "#e6c384",
+        "prop": "#7fb4ca",
+        "str": "#98bb6c",
+        "num": "#d27e99",
+        "cmt": "#727169"
+      }
+    },
+    "typography": {
+      "primary_font": "IBM Plex Mono",
+      "accent_font": "Fraunces",
+      "weight": 600,
+      "letter_spacing": "-0.01em",
+      "line_height": 1.5
+    },
+    "motion": {
+      "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "beat_pulse": 0.04,
+      "particles": "film_dust",
+      "code_language": "rs"
+    }
+  },
+  "vscode-github-dark": {
+    "theme": "vscode-github-dark",
+    "default_variant": "github-pr-checks",
+    "palette": {
+      "bg": "#0d1117",
+      "surface": "#161b22",
+      "text": "#e6edf3",
+      "accent": "#58a6ff",
+      "secondary_accent": "#f78166",
+      "muted": "#8b949e",
+      "syntax": {
+        "kw": "#ff7b72",
+        "fn": "#d2a8ff",
+        "id": "#79c0ff",
+        "prop": "#79c0ff",
+        "str": "#a5d6ff",
+        "num": "#79c0ff",
+        "cmt": "#8b949e"
+      }
+    },
+    "typography": {
+      "primary_font": "JetBrains Mono",
+      "accent_font": "Inter",
+      "weight": 600,
+      "letter_spacing": "-0.02em",
+      "line_height": 1.48
+    },
+    "motion": {
+      "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "beat_pulse": 0.045,
+      "particles": "monitor_dust",
+      "code_language": "ts"
+    }
+  },
+  "vscode-one-dark-pro": {
+    "theme": "vscode-one-dark-pro",
+    "default_variant": "vscode-cinema",
+    "palette": {
+      "bg": "#1e222a",
+      "surface": "#282c34",
+      "text": "#dcdfe4",
+      "accent": "#61afef",
+      "secondary_accent": "#c678dd",
+      "muted": "#7f848e",
+      "syntax": {
+        "kw": "#c678dd",
+        "fn": "#61afef",
+        "id": "#e5c07b",
+        "prop": "#56b6c2",
+        "str": "#98c379",
+        "num": "#d19a66",
+        "cmt": "#7f848e"
+      }
+    },
+    "typography": {
+      "primary_font": "JetBrains Mono",
+      "accent_font": "Plus Jakarta Sans",
+      "weight": 600,
+      "letter_spacing": "-0.02em",
+      "line_height": 1.5
+    },
+    "motion": {
+      "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "beat_pulse": 0.045,
+      "particles": "monitor_dust",
+      "code_language": "ts"
+    }
+  },
+  "vscode-ayu-mirage": {
+    "theme": "vscode-ayu-mirage",
+    "default_variant": "cursor-ai-composer",
+    "palette": {
+      "bg": "#171b24",
+      "surface": "#1f2430",
+      "text": "#e6e1cf",
+      "accent": "#ffcc66",
+      "secondary_accent": "#73d0ff",
+      "muted": "#707a8c",
+      "syntax": {
+        "kw": "#ffa759",
+        "fn": "#ffd580",
+        "id": "#73d0ff",
+        "prop": "#95e6cb",
+        "str": "#bae67e",
+        "num": "#dfbfff",
+        "cmt": "#707a8c"
+      }
+    },
+    "typography": {
+      "primary_font": "JetBrains Mono",
+      "accent_font": "Space Grotesk",
+      "weight": 600,
+      "letter_spacing": "-0.02em",
+      "line_height": 1.48
+    },
+    "motion": {
+      "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "beat_pulse": 0.05,
+      "particles": "monitor_dust",
+      "code_language": "ts"
+    }
+  },
+  "vscode-solarized-osaka": {
+    "theme": "vscode-solarized-osaka",
+    "default_variant": "wireshark-packet-trace",
+    "palette": {
+      "bg": "#001419",
+      "surface": "#072731",
+      "text": "#eee8d5",
+      "accent": "#2aa198",
+      "secondary_accent": "#b58900",
+      "muted": "#657b83",
+      "syntax": {
+        "kw": "#859900",
+        "fn": "#268bd2",
+        "id": "#b58900",
+        "prop": "#2aa198",
+        "str": "#2aa198",
+        "num": "#d33682",
+        "cmt": "#657b83"
+      }
+    },
+    "typography": {
+      "primary_font": "Space Mono",
+      "accent_font": "DM Sans",
+      "weight": 600,
+      "letter_spacing": "-0.01em",
+      "line_height": 1.46
+    },
+    "motion": {
+      "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "beat_pulse": 0.045,
+      "particles": "monitor_dust",
+      "code_language": "py"
+    }
+  },
+  "vscode-everforest": {
+    "theme": "vscode-everforest",
+    "default_variant": "neofetch-system-card",
+    "palette": {
+      "bg": "#1e2326",
+      "surface": "#272e33",
+      "text": "#ebe4d1",
+      "accent": "#a7c080",
+      "secondary_accent": "#e69875",
+      "muted": "#859289",
+      "syntax": {
+        "kw": "#e67e80",
+        "fn": "#a7c080",
+        "id": "#dbbc7f",
+        "prop": "#7fbbb3",
+        "str": "#83c092",
+        "num": "#d699b6",
+        "cmt": "#859289"
+      }
+    },
+    "typography": {
+      "primary_font": "IBM Plex Mono",
+      "accent_font": "Fraunces",
+      "weight": 600,
+      "letter_spacing": "-0.01em",
+      "line_height": 1.5
+    },
+    "motion": {
+      "curve": "cubic-bezier(0.25, 1, 0.5, 1)",
+      "beat_pulse": 0.04,
+      "particles": "film_dust",
+      "code_language": "py"
+    }
+  },
+  "vscode-synthwave-84": {
+    "theme": "vscode-synthwave-84",
+    "default_variant": "matrix-audio-equalizer",
+    "palette": {
+      "bg": "#171529",
+      "surface": "#241b35",
+      "text": "#fff5f6",
+      "accent": "#ff7edb",
+      "secondary_accent": "#36f9f6",
+      "muted": "#848bbd",
+      "syntax": {
+        "kw": "#fede5d",
+        "fn": "#36f9f6",
+        "id": "#ff7edb",
+        "prop": "#72f1b8",
+        "str": "#ff8b39",
+        "num": "#f97e72",
+        "cmt": "#848bbd"
+      }
+    },
+    "typography": {
+      "primary_font": "JetBrains Mono",
+      "accent_font": "Orbitron",
+      "weight": 700,
+      "letter_spacing": "0.01em",
+      "line_height": 1.4
+    },
+    "motion": {
+      "curve": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "beat_pulse": 0.08,
+      "particles": "matrix_rain",
+      "code_language": "ts"
+    }
+  },
+  "vscode-vesper-amber": {
+    "theme": "vscode-vesper-amber",
+    "default_variant": "zen-typewriter-minimal",
+    "palette": {
+      "bg": "#101010",
+      "surface": "#181818",
+      "text": "#f5f5f5",
+      "accent": "#ffc799",
+      "secondary_accent": "#99ffe4",
+      "muted": "#7e7e7e",
+      "syntax": {
+        "kw": "#a0a0a0",
+        "fn": "#ffc799",
+        "id": "#ffffff",
+        "prop": "#99ffe4",
+        "str": "#99ffe4",
+        "num": "#ffc799",
+        "cmt": "#707070"
+      }
+    },
+    "typography": {
+      "primary_font": "JetBrains Mono",
+      "accent_font": "Space Grotesk",
+      "weight": 600,
+      "letter_spacing": "-0.02em",
+      "line_height": 1.48
+    },
+    "motion": {
+      "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "beat_pulse": 0.035,
+      "particles": "monitor_dust",
+      "code_language": "ts"
+    }
+  },
+  "spotify-emerald-stage": {
+    "theme": "spotify-emerald-stage",
+    "default_variant": "spotify-code-card",
+    "palette": {
+      "bg": "#080d0a",
+      "surface": "#121c16",
+      "text": "#f0fdf4",
+      "accent": "#1ed760",
+      "secondary_accent": "#38bdf8",
+      "muted": "#749180",
+      "syntax": {
+        "kw": "#1ed760",
+        "fn": "#4ade80",
+        "id": "#bbf7d0",
+        "prop": "#34d399",
+        "str": "#86efac",
+        "num": "#a7f3d0",
+        "cmt": "#648270"
+      }
+    },
+    "typography": {
+      "primary_font": "JetBrains Mono",
+      "accent_font": "Plus Jakarta Sans",
+      "weight": 700,
+      "letter_spacing": "-0.02em",
+      "line_height": 1.38
+    },
+    "motion": {
+      "curve": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      "beat_pulse": 0.06,
+      "particles": "liquid_blobs",
+      "code_language": "ts"
+    }
+  },
+  "imessage-midnight-blue": {
+    "theme": "imessage-midnight-blue",
+    "default_variant": "iphone-imessage-typing",
+    "palette": {
+      "bg": "#050811",
+      "surface": "#111827",
+      "text": "#f8fafc",
+      "accent": "#0a84ff",
+      "secondary_accent": "#5e5ce6",
+      "muted": "#8e8e93",
+      "syntax": {
+        "kw": "#5e5ce6",
+        "fn": "#0a84ff",
+        "id": "#64d2ff",
+        "prop": "#30d158",
+        "str": "#64d2ff",
+        "num": "#bf5af2",
+        "cmt": "#7c7c84"
+      }
+    },
+    "typography": {
+      "primary_font": "JetBrains Mono",
+      "accent_font": "Inter",
+      "weight": 700,
+      "letter_spacing": "-0.02em",
+      "line_height": 1.4
+    },
+    "motion": {
+      "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "beat_pulse": 0.055,
+      "particles": "liquid_blobs",
+      "code_language": "ts"
+    }
+  },
+  "matcha-latte-zen": {
+    "theme": "matcha-latte-zen",
+    "default_variant": "instagram-notes-lyric",
+    "palette": {
+      "bg": "#111713",
+      "surface": "#1b241e",
+      "text": "#edf5ee",
+      "accent": "#86efac",
+      "secondary_accent": "#fcd34d",
+      "muted": "#849a89",
+      "syntax": {
+        "kw": "#bef264",
+        "fn": "#86efac",
+        "id": "#fde68a",
+        "prop": "#6ee7b7",
+        "str": "#bbf7d0",
+        "num": "#fcd34d",
+        "cmt": "#738878"
+      }
+    },
+    "typography": {
+      "primary_font": "IBM Plex Mono",
+      "accent_font": "Instrument Serif",
+      "weight": 600,
+      "letter_spacing": "-0.01em",
+      "line_height": 1.45
+    },
+    "motion": {
+      "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "beat_pulse": 0.04,
+      "particles": "film_dust",
+      "code_language": "py"
+    }
+  },
+  "cherry-blossom-night": {
+    "theme": "cherry-blossom-night",
+    "default_variant": "apple-music-code-stage",
+    "palette": {
+      "bg": "#160c14",
+      "surface": "#241421",
+      "text": "#fdf2f8",
+      "accent": "#fb7185",
+      "secondary_accent": "#f9a8d4",
+      "muted": "#a67c94",
+      "syntax": {
+        "kw": "#fb7185",
+        "fn": "#f472b6",
+        "id": "#fbcfe8",
+        "prop": "#fda4af",
+        "str": "#fde047",
+        "num": "#c084fc",
+        "cmt": "#936b82"
+      }
+    },
+    "typography": {
+      "primary_font": "JetBrains Mono",
+      "accent_font": "Plus Jakarta Sans",
+      "weight": 700,
+      "letter_spacing": "-0.02em",
+      "line_height": 1.4
+    },
+    "motion": {
+      "curve": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      "beat_pulse": 0.055,
+      "particles": "liquid_blobs",
+      "code_language": "ts"
+    }
+  },
+  "matrix-phosphor-green": {
+    "theme": "matrix-phosphor-green",
+    "default_variant": "cyber-radar-sonar",
+    "palette": {
+      "bg": "#030904",
+      "surface": "#08150b",
+      "text": "#dcffe4",
+      "accent": "#22c55e",
+      "secondary_accent": "#84cc16",
+      "muted": "#4d7c59",
+      "syntax": {
+        "kw": "#4ade80",
+        "fn": "#22c55e",
+        "id": "#bef264",
+        "prop": "#86efac",
+        "str": "#bbf7d0",
+        "num": "#a3e635",
+        "cmt": "#4d7c59"
+      }
+    },
+    "typography": {
+      "primary_font": "VT323",
+      "accent_font": "Space Grotesk",
+      "weight": 700,
+      "letter_spacing": "0.01em",
+      "line_height": 1.4
+    },
+    "motion": {
+      "curve": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "beat_pulse": 0.085,
+      "particles": "matrix_rain",
+      "code_language": "bash"
+    }
+  },
+  "amber-crt-vintage": {
+    "theme": "amber-crt-vintage",
+    "default_variant": "retro-bios-boot",
+    "palette": {
+      "bg": "#120b02",
+      "surface": "#1f1405",
+      "text": "#fef3c7",
+      "accent": "#ffb000",
+      "secondary_accent": "#f97316",
+      "muted": "#9a7b3e",
+      "syntax": {
+        "kw": "#fb923c",
+        "fn": "#ffb000",
+        "id": "#fde68a",
+        "prop": "#f59e0b",
+        "str": "#fcd34d",
+        "num": "#fdba74",
+        "cmt": "#8c6d32"
+      }
+    },
+    "typography": {
+      "primary_font": "IBM Plex Mono",
+      "accent_font": "Oswald",
+      "weight": 700,
+      "letter_spacing": "0em",
+      "line_height": 1.4
+    },
+    "motion": {
+      "curve": "cubic-bezier(0.25, 1, 0.5, 1)",
+      "beat_pulse": 0.05,
+      "particles": "film_dust",
+      "code_language": "bash"
+    }
+  },
+  "crimson-velvet-noir": {
+    "theme": "crimson-velvet-noir",
+    "default_variant": "lyrics-karaoke-glow",
+    "palette": {
+      "bg": "#120608",
+      "surface": "#210c11",
+      "text": "#ffe4e6",
+      "accent": "#f43f5e",
+      "secondary_accent": "#fb923c",
+      "muted": "#9f7078",
+      "syntax": {
+        "kw": "#f43f5e",
+        "fn": "#fb7185",
+        "id": "#fda4af",
+        "prop": "#fb923c",
+        "str": "#fecdd3",
+        "num": "#facc15",
+        "cmt": "#885d65"
+      }
+    },
+    "typography": {
+      "primary_font": "JetBrains Mono",
+      "accent_font": "Syne",
+      "weight": 700,
+      "letter_spacing": "-0.02em",
+      "line_height": 1.38
+    },
+    "motion": {
+      "curve": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "beat_pulse": 0.075,
+      "particles": "liquid_blobs",
+      "code_language": "rs"
+    }
+  },
+  "arctic-aurora-borealis": {
+    "theme": "arctic-aurora-borealis",
+    "default_variant": "raytracing-wireframe-cube",
+    "palette": {
+      "bg": "#06101a",
+      "surface": "#0d1d2c",
+      "text": "#ecfeff",
+      "accent": "#2dd4bf",
+      "secondary_accent": "#a78bfa",
+      "muted": "#6e8ca0",
+      "syntax": {
+        "kw": "#a78bfa",
+        "fn": "#2dd4bf",
+        "id": "#67e8f9",
+        "prop": "#38bdf8",
+        "str": "#5eead4",
+        "num": "#c084fc",
+        "cmt": "#648296"
+      }
+    },
+    "typography": {
+      "primary_font": "JetBrains Mono",
+      "accent_font": "Space Grotesk",
+      "weight": 700,
+      "letter_spacing": "-0.02em",
+      "line_height": 1.42
+    },
+    "motion": {
+      "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "beat_pulse": 0.06,
+      "particles": "liquid_blobs",
+      "code_language": "ts"
+    }
+  },
+  "sunset-miami-drive": {
+    "theme": "sunset-miami-drive",
+    "default_variant": "vinyl-record-turntable",
+    "palette": {
+      "bg": "#14091d",
+      "surface": "#231130",
+      "text": "#fff7ed",
+      "accent": "#fb923c",
+      "secondary_accent": "#ec4899",
+      "muted": "#9d7bb0",
+      "syntax": {
+        "kw": "#ec4899",
+        "fn": "#fb923c",
+        "id": "#fde047",
+        "prop": "#f472b6",
+        "str": "#fdba74",
+        "num": "#c084fc",
+        "cmt": "#8b6a9e"
+      }
+    },
+    "typography": {
+      "primary_font": "Space Mono",
+      "accent_font": "Syne",
+      "weight": 700,
+      "letter_spacing": "-0.01em",
+      "line_height": 1.4
+    },
+    "motion": {
+      "curve": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "beat_pulse": 0.075,
+      "particles": "matrix_rain",
+      "code_language": "ts"
+    }
   }
 }

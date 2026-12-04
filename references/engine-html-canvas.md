@@ -1,15 +1,17 @@
-# HTML5 Studio & VS Code Cinema Engine
+# HTML5 Studio Multi-Variant Engine (90 Variants × 30 Themes × 8 FX)
 
-The default renderer in `assets/templates/html-studio/` provides two distinct visual modes driven by `song_manifest.json`:
+The renderer in `assets/templates/html-studio/` (`index.html` + `styles.css`) renders all **90 layout variants**, **30 color themes**, and **8 universal Camera & Frame FX overlays** from a single `song_manifest.json`:
 
-1. **VS Code Cinema Mode (`art_direction.theme === "code-terminal"`)**:
-   - Renders a full-bleed dark-room VS Code workspace (`1120x1320` virtual canvas) inside a 3D perspective camera rig (`.vscode-camera`).
-   - Types each `line.code_line` **character-by-character** in sync with the vocal window `(line.start -> line.end)`.
-   - Applies phosphor OLED neon syntax highlighting (`s-kw`, `s-fn`, `s-id`, `s-prop`, `s-str`, `s-cmt`), git diff gutter bars (`added` / `modified`), and inline VS Code diagnostic pills (`diagnostic: { type: "err" | "ok", word, message }`).
-   - Uses smooth gimbal interpolation (`camTargetFor()`) so the macro camera follows the typing cursor across 3D angles, then executes a full **zoom-out** during the final 2.6 seconds while the integrated terminal types `git add`, `git commit`, and `git push`.
-
-2. **Non-Code Kinetic Stage (`cyberpunk-glitch`, `editorial-film`, `liquid-glass`, etc.)**:
-   - Displays bold kinetic typography with beat-synced scale pulses and a live bottom Canvas audio spectrum.
+1. **URL & Manifest Overrides (`boot()`)**:
+   - `?variant=<id>` (any of 90 IDs in `assets/variants.json`), `?theme=<id>` (loaded dynamically from `themes.json`), and `?fx=<mode>` (`none`, `typing-zoom`, `keystroke-shake`, `beat-punch`, `gimbal-3d`, `rec-viewfinder`, `iphone-frame`, `cinema-239`).
+   - At `boot()`, inactive `.variant-host` nodes are pruned from the DOM (keeping only the active host) and Google Fonts load solely for the active theme's `primary_font` and `accent_font`.
+2. **Code-Cinema & Zoom-Typing Modes** (`vscode-cinema`, `git-diff-story`, `macro-cursor-zoom-type`, `google-search-zoom`, `typewriter-carriage-zoom`, `arc-browser-url-zoom`, `sublime-minimap-zoom`):
+   - Types `line.code_line` in sync with `(line.start -> line.speak_end)`, highlights syntax tokens (`s-kw`, `s-fn`, `s-id`, `s-prop`, `s-str`, `s-cmt`), and drives perspective 3D gimbal or horizontal cursor-tracking pan/zoom transforms.
+   - `vscode-cinema` pulls back for an outro zoom-out while typing `git add`, `git commit`, and `git push`.
+3. **Canvas, Viral Social & Universal Frame FX (`applyGlobalFx`)**:
+   - Canvas-driven variants (`raytracing-wireframe-cube`, `cyber-radar-sonar`, `matrix-audio-equalizer`, `shader-audio-orb`, `ascii-donut-terminal`) and viral social frames (`iphone-imessage-typing`, `whatsapp-dark-chat`, `tiktok-live-stream`, `capcut-3d-tilt-bounce`) compose cleanly under `#fx-frame-overlay` (`rec-viewfinder`, `iphone-frame`, `cinema-239`).
+4. **High-Throughput Colab & CLI Capture (`render_html_to_mp4.py`)**:
+   - Probes `channel="chromium"` (`chrome-for-testing`) Vulkan GPU rasterization on NVIDIA Linux/Colab before EGL/CPU fallback, spawns parallel shard workers (`--workers`), captures in-memory CDP JPEG frames (`--jpeg-quality 86`), and encodes via `h264_nvenc` or `libx264`.
 
 ---
 

@@ -8,23 +8,23 @@
 
 [![Live Site](https://img.shields.io/badge/GitHub%20Pages-Live%20Playground-38bdf8?style=flat-square&logo=github)](https://josskixg.github.io/lytune/)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/josskixg/lytune/blob/main/lytune_colab.ipynb)
-![Variants](https://img.shields.io/badge/Visual%20Variants-70-38bdf8?style=flat-square)
-![Themes](https://img.shields.io/badge/Color%20Themes-12-f472b6?style=flat-square)
-![Combos](https://img.shields.io/badge/Combinations-840-4ade80?style=flat-square)
+![Variants](https://img.shields.io/badge/Visual%20Variants-90-38bdf8?style=flat-square)
+![Themes](https://img.shields.io/badge/Color%20Themes-30-f472b6?style=flat-square)
+![Combos](https://img.shields.io/badge/Combinations-2700-4ade80?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-94a3b8?style=flat-square)
 
 </div>
 
 ---
 
-![Lytune 70 Visual Variants Showcase](./docs/variants_showcase.png)
+![Lytune 90 Visual Variants Showcase](./docs/variants_showcase.png)
 
 ---
 
 ## Kenapa Lytune?
 
 - **Dual Input Mode**: Masukkan file audio lokal (`.mp3`, `.m4a`, `.wav`, `.flac`) **atau** cukup beri judul lagu & artis, lalu pipeline otomatis mencari lirik tersinkronisasi (`.lrc`) via LRCLIB dan audio via `yt-dlp` (dengan fallback preview 30 detik iTunes).
-- **70 Varian Layout × 12 Tema Warna (840 Kombinasi)**: Dari **VS Code Cinema 3D Macro**, **Neovim Modal Zen**, **CI/CD Pipeline**, **iMessage Midnight Chat**, **Instagram Notes Bubble**, **Cursor AI Composer**, **TikTok Word-Pop Glow**, **Apple Notes Draft**, **3D Wireframe Cube**, **Vinyl Turntable**, **Radar Sonar**, hingga **LED Spectrum Analyzer**.
+- **90 Varian Layout × 30 Tema Warna × 8 Camera/Frame FX (`2,700` kombinasi dasar)**: Dari **VS Code Cinema 3D Macro**, **Macro Cursor-Follow Zoom Type**, **Google Search Zoom**, **Typewriter Carriage Pan**, **WhatsApp Dark Chat**, **CapCut 3D Tilt Bounce**, **TikTok LIVE**, **90s Handycam REC**, **IG Close Friends**, hingga **VisionOS Spatial Glass**.
 - **Engine & Pipeline Teroptimasi**:
   - **CDP Fast Frame Capture**: `render_html_to_mp4.py` memakai Chromium `Page.captureScreenshot` via CDP (`--preset fast`, `--crf 18`, `--jpeg-quality 92`) langsung ke FFmpeg `image2pipe`, plus opsi `--workers N` di `render_variants.py` untuk batch paralel.
   - **HTML5 Studio Ringan**: Memuat Google Fonts secara dinamis hanya untuk font tema aktif, memangkas 49 host DOM varian yang tidak dipakai saat `boot()`, memoize syntax highlighter, binary-search beat/lyric lookup, dan dirty-key DOM guard.
@@ -36,7 +36,7 @@
 
 ---
 
-## 70 Varian Layout Visual ([`assets/variants.json`](./assets/variants.json))
+## 90 Varian Layout Visual ([`assets/variants.json`](./assets/variants.json))
 
 | # | Variant ID | Gaya Visual | Cocok Untuk |
 | :-: | :--- | :--- | :--- |
@@ -110,11 +110,35 @@
 | 68 | `cursor-ai-composer` | Panel Cursor AI Composer (`Accept All`) dengan diff kode hijau & lirik | Dev Memes, Coding Beats |
 | 69 | `lyrics-karaoke-glow` | Tipografi TikTok word-by-word dengan sorotan pill neon & kode bar | TikTok, Phonk, EDM, Pop |
 | 70 | `iphone-notes-confession` | Draf Apple Notes `Today at 02:17 AM` dengan kursor & komentar kode | Acoustic, Ballad, Galau |
+| 71 | `macro-cursor-zoom-type` | Kamera zoom 1.48x & pan mengikuti kursor pengetikan huruf demi huruf | Viral Reels, TikTok, Synth Pop |
+| 72 | `google-search-zoom` | Search bar dengan efek zoom-pan mengetik lirik + saran autocomplete | TikTok, Dev Humor, Upbeat |
+| 73 | `typewriter-carriage-zoom` | Kertas mesin tik mekanik bergeser ke kiri mengikuti carriage ketikan | Acoustic, Ballad, Folk |
+| 74 | `whatsapp-dark-chat` | Chat WhatsApp gelap + status mengetik, waveform voice note, & centang biru | Galau, R&B, Viral Reels |
+| 75 | `capcut-3d-tilt-bounce` | Kartu kaca 3D berayun dalam perspektif + bounce zoom per ketukan beat | Phonk, EDM, Hyperpop |
+| 76 | `tiktok-live-stream` | Layar TikTok LIVE dengan counter penonton, chat bergulir, & hearts | TikTok, IG Reels, Pop |
+| 77 | `arc-browser-url-zoom` | Command bar browser `⌘T` zoom-pan mengetik slug URL di atas panggung lirik | Tech Reels, Synth Pop |
+| 78 | `handycam-rec-viewfinder` | Viewfinder camcorder `● REC`, bracket sudut, timecode, & zoom bar dinamis | Lo-Fi, City Pop, Nostalgia |
+| 79 | `instagram-close-friends` | IG Story progress bar, badge hijau `★ Close Friends`, & stiker lirik miring | IG Reels, R&B, Dream Pop |
+| 80 | `spotify-wrapped-poster` | Poster aura gradasi dengan tipografi bertumpuk tebal & badge `TOP 0.01%` | Pop, Year-End, TikTok |
+| 81 | `discord-cyber-dm` | DM Discord gelap + embed Rich Presence Spotify & typing indicator | Gaming, EDM, Phonk |
+| 82 | `sublime-minimap-zoom` | Viewport editor zoom mengikuti caret + minimap kode bergulir di kanan | Coding Beats, Synthwave |
+| 83 | `kinetic-crash-zoom` | Crash-zoom chorus berdentum sesuai beat + crop mark `RAW 60FPS` | Phonk, Trap, Hype |
+| 84 | `cinema-pause-overlay` | Frame pause streaming gelap `PAUSED • S01:E07` dengan subtitle kuning | Ballad, Editorial, Soundtrack |
+| 85 | `waveform-seekbar-zoom` | Waveform 32-bar menyala melewati playhead di atas lirik & kode | House, Rap, Electronic |
+| 86 | `sniper-hud-reticle` | Reticle lock-on taktis menyempit & zoom 2.8x mengunci setiap lirik baru | Phonk, Cyberpunk, Techno |
+| 87 | `figma-infinite-canvas` | Kanvas Figma bergrid titik dengan badge zoom `164%` menggeser artboard | UI Design, Indie Pop |
+| 88 | `ai-slash-command-zoom` | Zoom ke command chip `/lyrics` yang membuka output sparkle & kode live | AI Reels, Dev Memes |
+| 89 | `instant-polaroid-frame` | Frame instant-film berayun halus dengan jendela eksposur & stamp EXIF | Acoustic, Memories, Folk |
+| 90 | `spatial-vision-glass` | Jendela kaca spasial 3D mengambang di depan terminal kode buram | Dream Pop, Future Bass |
 
-## 12 Tema Warna ([`assets/themes.json`](./assets/themes.json))
+## 8 Camera & Frame FX Universal (`--fx`)
 
-- **Dev / IDE Palettes**: `vscode-neon-tokyo`, `vscode-catppuccin`, `vscode-dracula`, `vscode-gruvbox`, `vscode-nord-frost`, `vscode-monokai-pro`, `code-terminal`
-- **Artistic Mood Palettes**: `cyberpunk-glitch`, `editorial-film`, `liquid-glass`, `vaporwave-crt`, `lofi-cassette`
+Bisa digabung ke **semua 90 varian**: `none`, `typing-zoom` (kamera zoom & geser mengikuti ketikan), `keystroke-shake`, `beat-punch`, `gimbal-3d`, `rec-viewfinder` (overlay kamera REC), `iphone-frame` (bezel iPhone + Dynamic Island), dan `cinema-239` (bingkai letterbox 2.39:1).
+
+## 30 Tema Warna ([`assets/themes.json`](./assets/themes.json))
+
+- **Dev / IDE Palettes (16)**: `vscode-neon-tokyo`, `vscode-catppuccin`, `vscode-dracula`, `vscode-gruvbox`, `vscode-nord-frost`, `vscode-monokai-pro`, `code-terminal`, `vscode-rose-pine`, `vscode-kanagawa-wave`, `vscode-github-dark`, `vscode-one-dark-pro`, `vscode-ayu-mirage`, `vscode-solarized-osaka`, `vscode-everforest`, `vscode-synthwave-84`, `vscode-vesper-amber`
+- **Viral Social, Retro CRT & Cinematic Mood Palettes (14)**: `cyberpunk-glitch`, `editorial-film`, `liquid-glass`, `vaporwave-crt`, `lofi-cassette`, `spotify-emerald-stage`, `imessage-midnight-blue`, `matcha-latte-zen`, `cherry-blossom-night`, `matrix-phosphor-green`, `amber-crt-vintage`, `crimson-velvet-noir`, `arctic-aurora-borealis`, `sunset-miami-drive`
 
 ---
 
@@ -125,13 +149,14 @@ Klik tombol di bawah, pilih **Runtime → T4 GPU**, isi judul lagu / upload MP3,
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/josskixg/lytune/blob/main/lytune_colab.ipynb)
 
-### Opsi 2: Pasang Sebagai Agent Skill (Antigravity / Claude Code / Opencode)
+### Opsi 2: Pasang & Update Sebagai Agent Skill (Antigravity / Claude Code / Opencode)
 ```bash
-# Global skill
+# Install global atau via skills CLI
 git clone https://github.com/josskixg/lytune.git ~/.agents/skills/lyric-code-studio
+# atau: npx skills add https://github.com/josskixg/lytune
 
-# Atau project-level
-git clone https://github.com/josskixg/lytune.git .agents/skills/lyric-code-studio
+# Update ke versi terbaru saat repo bertambah varian/tema/FX:
+git -C ~/.agents/skills/lyric-code-studio pull --ff-only origin main
 ```
 
 ### Opsi 3: Jalankan Lokal via CLI
@@ -191,18 +216,18 @@ lytune/
 ├── README.md                         # Dokumentasi & visual showcase
 ├── lytune_colab.ipynb                # Notebook Google Colab (auto-clone repo)
 ├── docs/
-│   └── variants_showcase.png         # Grid preview 70 varian visual
+│   └── variants_showcase.png         # Grid preview 90 varian visual
 ├── scripts/
 │   ├── acquire_audio.py              # Input MP3 lokal / auto-search LRCLIB + yt-dlp/iTunes
 │   ├── parse_lrc.py                  # Parser LRC ke token kata & speak_end vokal
 │   ├── analyze_audio.py              # Analisis BPM/energi + O(N) 30s peak window
 │   ├── sync_lyrics.py                # Audit, offset/anchor, repace & Whisper GPU align
-│   ├── validate_manifest.py          # Validasi JSON Schema & kontras warna
+│   ├── validate_manifest.py          # Validasi JSON Schema, kontras, & --sync-skill-md / --check-catalogs
 │   ├── render_html_to_mp4.py         # CDP fast Playwright (Vulkan/EGL + multi-worker) + FFmpeg NVENC/libx264
-│   └── render_variants.py            # Parallel batch compiler 70 varian 30 detik
+│   └── render_variants.py            # Parallel batch compiler 90 varian 30 detik
 ├── assets/
-│   ├── variants.json                 # Katalog 70 varian layout visual
-│   ├── themes.json                   # Katalog 12 tema warna & syntax palette
+│   ├── variants.json                 # Katalog 90 varian layout visual
+│   ├── themes.json                   # Katalog 30 tema warna & syntax palette
 │   ├── manifest.schema.json          # JSON Schema resmi song_manifest.json
 │   └── templates/
 │       ├── html-studio/              # Multi-variant HTML5/CSS/Canvas studio engine

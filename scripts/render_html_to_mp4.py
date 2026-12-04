@@ -99,39 +99,59 @@ def resolve_worker_count(requested: int, total_frames: int) -> int:
     return max(2, min(4, cpus))
 
 
-def select_chromium_launch_args(playwright_obj: Any, gl_pref: str = "auto") -> tuple[list[str], str]:
+def _launch_chromium(playwright_obj: Any, launch_args: list[str], channel: str = "") -> Any:
+    """Launch Chromium preferring exact channel (e.g. 'chromium' full binary) with safe fallbacks."""
+    trials = [channel] if channel else ["", "chromium", "chrome"]
+    last_err: Exception | None = None
+    for ch in trials:
+        try:
+            kwargs: dict[str, Any] = {"headless": True, "args": launch_args}
+            if ch:
+                kwargs["channel"] = ch
+            return playwright_obj.chromium.launch(**kwargs)
+        except Exception as exc:
+            last_err = exc
+    raise last_err if last_err is not None else RuntimeError("Failed to launch Chromium.")
+
+
+def select_chromium_launch_args(playwright_obj: Any, gl_pref: str = "auto") -> tuple[list[str], str, str]:
     """Probe headless Chromium GPU Vulkan/EGL rasterization on Linux NVIDIA hosts with safe CPU fallback."""
     base_args: list[str] = []
     if sys.platform != "win32":
         base_args = ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"]
 
     if gl_pref == "cpu" or sys.platform == "win32" or not shutil.which("nvidia-smi"):
-        return base_args, "cpu-raster"
+        return base_args, "cpu-raster", ""
 
-    if sys.platform.startswith("linux") and "VK_ICD_FILENAMES" not in os.environ:
-        try:
-            colab_lib = Path("/usr/lib64-nvidia/libGLX_nvidia.so.0")
-            if (
-                colab_lib.exists()
-                and not Path("/usr/share/vulkan/icd.d/nvidia_icd.json").exists()
-                and not Path("/etc/vulkan/icd.d/nvidia_icd.json").exists()
-            ):
-                icd_path = Path("/tmp/lytune_nvidia_icd.json")
-                icd_path.write_text(
-                    json.dumps(
-                        {
-                            "file_format_version": "1.0.0",
-                            "ICD": {
-                                "library_path": str(colab_lib),
-                                "api_version": "1.3",
-                            },
-                        }
-                    ),
-                    encoding="utf-8",
-                )
-                os.environ["VK_ICD_FILENAMES"] = str(icd_path)
-        except Exception:
-            pass
+    if sys.platform.startswith("linux"):
+        if Path("/usr/lib64-nvidia").exists():
+            ld_cur = os.environ.get("LD_LIBRARY_PATH", "")
+            if "/usr/lib64-nvidia" not in ld_cur.split(":"):
+                os.environ["LD_LIBRARY_PATH"] = f"/usr/lib64-nvidia:{ld_cur}" if ld_cur else "/usr/lib64-nvidia"
+        if "VK_ICD_FILENAMES" not in os.environ:
+            try:
+                colab_lib = Path("/usr/lib64-nvidia/libGLX_nvidia.so.0")
+                if (
+                    colab_lib.exists()
+                    and not Path("/usr/share/vulkan/icd.d/nvidia_icd.json").exists()
+                    and not Path("/etc/vulkan/icd.d/nvidia_icd.json").exists()
+                ):
+                    icd_path = Path("/tmp/lytune_nvidia_icd.json")
+                    icd_path.write_text(
+                        json.dumps(
+                            {
+                                "file_format_version": "1.0.0",
+                                "ICD": {
+                                    "library_path": str(colab_lib),
+                                    "api_version": "1.3",
+                                },
+                            }
+                        ),
+                        encoding="utf-8",
+                    )
+                    os.environ["VK_ICD_FILENAMES"] = str(icd_path)
+            except Exception:
+                pass
 
     vulkan_cands = [
         ("gpu-vulkan", ["--use-gl=angle", "--use-angle=vulkan", "--enable-features=Vulkan", "--enable-webgl", "--enable-gpu-rasterization", "--ignore-gpu-blocklist"]),
@@ -150,34 +170,36 @@ def select_chromium_launch_args(playwright_obj: Any, gl_pref: str = "auto") -> t
 
     for tag, cand in gpu_candidates:
         probe_args = base_args + cand
-        browser = None
-        try:
-            browser = playwright_obj.chromium.launch(headless=True, args=probe_args)
-            page = browser.new_page(viewport={"width": 128, "height": 128})
-            page.set_content("<canvas id='c' width='64' height='64'></canvas>")
-            renderer = page.evaluate(
-                """() => {
-                    const c = document.getElementById('c');
-                    const gl = c.getContext('webgl2') || c.getContext('webgl');
-                    if (!gl) return '';
-                    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
-                    return dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : String(gl.getParameter(gl.RENDERER) || '');
-                }"""
-            )
-            shot = page.screenshot(type="jpeg", quality=60)
-            browser.close()
+        for ch in ("chromium", ""):
             browser = None
-            low = (renderer or "").lower()
-            is_sw = any(k in low for k in ("swiftshader", "llvmpipe", "softpipe", "microsoft basic"))
-            if renderer and not is_sw and len(shot) > 100:
-                return probe_args, f"{tag} ({renderer[:42]})"
-        except Exception:
-            if browser is not None:
-                try:
-                    browser.close()
-                except Exception:
-                    pass
-    return base_args, "cpu-raster"
+            try:
+                browser = _launch_chromium(playwright_obj, probe_args, channel=ch)
+                page = browser.new_page(viewport={"width": 128, "height": 128})
+                page.set_content("<canvas id='c' width='64' height='64'></canvas>")
+                renderer = page.evaluate(
+                    """() => {
+                        const c = document.getElementById('c');
+                        const gl = c.getContext('webgl2') || c.getContext('webgl');
+                        if (!gl) return '';
+                        const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+                        return dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : String(gl.getParameter(gl.RENDERER) || '');
+                    }"""
+                )
+                shot = page.screenshot(type="jpeg", quality=60)
+                browser.close()
+                browser = None
+                low = (renderer or "").lower()
+                is_sw = any(k in low for k in ("swiftshader", "llvmpipe", "softpipe", "microsoft basic"))
+                if renderer and not is_sw and len(shot) > 100:
+                    ch_lbl = f" [{ch or 'headless-shell'}]"
+                    return probe_args, f"{tag} ({renderer[:42]}){ch_lbl}", ch
+            except Exception:
+                if browser is not None:
+                    try:
+                        browser.close()
+                    except Exception:
+                        pass
+    return base_args, "cpu-raster", ""
 
 
 def _render_frame_slice(
@@ -194,9 +216,10 @@ def _render_frame_slice(
     jpeg_quality: int,
     no_cdp: bool,
     progress_cb: Any = None,
+    chrome_channel: str = "",
 ) -> None:
     """Render frames [start_frame, end_frame) in a single Chromium instance piped to FFmpeg."""
-    browser = playwright_obj.chromium.launch(headless=True, args=launch_args)
+    browser = _launch_chromium(playwright_obj, launch_args, channel=chrome_channel)
     try:
         page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
         page.goto(url, wait_until="domcontentloaded")
@@ -257,6 +280,7 @@ def main() -> int:
     parser.add_argument("--hwaccel", type=str, default="auto", choices=["auto", "nvenc", "cpu"], help="H.264 encoder backend (default: auto).")
     parser.add_argument("--jpeg-quality", type=int, default=86, help="JPEG capture quality 1-100 (default: 86).")
     parser.add_argument("--chromium-gl", type=str, default="auto", choices=["auto", "vulkan", "egl", "cpu"], help="Chromium GPU raster backend probe (default: auto).")
+    parser.add_argument("--fx", type=str, default="none", choices=["none", "typing-zoom", "keystroke-shake", "beat-punch", "gimbal-3d", "rec-viewfinder", "iphone-frame", "cinema-239"], help="Universal camera zoom/motion or frame overlay FX.")
     parser.add_argument("--no-cdp", action="store_true", help="Disable Chromium CDP fast capture and use Playwright screenshot().")
     parser.add_argument("--keyframes-only", action="store_true", help="Only capture 5 representative PNG keyframes for QA.")
     parser.add_argument("--lossless-png", action="store_true", help="Use temp PNG files instead of fast in-memory JPEG pipe.")
@@ -267,6 +291,7 @@ def main() -> int:
     parser.add_argument("--shard-out", type=Path, default=None, help=argparse.SUPPRESS)
     parser.add_argument("--shard-clip-start", type=float, default=0.0, help=argparse.SUPPRESS)
     parser.add_argument("--chrome-args-json", type=str, default="", help=argparse.SUPPRESS)
+    parser.add_argument("--chrome-channel", type=str, default="", help=argparse.SUPPRESS)
     args = parser.parse_args()
 
     try:
@@ -297,6 +322,7 @@ def main() -> int:
                 args.jpeg_quality,
                 args.no_cdp,
                 progress_cb=lambda n: print(f"[tick] {n}", flush=True),
+                chrome_channel=args.chrome_channel,
             )
         return 0
 
@@ -323,15 +349,17 @@ def main() -> int:
         q.append(f"variant={args.variant}")
     if args.theme:
         q.append(f"theme={args.theme}")
+    if args.fx and args.fx != "none":
+        q.append(f"fx={args.fx}")
     url = f"http://127.0.0.1:{port}/index.html?{'&'.join(q)}"
 
     try:
         t_start = time.perf_counter()
         with sync_playwright() as p:
-            launch_args, chrome_mode = select_chromium_launch_args(p, args.chromium_gl)
+            launch_args, chrome_mode, chrome_channel = select_chromium_launch_args(p, args.chromium_gl)
 
             if args.keyframes_only:
-                browser = p.chromium.launch(headless=True, args=launch_args)
+                browser = _launch_chromium(p, launch_args, channel=chrome_channel)
                 page = browser.new_page(viewport={"width": args.width, "height": args.height}, device_scale_factor=1)
                 page.goto(url, wait_until="domcontentloaded")
                 page.wait_for_function("() => window.__LYRIC_STUDIO__ && window.__LYRIC_STUDIO__.ready === true")
@@ -361,7 +389,7 @@ def main() -> int:
             print(f"[encoder] {vcodec_label} | {total_frames} frames @ {args.width}x{args.height} {args.fps}fps", flush=True)
 
             if args.lossless_png:
-                browser = p.chromium.launch(headless=True, args=launch_args)
+                browser = _launch_chromium(p, launch_args, channel=chrome_channel)
                 page = browser.new_page(viewport={"width": args.width, "height": args.height}, device_scale_factor=1)
                 page.goto(url, wait_until="domcontentloaded")
                 page.wait_for_function("() => window.__LYRIC_STUDIO__ && window.__LYRIC_STUDIO__.ready === true")
@@ -417,6 +445,7 @@ def main() -> int:
                     args.jpeg_quality,
                     args.no_cdp,
                     progress_cb=_single_tick,
+                    chrome_channel=chrome_channel,
                 )
             else:
                 with tempfile.TemporaryDirectory(prefix="lytune_shards_") as shard_dir:
@@ -448,6 +477,7 @@ def main() -> int:
                             "--shard-end", str(s1),
                             "--shard-out", str(s_out),
                             "--chrome-args-json", chrome_json,
+                            "--chrome-channel", chrome_channel,
                         ]
                         if args.no_cdp:
                             w_cmd.append("--no-cdp")

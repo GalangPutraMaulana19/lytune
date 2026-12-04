@@ -348,5 +348,105 @@
     "name": "Apple Notes Late-Night Draft",
     "description": "Minimalist dark iOS Notes editor stamped Today at 02:17 AM typing raw midnight confessions with blinking yellow cursor and code comment strip.",
     "best_for": ["acoustic", "ballad", "sad vibes", "folk", "storytelling"]
+  },
+  "macro-cursor-zoom-type": {
+    "name": "Viral Cursor-Follow Zoom Type",
+    "description": "Macro 3D camera zooming 1.48x and panning left-to-right tracking every typed character and neon block caret before pulling back cleanly.",
+    "best_for": ["viral reels", "TikTok", "indie pop", "coding beats", "synth pop"]
+  },
+  "google-search-zoom": {
+    "name": "Search Bar Autocomplete Zoom",
+    "description": "Close-up panning across a glowing search bar typing out each lyric with live autocomplete suggestion chips and code query.",
+    "best_for": ["TikTok", "dev humor", "pop", "upbeat", "viral edits"]
+  },
+  "typewriter-carriage-zoom": {
+    "name": "Paper Typewriter Carriage Pan",
+    "description": "Warm editorial paper sheet gliding horizontally like a vintage mechanical typewriter carriage with ink-stamp bounce and monospace footnote.",
+    "best_for": ["acoustic", "folk", "ballad", "storytelling", "indie"]
+  },
+  "whatsapp-dark-chat": {
+    "name": "WhatsApp Dark Chat & Voice Note",
+    "description": "Dark WhatsApp conversation with mengetik indicator, beat-reactive voice-note waveform pill, outgoing green bubble with blue ticks, and code bar.",
+    "best_for": ["galau", "R&B", "viral reels", "Indonesian pop", "late-night"]
+  },
+  "capcut-3d-tilt-bounce": {
+    "name": "Viral 3D Perspective Tilt-Bounce",
+    "description": "Floating glossy 3D lyric card swinging through perspective rotateX/rotateY angles with beat-synced zoom punch and layered glow.",
+    "best_for": ["phonk", "EDM", "TikTok edits", "chorus hooks", "hyperpop"]
+  },
+  "tiktok-live-stream": {
+    "name": "TikTok LIVE Comment & Hearts",
+    "description": "Vertical LIVE stream frame with viewer counter pill, scrolling translucent comments, zoomed pinned lyric box, and floating hearts.",
+    "best_for": ["TikTok", "IG Reels", "pop", "EDM", "live vibes"]
+  },
+  "arc-browser-url-zoom": {
+    "name": "Browser Command URL Zoom",
+    "description": "Floating browser command bar zooming in and panning across https://lytune.dev/ slugs as lyrics type above a glass stage card.",
+    "best_for": ["tech reels", "synth pop", "indie", "UI showcase"]
+  },
+  "handycam-rec-viewfinder": {
+    "name": "90s Camcorder REC Zoom Frame",
+    "description": "Retro optical viewfinder with corner focus brackets, blinking red REC dot, battery HUD, dynamic 1.0x-2.4x zoom slider, and lyric subtitle.",
+    "best_for": ["lo-fi", "city pop", "nostalgia", "vaporwave", "indie rock"]
+  },
+  "instagram-close-friends": {
+    "name": "IG Story Close-Friends Sticker",
+    "description": "Multi-segment IG Story progress bars, green Close Friends star badge, tilted frosted lyric sticker with word-pop, and code reply bar.",
+    "best_for": ["IG Reels", "R&B", "indie pop", "dream pop", "galau"]
+  },
+  "spotify-wrapped-poster": {
+    "name": "Wrapped Aura Kinetic Poster",
+    "description": "Vibrant dual-gradient aura orb backdrop with stacked bold poster typography, TOP 0.01% TRACK badge, and monospace code receipt strip.",
+    "best_for": ["pop", "dance", "year-end", "TikTok", "upbeat"]
+  },
+  "discord-cyber-dm": {
+    "name": "Discord Dark DM & Rich Presence",
+    "description": "Dark Discord channel pairing a live Listening to Track Rich Presence embed card with typing indicator and syntax-highlighted code block.",
+    "best_for": ["gaming", "dev memes", "EDM", "phonk", "lo-fi"]
+  },
+  "sublime-minimap-zoom": {
+    "name": "IDE Minimap & Caret Tracking",
+    "description": "Close-up zoomed editor panning smoothly with the glowing caret alongside a live scrolling code minimap rail on the right.",
+    "best_for": ["coding beats", "synthwave", "lo-fi", "ambient"]
+  },
+  "kinetic-crash-zoom": {
+    "name": "Beat-Sync Strobe Crash-Zoom",
+    "description": "High-impact chorus frame with rhythmic focal-length zoom punches, RAW 60FPS corner crop marks, and slammed bold lyric typography.",
+    "best_for": ["phonk", "trap", "EDM", "rock chorus", "hype"]
+  },
+  "cinema-pause-overlay": {
+    "name": "Streaming Pause HUD Frame",
+    "description": "Darkened cinematic streaming pause overlay with S01:E07 title badge, warm yellow italic film subtitle, red scrub bar, and code line.",
+    "best_for": ["ballad", "editorial", "sad vibes", "soundtrack", "indie"]
+  },
+  "waveform-seekbar-zoom": {
+    "name": "Audio Waveform Playhead Zoom",
+    "description": "Dense 36-bar interactive audio waveform lighting up cleanly across a center playhead above bold synced lyrics and live code.",
+    "best_for": ["house", "electronic", "rap", "hip-hop", "pop"]
+  },
+  "sniper-hud-reticle": {
+    "name": "Tactical Lock-On Zoom Frame",
+    "description": "Contracting tactical reticle brackets locking and zooming onto each new lyric line with live ZOOM 2.8x telemetry and coordinates.",
+    "best_for": ["phonk", "cyberpunk", "techno", "trap", "gaming"]
+  },
+  "figma-infinite-canvas": {
+    "name": "Infinite Canvas Pan & Zoom",
+    "description": "Dotted design canvas with 164% zoom badge smoothly panning onto an active selection artboard frame paired with JSX lyric code.",
+    "best_for": ["UI design", "dream pop", "indie pop", "modern reels"]
+  },
+  "ai-slash-command-zoom": {
+    "name": "Slash-Command /lyrics Zoom",
+    "description": "Dark editor zooming closely onto a typed /lyrics slash command chip expanding an AI sparkle output card and syntax-highlighted code.",
+    "best_for": ["AI reels", "dev memes", "tech", "upbeat pop"]
+  },
+  "instant-polaroid-frame": {
+    "name": "35mm Instant Film Frame",
+    "description": "Softly swaying instant-film frame featuring a developing gradient exposure window, bold handwritten-style lyric caption, and EXIF code stamp.",
+    "best_for": ["nostalgia", "acoustic", "indie folk", "ballad", "memories"]
+  },
+  "spatial-vision-glass": {
+    "name": "VisionOS Spatial Glass Stage",
+    "description": "Frosted spatial glass window floating in 3D perspective above a glowing bottom grabber bar and angled background code terminal.",
+    "best_for": ["dream pop", "future bass", "electronic", "aesthetic tech"]
   }
 }

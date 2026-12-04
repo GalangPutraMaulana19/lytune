@@ -6,16 +6,16 @@ Never pick visuals arbitrarily. Use the track's acoustic signature (`bpm`, `ener
 
 ## Master Selection Table
 
-| Song Vibe / Genre | BPM Range | Energy | Theme ID | Visual Grammar & Shader FX | Motion Physics |
+| Song Vibe / Genre | BPM Range | Energy | Theme ID (`assets/themes.json`) | Recommended Variants + `--fx` | Motion Physics |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Lo-Fi Coding / Synth Pop / Indie Tech** | 85–122 | Medium (0.30–0.55) | `code-terminal` | IDE editor window, syntax-highlighted lyrics as code statements, blinking cursor, live audio spectrum bar in footer | Crisp typewriter + beat-synced line-number pulse |
-| **EDM / Phonk / Hyperpop / Trap** | 120–170+ | High (>0.55) | `cyberpunk-glitch` | Dark obsidian void, neon cyan/magenta chromatic aberration on kick, scanlines, radial shockwaves | Aggressive exponential snap (`ease-out-expo`), high beat scale (`+12%`) |
-| **Galau / Acoustic / Indie Folk / Ballad** | 60–95 | Low (<0.35) | `editorial-film` | Warm charcoal/cream paper, subtle 35mm film grain, soft radial vignette, minimal progress hairline | Gentle drift (`cubic-bezier(0.22, 1, 0.36, 1)`), slow opacity crossfade |
-| **R&B / Dream Pop / Modern Pop** | 85–118 | Medium | `liquid-glass` | Slow-morphing dual/tri-color mesh gradient, frosted glass lyric pills, soft ambient bloom | Elastic spring highlighting on active word |
-| **Rock / Punk / Alt / Grunge** | 115–160 | High (>0.50) | `brutalist-zine` | High-contrast halftone dot overlay, raw border boxes, slight jitter on snare onsets | Stepped hard cuts, asymmetric stagger |
-| **City Pop / Synthwave / Retro 80s** | 95–128 | Medium–High | `vaporwave-crt` | CRT phosphor scanlines, horizon perspective grid, magenta-to-amber sunset glow | VHS tracking shimmer on section changes |
-| **Techno / Minimal / Deep House** | 120–135 | Medium–High | `minimal-swiss` | Pure monochrome + single electric accent, strict Swiss grid dividers, clip-path mask reveals | Mechanical linear/quartic precision |
-| **Chillhop / Jazzhop / Study Beats** | 65–92 | Low–Medium | `lofi-cassette` | Warm amber/mocha card, rotating reel/vinyl HUD, gentle falling rain/dust particles | Breathing sine sway synced to bar |
+| **Lo-Fi Coding / Synth Pop / Indie Tech** | 85–122 | Medium (0.30–0.55) | `vscode-neon-tokyo`, `vscode-one-dark-pro`, `vscode-ayu-mirage` | `vscode-cinema`, `macro-cursor-zoom-type`, `cursor-ai-composer` (`--fx typing-zoom`) | Crisp cursor-tracking zoom-pan + line-number pulse |
+| **EDM / Phonk / Hyperpop / Trap** | 120–170+ | High (>0.55) | `cyberpunk-glitch`, `crimson-velvet-noir`, `vscode-synthwave-84` | `kinetic-crash-zoom`, `lyrics-karaoke-glow`, `capcut-3d-tilt-bounce` (`--fx beat-punch`) | Aggressive snap (`ease-out-expo`), heavy beat crash-zoom |
+| **Galau / Acoustic / Indie Folk / Ballad** | 60–95 | Low (<0.35) | `editorial-film`, `vscode-rose-pine`, `cherry-blossom-night` | `iphone-notes-confession`, `typewriter-carriage-zoom`, `cinema-pause-overlay` (`--fx cinema-239`) | Warm film paper drift, carriage pan, slow crossfade |
+| **R&B / Dream Pop / Viral Chat Reels** | 85–118 | Medium | `imessage-midnight-blue`, `spotify-emerald-stage`, `liquid-glass` | `iphone-imessage-typing`, `whatsapp-dark-chat`, `instagram-close-friends` (`--fx iphone-frame`) | Smooth glass bubbles, typing indicators, elastic spring glow |
+| **Rock / Punk / Alt / Breakup Diff** | 115–160 | High (>0.50) | `vscode-github-dark`, `vscode-dracula`, `amber-crt-vintage` | `git-diff-story`, `git-merge-conflict`, `google-search-zoom` (`--fx keystroke-shake`) | Stepped keystroke shake, red/green conflict diff cuts |
+| **City Pop / Synthwave / Retro 80s** | 95–128 | Medium–High | `vaporwave-crt`, `sunset-miami-drive`, `amber-crt-vintage` | `handycam-rec-viewfinder`, `win95-desktop-dialog`, `vinyl-record-turntable` (`--fx rec-viewfinder`) | Optical REC zoom frame, VHS phosphor glow, vinyl spin |
+| **Techno / Minimal / Deep House** | 120–135 | Medium–High | `vscode-vesper-amber`, `matrix-phosphor-green`, `arctic-aurora-borealis` | `cyber-radar-sonar`, `raytracing-wireframe-cube`, `matrix-audio-equalizer` (`--fx gimbal-3d`) | 3D perspective orbit, LED bars, rotating sonar sweep |
+| **Chillhop / Jazzhop / Study Beats** | 65–92 | Low–Medium | `lofi-cassette`, `matcha-latte-zen`, `vscode-everforest` | `cassette-tape-deck`, `instagram-notes-lyric`, `instant-polaroid-frame` (`--fx none`) | Warm breathing sway synced to bar |
 
 ---
 

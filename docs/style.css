@@ -411,6 +411,13 @@ a:hover .arrow {
   align-items: start;
 }
 
+.ctrl-three {
+  display: grid;
+  grid-template-columns: 1.1fr 1.1fr 0.85fr;
+  gap: 8px;
+  align-items: start;
+}
+
 .ctrl-label {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -495,15 +502,16 @@ a:hover .arrow {
 }
 
 .swatch-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  gap: 5px;
 }
 
 .swatch-dot {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
+  width: 100%;
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 5px;
   border: 2px solid transparent;
   transition: transform 0.18s var(--ease), border-color 0.18s var(--ease);
 }
