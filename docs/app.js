@@ -1377,7 +1377,7 @@
 
   const snippets = {
     colab: `# 1. Open Google Colab (T4 GPU recommended):\nhttps://colab.research.google.com/github/josskixg/lytune/blob/main/lytune_colab.ipynb\n\n# 2. Run Step 1 to clone https://github.com/josskixg/lytune.git automatically\n# 3. Pick your song or upload an MP3, choose clip duration, variant, and theme, then render MP4`,
-    skill: `# Install & update via skills CLI or Git\nnpx skills add https://github.com/josskixg/lytune\n\n# Or manual clone + pull latest updates\ngit clone https://github.com/josskixg/lytune.git ~/.agents/skills/lyric-code-studio\ngit -C ~/.agents/skills/lyric-code-studio pull --ff-only origin main`,
+    skill: `Read https://raw.githubusercontent.com/josskixg/lytune/main/SKILL.md and follow its instructions to install or update the Lytune skill.`,
     cli: `# Install dependencies\npip install numpy jsonschema playwright faster-whisper yt-dlp\nplaywright install chromium\n\n# Run a 30-second vocal-synced render\npython scripts/acquire_audio.py --query "Hindia - Evaluasi" --out ./work/media\npython scripts/parse_lrc.py --lrc ./work/media/lyrics.lrc --out ./work/lyrics_tokens.json\npython scripts/analyze_audio.py --audio ./work/media/audio.mp3 --lyrics ./work/lyrics_tokens.json --title "Evaluasi" --artist "Hindia" --clip-duration 30 --out ./work/song_manifest.json\npython scripts/sync_lyrics.py ./work/song_manifest.json --whisper-align --audio ./work/media/audio.mp3 --repace --audit\npython scripts/render_variants.py --studio-dir ./work/studio --manifest ./work/studio/song_manifest.json --audio ./work/media/audio.mp3 --out-dir ./work/variants_30s --fps 30 --max-duration 30`,
   };
 

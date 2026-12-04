@@ -150,13 +150,11 @@ Klik tombol di bawah, pilih **Runtime → T4 GPU**, isi judul lagu / upload MP3,
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/josskixg/lytune/blob/main/lytune_colab.ipynb)
 
 ### Opsi 2: Pasang & Update Sebagai Agent Skill (Antigravity / Claude Code / Opencode)
-```bash
-# Install global atau via skills CLI
-git clone https://github.com/josskixg/lytune.git ~/.agents/skills/lyric-code-studio
-# atau: npx skills add https://github.com/josskixg/lytune
 
-# Update ke versi terbaru saat repo bertambah varian/tema/FX:
-git -C ~/.agents/skills/lyric-code-studio pull --ff-only origin main
+Cukup kirim prompt berikut ke AI agent kamu — baik untuk **install pertama kali** maupun **update ke versi terbaru** (agent akan mengikuti instruksi di `SKILL.md` secara otomatis tanpa perlu `git clone` manual):
+
+```text
+Baca https://raw.githubusercontent.com/josskixg/lytune/main/SKILL.md lalu ikuti instruksinya untuk install atau update skill Lytune.
 ```
 
 ### Opsi 3: Jalankan Lokal via CLI

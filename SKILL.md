@@ -12,6 +12,21 @@ This skill is designed to be **flexible**: run it locally (Windows/macOS/Linux),
 
 ---
 
+## Agent Self-Install & Auto-Update Protocol (No Manual Clone Needed)
+
+If the user asks you to **install** or **update** Lytune (or pasted `https://raw.githubusercontent.com/josskixg/lytune/main/SKILL.md` for you to follow), handle installation/update yourself without asking the user to run manual terminal commands:
+
+1. **Locate Skill Directory**: Check existing folders in order (`~/.agents/skills/lyric-code-studio`, `~/.claude/skills/lyric-code-studio`, `~/.config/opencode/skills/lyric-code-studio`, `~/.gemini/config/skills/lyric-code-studio`, or workspace `.agents/skills/lyric-code-studio`). If none exists yet, default to `~/.agents/skills/lyric-code-studio` (or the active agent's skill root).
+2. **Install or Update Automatically**:
+   - **If `<skill_dir>/.git` exists**: run `git -C "<skill_dir>" pull --ff-only origin main`.
+   - **Else if `git` is installed and `<skill_dir>` is missing**: run `git clone --depth 1 https://github.com/josskixg/lytune.git "<skill_dir>"`.
+   - **Zero-Git Python Fallback** (works even without `git` installed): download `https://github.com/josskixg/lytune/archive/refs/heads/main.zip` with `urllib.request` + `zipfile` and extract/overwrite `lytune-main/*` directly into `<skill_dir>`.
+3. **Verify & Confirm**: Inspect `<skill_dir>/assets/variants.json` and `<skill_dir>/assets/themes.json` to confirm the installed variant/theme counts (currently 90 variants × 30 themes × 8 FX), check `python` / `ffmpeg` availability if the user wants to render locally, and confirm ready status.
+- **Google Colab (`lytune_colab.ipynb`)**: **Step 1** automatically pulls updates from GitHub (`git -C /content/lytune pull origin main`).
+- **Repo Maintainer Sync**: When adding presets directly in this repository, run `python scripts/validate_manifest.py --sync-skill-md --check-catalogs` to auto-refresh `SKILL.md` and validate parity.
+
+---
+
 ## Flexible Decision Tree
 
 1. **Execution Environment**:
@@ -136,24 +151,6 @@ This skill is designed to be **flexible**: run it locally (Windows/macOS/Linux),
      - Dev/IDE (16): `vscode-neon-tokyo`, `vscode-catppuccin`, `vscode-dracula`, `vscode-gruvbox`, `vscode-nord-frost`, `vscode-monokai-pro`, `code-terminal`, `vscode-rose-pine`, `vscode-kanagawa-wave`, `vscode-github-dark`, `vscode-one-dark-pro`, `vscode-ayu-mirage`, `vscode-solarized-osaka`, `vscode-everforest`, `vscode-synthwave-84`, `vscode-vesper-amber`.
      - Viral Social, Retro CRT & Cinematic Mood (14): `cyberpunk-glitch`, `editorial-film`, `liquid-glass`, `vaporwave-crt`, `lofi-cassette`, `spotify-emerald-stage`, `imessage-midnight-blue`, `matcha-latte-zen`, `cherry-blossom-night`, `matrix-phosphor-green`, `amber-crt-vintage`, `crimson-velvet-noir`, `arctic-aurora-borealis`, `sunset-miami-drive`.
 <!-- AUTO-CATALOG:END -->
-
----
-
-## Updating the Skill & Syncing New Variants/Themes
-
-- **Updating an installed Agent Skill** when upstream GitHub updates:
-  ```bash
-  # Git clone installs (global or project-level)
-  git -C ~/.agents/skills/lyric-code-studio pull --ff-only origin main
-  # Or via skills CLI
-  npx skills add https://github.com/josskixg/lytune
-  ```
-- **Google Colab (`lytune_colab.ipynb`)**: Running **Step 1** automatically executes `git -C /content/lytune pull origin main` to fetch the latest variants, themes, and FX.
-- **Source of Truth & Repo Sync**: If checking for newly added presets, inspect `assets/variants.json`, `assets/themes.json`, and `assets/manifest.schema.json`. After modifying any catalog in the repo, run:
-  ```bash
-  python scripts/validate_manifest.py --sync-skill-md --check-catalogs
-  ```
-  to automatically regenerate the `AUTO-CATALOG` section above and verify 1:1 parity across the studio, CLI, GitHub Pages, and Colab notebook.
 
 ---
 
