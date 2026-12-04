@@ -24,7 +24,7 @@ def recommend_theme(bpm: float, energy_avg: float, centroid_hz: float) -> tuple[
     if energy_avg >= 0.55 and bpm >= 118:
         if centroid_hz >= 2600:
             return "hype_electronic", "cyberpunk-glitch"
-        return "intense_rock", "brutalist-zine"
+        return "intense_rock", "vscode-monokai-pro"
     if energy_avg <= 0.32 and bpm <= 95:
         if centroid_hz < 1800:
             return "melancholic_warm", "lofi-cassette"

@@ -109,21 +109,52 @@ def detect_whisper_device(requested: str = "auto") -> tuple[str, str]:
     return "cpu", "int8"
 
 
-def whisper_align(manifest: dict[str, Any], audio_path: Path, model_size: str = "base", device_pref: str = "auto") -> bool:
-    """Align manifest lyrics to real spoken word timestamps using faster-whisper or openai-whisper."""
-    spoken_words: list[dict[str, Any]] = []
-    try:
-        from faster_whisper import WhisperModel  # type: ignore
+def _transcribe_with_faster_whisper(audio_path: Path, model_size: str, dev: str, ctype: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    from faster_whisper import WhisperModel  # type: ignore
 
+    print(f"[whisper] Using faster-whisper ({model_size}) on {dev} ({ctype})...", flush=True)
+    model = WhisperModel(model_size, device=dev, compute_type=ctype)
+    segments, _ = model.transcribe(str(audio_path), word_timestamps=True)
+    spoken_words: list[dict[str, Any]] = []
+    seg_lines: list[dict[str, Any]] = []
+    for seg in segments:
+        seg_words = []
+        for w in getattr(seg, "words", []) or []:
+            wt = w.word.strip()
+            if not wt:
+                continue
+            item = {"word": wt.lower(), "text": wt, "start": float(w.start), "end": float(w.end)}
+            spoken_words.append(item)
+            seg_words.append({"text": wt, "start": round(float(w.start), 3), "end": round(float(w.end), 3), "emphasis": len(wt) >= 6})
+        txt = getattr(seg, "text", "").strip()
+        if txt and seg_words:
+            seg_lines.append({
+                "start": round(seg_words[0]["start"], 3),
+                "end": round(seg_words[-1]["end"], 3),
+                "speak_end": round(seg_words[-1]["end"], 3),
+                "text": txt,
+                "words": seg_words,
+            })
+    return spoken_words, seg_lines
+
+
+def whisper_align(manifest: dict[str, Any], audio_path: Path, model_size: str = "base", device_pref: str = "auto") -> bool:
+    """Align manifest lyrics (or auto-transcribe if empty) using faster-whisper or openai-whisper."""
+    spoken_words: list[dict[str, Any]] = []
+    seg_lines: list[dict[str, Any]] = []
+    try:
         dev, ctype = detect_whisper_device(device_pref)
-        print(f"[whisper] Using faster-whisper ({model_size}) on {dev} ({ctype})...", flush=True)
-        model = WhisperModel(model_size, device=dev, compute_type=ctype)
-        segments, _ = model.transcribe(str(audio_path), word_timestamps=True)
-        for seg in segments:
-            for w in getattr(seg, "words", []) or []:
-                spoken_words.append(
-                    {"word": w.word.strip().lower(), "start": float(w.start), "end": float(w.end)}
-                )
+        try:
+            spoken_words, seg_lines = _transcribe_with_faster_whisper(audio_path, model_size, dev, ctype)
+        except ImportError:
+            raise
+        except Exception as exc:
+            if dev == "cuda":
+                print(f"[warn] Whisper CUDA failed ({exc}); retrying on CPU (int8)...", file=sys.stderr, flush=True)
+                spoken_words, seg_lines = _transcribe_with_faster_whisper(audio_path, model_size, "cpu", "int8")
+            else:
+                print(f"[warn] faster-whisper failed ({exc}); skipping Whisper sync.", file=sys.stderr, flush=True)
+                return False
     except ImportError:
         try:
             import whisper  # type: ignore
@@ -131,20 +162,40 @@ def whisper_align(manifest: dict[str, Any], audio_path: Path, model_size: str = 
             model = whisper.load_model(model_size)
             res = model.transcribe(str(audio_path), word_timestamps=True)
             for seg in res.get("segments", []):
+                seg_words = []
                 for w in seg.get("words", []):
-                    spoken_words.append(
-                        {"word": w["word"].strip().lower(), "start": float(w["start"]), "end": float(w["end"])}
-                    )
+                    wt = w["word"].strip()
+                    if not wt:
+                        continue
+                    spoken_words.append({"word": wt.lower(), "text": wt, "start": float(w["start"]), "end": float(w["end"])})
+                    seg_words.append({"text": wt, "start": round(float(w["start"]), 3), "end": round(float(w["end"]), 3), "emphasis": len(wt) >= 6})
+                txt = str(seg.get("text", "")).strip()
+                if txt and seg_words:
+                    seg_lines.append({
+                        "start": round(seg_words[0]["start"], 3),
+                        "end": round(seg_words[-1]["end"], 3),
+                        "speak_end": round(seg_words[-1]["end"], 3),
+                        "text": txt,
+                        "words": seg_words,
+                    })
         except ImportError:
-            print(
-                "[error] Whisper not installed. Install with: pip install faster-whisper",
-                file=sys.stderr,
-            )
+            print("[warn] Whisper not installed; skipping Whisper sync.", file=sys.stderr)
             return False
 
     if not spoken_words:
-        print("[warn] Whisper returned no spoken words.", file=sys.stderr)
+        print("[warn] Whisper returned no spoken words (instrumental or silent); keeping existing lyrics.", file=sys.stderr)
         return False
+
+    # If manifest has no LRC lyrics yet, populate from Whisper segments automatically
+    if not manifest.get("lyrics") and seg_lines:
+        duration = float(manifest.get("track", {}).get("duration_sec", 30.0))
+        for idx, line in enumerate(seg_lines):
+            line["index"] = idx
+            next_start = seg_lines[idx + 1]["start"] if idx + 1 < len(seg_lines) else duration
+            line["end"] = round(max(line["start"] + 0.35, next_start), 3)
+        manifest["lyrics"] = seg_lines
+        print(f"[whisper] Auto-transcribed {len(seg_lines)} lyric lines from audio.", flush=True)
+        return True
 
     clean = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
     spoken_norm = [clean(w["word"]) for w in spoken_words]
@@ -243,7 +294,7 @@ def main() -> int:
             print("[sync] Whisper forced alignment completed.")
             modified = True
         else:
-            return 1
+            print("[warn] Whisper alignment skipped; continuing with existing timings.", file=sys.stderr)
 
     if args.repace:
         repace_vocals(manifest)

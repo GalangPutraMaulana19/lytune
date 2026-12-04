@@ -328,7 +328,12 @@ def build_app():
     .gradio-container { max-width: 1120px !important; margin: auto !important; }
     """
 
-    with gr.Blocks(title="Lytune Studio", theme=gr.themes.Base(primary_hue="sky", neutral_hue="slate"), css=css) as demo:
+    try:
+        blocks_ctx = gr.Blocks(title="Lytune Studio", theme=gr.themes.Base(primary_hue="sky", neutral_hue="slate"), css=css)
+    except TypeError:
+        blocks_ctx = gr.Blocks(title="Lytune Studio")
+
+    with blocks_ctx as demo:
         gr.Markdown(
             f"## Lytune Studio\nBuat video lirik berbasis kode dengan {len(variant_choices)} varian visual, "
             f"{len(theme_choices)} tema warna, durasi bebas, dan Whisper vocal sync."
