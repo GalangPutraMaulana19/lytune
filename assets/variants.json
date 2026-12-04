@@ -248,5 +248,105 @@
     "name": "Swiss Minimalist Kinetic Code",
     "description": "Generous-whitespace editorial Swiss layout with thin timestamp header, centered word-highlighted lyric, hairline progress, and quiet code line.",
     "best_for": ["acoustic", "ambient", "ballad", "study vibes", "indie"]
+  },
+  "wireshark-packet-trace": {
+    "name": "Wireshark Packet Inspector",
+    "description": "Live network protocol dissector table with color-coded frame rows, hex/ASCII payload pane, and streaming lyric TCP segments.",
+    "best_for": ["electronic", "cyberpunk", "tech reels", "techno", "synth pop"]
+  },
+  "grafana-metrics-panel": {
+    "name": "Grafana Telemetry Dashboard",
+    "description": "Dark observability dashboard with live latency/BPM stat cards, beat-reactive time-series area graph, and PromQL lyric annotations.",
+    "best_for": ["synthwave", "dev memes", "indie pop", "deep house", "upbeat"]
+  },
+  "win95-desktop-dialog": {
+    "name": "Retro OS 95 Dialog",
+    "description": "Nostalgic beveled pixel OS dialog box over teal desktop grid featuring classic title bar, warning/lyric message, and live code textbox.",
+    "best_for": ["vaporwave", "chiptune", "retro", "lo-fi", "city pop"]
+  },
+  "cinema-letterbox-sub": {
+    "name": "Anamorphic Cinema Subtitle",
+    "description": "2.39:1 matte letterbox film stage with subtle vignette grain, serif widescreen subtitles, camera timecode, and minimalist bottom code bar.",
+    "best_for": ["ballad", "editorial", "indie folk", "acoustic", "film score"]
+  },
+  "leetcode-judge-pass": {
+    "name": "LeetCode / Online Judge",
+    "description": "Competitive programming judge UI executing syntax-highlighted lyric solutions against beat testcases with glowing Accepted (0ms) verdict pills.",
+    "best_for": ["dev humor", "coding beats", "upbeat pop", "synth pop", "lo-fi"]
+  },
+  "raytracing-wireframe-cube": {
+    "name": "3D Wireframe Cube HUD",
+    "description": "Real-time 3D perspective wireframe cube rotating smoothly to BPM and beat energy inside a sci-fi viewport with kinetic lyrics and code.",
+    "best_for": ["EDM", "synthwave", "cyberpunk", "electronic", "hyperpop"]
+  },
+  "vinyl-record-turntable": {
+    "name": "Turntable Vinyl Deck",
+    "description": "Realistic rotating vinyl platter with concentric grooves, angled tonearm tracking progress, word-synced lyrics, and compact code tag.",
+    "best_for": ["lo-fi", "jazzhop", "R&B", "city pop", "soul"]
+  },
+  "git-merge-conflict": {
+    "name": "Git Merge Conflict Resolver",
+    "description": "Interactive merge conflict block contrasting <<<<<<< HEAD emotion with >>>>>>> main lyric resolution and glowing Accept Both action strip.",
+    "best_for": ["breakup", "alt rock", "emo", "move-on", "indie rock"]
+  },
+  "docker-compose-stack": {
+    "name": "Docker Compose Stack",
+    "description": "Multi-container orchestration feed streaming healthy service containers, live stdout lyric logs, and compose YAML snippets.",
+    "best_for": ["tech reels", "electronic", "hip-hop", "focus beats"]
+  },
+  "neofetch-system-card": {
+    "name": "Linux Neofetch Info Card",
+    "description": "Classic terminal system summary with glowing ASCII art badge, key-value track/BPM stats, palette color blocks, and lyric shell prompt.",
+    "best_for": ["lo-fi", "coding beats", "ambient", "indie folk", "chill"]
+  },
+  "notion-minimal-doc": {
+    "name": "Notion Editorial Page",
+    "description": "Clean knowledge-base page card with cover accent bar, callout quote block for word-synced lyrics, and inline syntax-highlighted code block.",
+    "best_for": ["acoustic", "study vibes", "dream pop", "galau", "aesthetic"]
+  },
+  "cyber-radar-sonar": {
+    "name": "Tactical Radar Sonar",
+    "description": "Rotating green/cyan tactical radar sweep on canvas pinging deterministic beat targets alongside bold HUD lyrics and code telemetry.",
+    "best_for": ["phonk", "techno", "EDM", "trap", "cyberpunk"]
+  },
+  "storybook-component-doc": {
+    "name": "Storybook UI Component Spec",
+    "description": "Frontend component workshop showcasing a live-rendered LyricCard preview canvas paired with interactive props table and JSX code snippet.",
+    "best_for": ["indie pop", "modern pop", "R&B", "UI design", "upbeat"]
+  },
+  "matrix-audio-equalizer": {
+    "name": "LED Spectrum Analyzer",
+    "description": "24-band segmented vintage LED graphic equalizer with falling peak-hold caps driving kinetic lyrics and live DSP code.",
+    "best_for": ["EDM", "synthwave", "house", "hip-hop", "phonk"]
+  },
+  "cyber-receipt-thermal": {
+    "name": "Thermal Code Receipt",
+    "description": "Stylized perforated digital receipt printing itemized lyric timestamps, beat subtotal, checksum barcode, and monospace code footer.",
+    "best_for": ["indie pop", "aesthetic reels", "R&B", "lo-fi", "modern pop"]
+  },
+  "iphone-imessage-typing": {
+    "name": "iMessage Midnight Chat",
+    "description": "Authentic iOS midnight message thread with glowing outgoing bubbles, animated 3-dot typing indicator, Delivered timestamp, and bottom code reaction bar.",
+    "best_for": ["R&B", "galau", "viral reels", "indie pop", "late-night"]
+  },
+  "instagram-notes-lyric": {
+    "name": "Instagram Notes Bubble",
+    "description": "Floating frosted-glass thought bubble hovering above a glowing avatar ring with live equalizer bars, bold centered lyric, and subtle code footer.",
+    "best_for": ["TikTok", "IG Reels", "indie pop", "dream pop", "acoustic"]
+  },
+  "cursor-ai-composer": {
+    "name": "Cursor AI Agent Composer",
+    "description": "Modern AI IDE Composer card pairing agent thought chips, glowing green diff patches, Accept All pill, and kinetic lyric headline.",
+    "best_for": ["dev memes", "coding beats", "synth pop", "upbeat", "tech reels"]
+  },
+  "lyrics-karaoke-glow": {
+    "name": "Viral TikTok Word-Pop Glow",
+    "description": "Oversized centered kinetic word-by-word typography highlighting each spoken word in a glowing accent pill with a quiet code bar below.",
+    "best_for": ["TikTok", "phonk", "EDM", "pop", "chorus hooks"]
+  },
+  "iphone-notes-confession": {
+    "name": "Apple Notes Late-Night Draft",
+    "description": "Minimalist dark iOS Notes editor stamped Today at 02:17 AM typing raw midnight confessions with blinking yellow cursor and code comment strip.",
+    "best_for": ["acoustic", "ballad", "sad vibes", "folk", "storytelling"]
   }
 }

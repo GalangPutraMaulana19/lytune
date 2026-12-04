@@ -94,23 +94,61 @@ def resolve_worker_count(requested: int, total_frames: int) -> int:
     if requested > 0:
         return min(requested, max(1, total_frames // 30))
     cpus = os.cpu_count() or 2
+    if cpus >= 6 and total_frames >= 600:
+        return min(6, cpus)
     return max(2, min(4, cpus))
 
 
-def select_chromium_launch_args(playwright_obj: Any) -> tuple[list[str], str]:
-    """Probe headless Chromium GPU EGL rasterization on Linux NVIDIA hosts with safe CPU fallback."""
+def select_chromium_launch_args(playwright_obj: Any, gl_pref: str = "auto") -> tuple[list[str], str]:
+    """Probe headless Chromium GPU Vulkan/EGL rasterization on Linux NVIDIA hosts with safe CPU fallback."""
     base_args: list[str] = []
     if sys.platform != "win32":
         base_args = ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"]
 
-    if sys.platform == "win32" or not shutil.which("nvidia-smi"):
+    if gl_pref == "cpu" or sys.platform == "win32" or not shutil.which("nvidia-smi"):
         return base_args, "cpu-raster"
 
-    gpu_candidates = [
-        ["--use-gl=angle", "--use-angle=gl-egl", "--enable-webgl", "--enable-gpu-rasterization", "--ignore-gpu-blocklist"],
-        ["--use-gl=egl", "--enable-webgl", "--enable-gpu-rasterization", "--ignore-gpu-blocklist"],
+    if sys.platform.startswith("linux") and "VK_ICD_FILENAMES" not in os.environ:
+        try:
+            colab_lib = Path("/usr/lib64-nvidia/libGLX_nvidia.so.0")
+            if (
+                colab_lib.exists()
+                and not Path("/usr/share/vulkan/icd.d/nvidia_icd.json").exists()
+                and not Path("/etc/vulkan/icd.d/nvidia_icd.json").exists()
+            ):
+                icd_path = Path("/tmp/lytune_nvidia_icd.json")
+                icd_path.write_text(
+                    json.dumps(
+                        {
+                            "file_format_version": "1.0.0",
+                            "ICD": {
+                                "library_path": str(colab_lib),
+                                "api_version": "1.3",
+                            },
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+                os.environ["VK_ICD_FILENAMES"] = str(icd_path)
+        except Exception:
+            pass
+
+    vulkan_cands = [
+        ("gpu-vulkan", ["--use-gl=angle", "--use-angle=vulkan", "--enable-features=Vulkan", "--enable-webgl", "--enable-gpu-rasterization", "--ignore-gpu-blocklist"]),
+        ("gpu-vulkan", ["--use-gl=vulkan", "--enable-features=Vulkan", "--enable-webgl", "--enable-gpu-rasterization", "--ignore-gpu-blocklist"]),
     ]
-    for cand in gpu_candidates:
+    egl_cands = [
+        ("gpu-egl", ["--use-gl=angle", "--use-angle=gl-egl", "--enable-webgl", "--enable-gpu-rasterization", "--ignore-gpu-blocklist"]),
+        ("gpu-egl", ["--use-gl=egl", "--enable-webgl", "--enable-gpu-rasterization", "--ignore-gpu-blocklist"]),
+    ]
+    if gl_pref == "vulkan":
+        gpu_candidates = vulkan_cands
+    elif gl_pref == "egl":
+        gpu_candidates = egl_cands
+    else:
+        gpu_candidates = vulkan_cands + egl_cands
+
+    for tag, cand in gpu_candidates:
         probe_args = base_args + cand
         browser = None
         try:
@@ -132,7 +170,7 @@ def select_chromium_launch_args(playwright_obj: Any) -> tuple[list[str], str]:
             low = (renderer or "").lower()
             is_sw = any(k in low for k in ("swiftshader", "llvmpipe", "softpipe", "microsoft basic"))
             if renderer and not is_sw and len(shot) > 100:
-                return probe_args, f"gpu-egl ({renderer[:42]})"
+                return probe_args, f"{tag} ({renderer[:42]})"
         except Exception:
             if browser is not None:
                 try:
@@ -217,7 +255,8 @@ def main() -> int:
     parser.add_argument("--preset", type=str, default="fast", help="Encoder speed preset (veryfast/fast/medium).")
     parser.add_argument("--crf", type=int, default=18, help="Video quality CRF/CQ (default: 18).")
     parser.add_argument("--hwaccel", type=str, default="auto", choices=["auto", "nvenc", "cpu"], help="H.264 encoder backend (default: auto).")
-    parser.add_argument("--jpeg-quality", type=int, default=92, help="JPEG capture quality 1-100 (default: 92).")
+    parser.add_argument("--jpeg-quality", type=int, default=86, help="JPEG capture quality 1-100 (default: 86).")
+    parser.add_argument("--chromium-gl", type=str, default="auto", choices=["auto", "vulkan", "egl", "cpu"], help="Chromium GPU raster backend probe (default: auto).")
     parser.add_argument("--no-cdp", action="store_true", help="Disable Chromium CDP fast capture and use Playwright screenshot().")
     parser.add_argument("--keyframes-only", action="store_true", help="Only capture 5 representative PNG keyframes for QA.")
     parser.add_argument("--lossless-png", action="store_true", help="Use temp PNG files instead of fast in-memory JPEG pipe.")
@@ -289,7 +328,7 @@ def main() -> int:
     try:
         t_start = time.perf_counter()
         with sync_playwright() as p:
-            launch_args, chrome_mode = select_chromium_launch_args(p)
+            launch_args, chrome_mode = select_chromium_launch_args(p, args.chromium_gl)
 
             if args.keyframes_only:
                 browser = p.chromium.launch(headless=True, args=launch_args)

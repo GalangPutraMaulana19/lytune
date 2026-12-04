@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lytune | Code-Lyric Motion Video Studio</title>
-  <meta name="description" content="Turn any MP3 or song title into vocal-synced code-lyric motion videos. 50 visual variants, 12 curated themes, Whisper vocal sync, local CLI and Google Colab ready." />
+  <meta name="description" content="Turn any MP3 or song title into vocal-synced code-lyric motion videos. 70 visual variants, 12 curated themes, browser frame & video generator, local CLI, and Google Colab ready." />
   <meta property="og:title" content="Lytune | Code-Lyric Motion Video Studio" />
-  <meta property="og:description" content="50 code-lyric visual variants and 12 curated themes. Vocal-synced VS Code Cinema, Git Diff, Neovim, DevTools, k9s, Blender Nodes, TR-808, Piano Roll, and more." />
+  <meta property="og:description" content="70 code-lyric visual variants and 12 curated themes. Export PNG frames and render videos right in your browser or Google Colab T4 GPU." />
   <meta property="og:image" content="https://josskixg.github.io/lytune/social-preview.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
@@ -39,12 +39,12 @@
         <div class="hero-copy reveal">
           <a class="release-pill" href="https://colab.research.google.com/github/josskixg/lytune/blob/main/lytune_colab.ipynb" target="_blank" rel="noreferrer">
             <span class="dot"></span>
-            <span>50 visual variants, 12 color themes, Colab GPU ready</span>
+            <span>70 visual variants, 12 color themes, Browser Studio &amp; Colab GPU</span>
             <span class="arrow">→</span>
           </a>
           <h1>Turn any song into <span class="accent">living code.</span></h1>
           <p class="hero-lead">
-            Drop an MP3 or search a song title to generate vocal-synced VS Code Cinema, Git Diff, Terminal, and kinetic lyric videos locally or in Google Colab.
+            Drop an MP3 directly in your browser to export frames and video using your local GPU/CPU, or run Whisper vocal sync in Google Colab.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="https://colab.research.google.com/github/josskixg/lytune/blob/main/lytune_colab.ipynb" target="_blank" rel="noreferrer">
@@ -59,24 +59,80 @@
           <div class="studio-topbar">
             <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
             <span class="studio-path" id="pg-title">vscode-cinema / vscode-neon-tokyo</span>
-            <span class="studio-badge">Interactive Preview</span>
+            <span class="studio-badge" id="pg-badge">Browser Studio · Canvas2D</span>
           </div>
 
           <div class="studio-body">
             <div class="studio-stage-wrap">
-              <div class="studio-stage" id="pg-stage"></div>
+              <div class="studio-stage" id="pg-stage">
+                <div class="pg-canvas-holder">
+                  <canvas id="pg-canvas" width="720" height="1280"></canvas>
+                </div>
+                <div class="pg-transport">
+                  <button type="button" class="pg-play-btn" id="pg-play-btn" aria-label="Play or pause preview">▶ Play</button>
+                  <input type="range" id="pg-scrubber" class="pg-scrubber" min="0" max="24" step="0.05" value="7.2" aria-label="Timeline position" />
+                  <span class="pg-timecode" id="pg-timecode">00:07 / 00:24</span>
+                </div>
+              </div>
             </div>
             <aside class="studio-sidebar">
               <div class="ctrl-group">
-                <label class="ctrl-label" for="pg-variant-select">Visual Variant</label>
-                <select class="pg-select" id="pg-variant-select"></select>
+                <label class="ctrl-label" for="pg-variant-select">Visual Variant (70)</label>
+                <div class="pg-select-row">
+                  <button type="button" class="pg-step-btn" id="pg-prev-var" title="Previous variant" aria-label="Previous variant">‹</button>
+                  <div class="pg-select-wrap">
+                    <select class="pg-select" id="pg-variant-select"></select>
+                  </div>
+                  <button type="button" class="pg-step-btn" id="pg-next-var" title="Next variant" aria-label="Next variant">›</button>
+                </div>
               </div>
-              <div class="ctrl-group">
-                <span class="ctrl-label">Color Theme</span>
-                <div class="swatch-bar" id="pg-swatches" role="group" aria-label="Color theme swatches"></div>
+
+              <div class="ctrl-two">
+                <div class="ctrl-group">
+                  <span class="ctrl-label">Color Theme (12)</span>
+                  <div class="swatch-bar" id="pg-swatches" role="group" aria-label="Color theme swatches"></div>
+                </div>
+                <div class="ctrl-group">
+                  <label class="ctrl-label" for="pg-aspect">Aspect</label>
+                  <div class="pg-select-wrap">
+                    <select class="pg-select" id="pg-aspect">
+                      <option value="9:16">9:16 Portrait</option>
+                      <option value="16:9">16:9 Wide</option>
+                      <option value="1:1">1:1 Square</option>
+                    </select>
+                  </div>
+                </div>
               </div>
+
               <div class="ctrl-group">
-                <span class="ctrl-label">Render Command</span>
+                <span class="ctrl-label">Local Audio &amp; Track Info</span>
+                <div class="pg-file-row">
+                  <input type="file" id="pg-audio-input" accept="audio/*" hidden />
+                  <button type="button" class="copy-mini pg-upload-btn" id="pg-audio-btn">Choose Audio</button>
+                  <span class="pg-audio-name" id="pg-audio-name">Demo: Evaluasi (synth beat)</span>
+                  <button type="button" class="copy-mini pg-clear-btn" id="pg-audio-clear" hidden>Clear</button>
+                </div>
+                <div class="ctrl-two">
+                  <input type="text" class="pg-input" id="pg-track-title" value="Evaluasi" placeholder="Track Title" aria-label="Track Title" />
+                  <input type="text" class="pg-input" id="pg-track-artist" value="Hindia" placeholder="Artist Name" aria-label="Artist Name" />
+                </div>
+                <details class="pg-lrc-details">
+                  <summary>Custom Lyrics / LRC timestamps (optional)</summary>
+                  <textarea id="pg-lyrics-input" class="pg-textarea" rows="3" placeholder="[00:01.00] Paste LRC or 1 lyric per line..."></textarea>
+                </details>
+              </div>
+
+              <div class="ctrl-group">
+                <span class="ctrl-label">Generate in Browser (Local CPU/GPU)</span>
+                <div class="pg-export-row">
+                  <button type="button" class="btn btn-outline pg-action-btn" id="pg-export-png">Export PNG Frame</button>
+                  <button type="button" class="btn btn-primary pg-action-btn" id="pg-record-video">Record Video</button>
+                </div>
+                <div class="pg-gen-status" id="pg-gen-status">Ready · Canvas2D + WebAudio · exports locally with zero upload</div>
+              </div>
+
+              <div class="ctrl-group">
+                <span class="ctrl-label">CLI Render Command</span>
                 <div class="pg-cmd-bar">
                   <code id="pg-cmd"></code>
                   <button type="button" class="copy-mini" id="pg-copy-cmd">Copy</button>
@@ -88,21 +144,21 @@
       </div>
     </section>
 
-    <!-- 50 Visual Variants -->
+    <!-- 65 Visual Variants -->
     <section class="band" id="variants">
       <div class="rail-container section-pad">
         <div class="section-head reveal">
-          <h2>Fifty layouts crafted for code and rhythm.</h2>
-          <p>Select any card to preview it live in the studio above. Every layout adapts cleanly to all 12 color themes across 9:16, 16:9, and 1:1 exports.</p>
+          <h2>Seventy layouts crafted for code and rhythm.</h2>
+          <p>Select any card to preview it live in the studio above or export frames and videos directly in your browser across all 12 color themes.</p>
         </div>
 
         <figure class="showcase-figure reveal">
-          <img src="./variants_showcase.png" alt="Preview grid of all fifty Lytune visual variants" loading="lazy" />
+          <img src="./variants_showcase.png" alt="Preview grid of all seventy Lytune visual variants" loading="lazy" />
         </figure>
 
         <div class="variant-toolbar reveal">
-          <input type="search" id="variant-search" class="variant-search" placeholder="Filter 50 variants by name, ID, or vibe (e.g. midi, retro, kubernetes)..." aria-label="Filter visual variants" />
-          <span class="variant-count" id="variant-count">50 / 50 variants</span>
+          <input type="search" id="variant-search" class="variant-search" placeholder="Filter 70 variants by name, ID, or vibe (e.g. imessage, cursor, karaoke, radar)..." aria-label="Filter visual variants" />
+          <span class="variant-count" id="variant-count">70 / 70 variants</span>
         </div>
 
         <div class="variant-grid reveal" id="variant-grid"></div>

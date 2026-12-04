@@ -10,6 +10,7 @@ Clean 2-column studio workspace:
 
 from __future__ import annotations
 
+import http.client
 import inspect
 import json
 import mimetypes
@@ -19,18 +20,19 @@ import subprocess
 import sys
 import time
 import traceback
+import urllib.parse
 import urllib.request
 import uuid
 import zipfile
 from pathlib import Path
 from typing import Any
 
-ALL_VARIANTS_LABEL = "ALL (50 Variants -> ZIP)"
-
-
 ROOT = Path(__file__).resolve().parent.parent
 WORK = Path("/content/work") if Path("/content").exists() else ROOT / "work_ui"
 WORK.mkdir(parents=True, exist_ok=True)
+
+_VARIANTS_COUNT = len(json.loads((ROOT / "assets/variants.json").read_text(encoding="utf-8")))
+ALL_VARIANTS_LABEL = f"ALL ({_VARIANTS_COUNT} Variants -> ZIP)"
 
 
 def load_catalogs() -> tuple[dict[str, Any], dict[str, Any]]:
@@ -628,42 +630,107 @@ def render_mp4(
     return last[1], last[2], last[3]
 
 
+class _HttpStatusError(RuntimeError):
+    def __init__(self, status: int, body: str) -> None:
+        self.status = status
+        super().__init__(f"HTTP {status}: {body[:200]}")
+
+
+def _python_stream_multipart(
+    url: str,
+    fields: dict[str, str],
+    file_field: str,
+    file_path: Path,
+    timeout: int = 300,
+) -> str:
+    """Stream multipart/form-data upload in 256 KB chunks via stdlib http.client (zero full-file RAM buffer)."""
+    parsed = urllib.parse.urlsplit(url)
+    boundary = f"----LytuneBoundary{uuid.uuid4().hex}"
+    pre_chunks: list[bytes] = []
+    for k, v in fields.items():
+        pre_chunks.append(
+            f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode("utf-8")
+        )
+    ctype = mimetypes.guess_type(file_path.name)[0] or "application/octet-stream"
+    file_header = (
+        f"--{boundary}\r\n"
+        f"Content-Disposition: form-data; name=\"{file_field}\"; filename=\"{file_path.name}\"\r\n"
+        f"Content-Type: {ctype}\r\n\r\n"
+    ).encode("utf-8")
+    tail = f"\r\n--{boundary}--\r\n".encode("utf-8")
+
+    prefix = b"".join(pre_chunks) + file_header
+    total_len = len(prefix) + file_path.stat().st_size + len(tail)
+    path_q = parsed.path or "/"
+    if parsed.query:
+        path_q = f"{path_q}?{parsed.query}"
+
+    conn: http.client.HTTPConnection = (
+        http.client.HTTPSConnection(parsed.netloc, timeout=timeout)
+        if parsed.scheme == "https"
+        else http.client.HTTPConnection(parsed.netloc, timeout=timeout)
+    )
+    try:
+        conn.putrequest("POST", path_q)
+        conn.putheader("Content-Type", f"multipart/form-data; boundary={boundary}")
+        conn.putheader("Content-Length", str(total_len))
+        conn.putheader("User-Agent", "LytuneStudio/1.0 (+https://github.com/josskixg/lytune)")
+        conn.endheaders()
+        conn.send(prefix)
+        with file_path.open("rb") as fh:
+            while True:
+                buf = fh.read(262144)
+                if not buf:
+                    break
+                conn.send(buf)
+        conn.send(tail)
+        resp = conn.getresponse()
+        body = resp.read().decode("utf-8", errors="replace").strip()
+        if resp.status >= 400:
+            raise _HttpStatusError(resp.status, body)
+        return body
+    finally:
+        conn.close()
+
+
 def _multipart_upload(
     url: str,
     fields: dict[str, str],
     file_field: str,
     file_path: Path,
-    timeout: int = 120,
+    timeout: int = 300,
 ) -> str:
-    """Upload a binary file via multipart/form-data using pure stdlib urllib."""
-    boundary = f"----LytuneBoundary{uuid.uuid4().hex}"
-    chunks: list[bytes] = []
-    for k, v in fields.items():
-        chunks.append(
-            f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode("utf-8")
-        )
-    ctype = mimetypes.guess_type(file_path.name)[0] or "application/octet-stream"
-    header = (
-        f"--{boundary}\r\n"
-        f"Content-Disposition: form-data; name=\"{file_field}\"; filename=\"{file_path.name}\"\r\n"
-        f"Content-Type: {ctype}\r\n\r\n"
-    ).encode("utf-8")
-    body = b"".join(chunks) + header + file_path.read_bytes() + f"\r\n--{boundary}--\r\n".encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=body,
-        headers={
-            "Content-Type": f"multipart/form-data; boundary={boundary}",
-            "User-Agent": "LytuneStudio/1.0 (+https://github.com/josskixg/lytune)",
-        },
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read().decode("utf-8", errors="replace").strip()
+    """Stream multipart upload via curl when available (zero RAM bloat), else stdlib chunked http.client."""
+    curl_bin = shutil.which("curl")
+    if curl_bin:
+        cmd = [
+            curl_bin, "-sS", "-L", "--max-time", str(timeout),
+            "-w", "\n%{http_code}",
+            "-A", "LytuneStudio/1.0 (+https://github.com/josskixg/lytune)",
+        ]
+        for k, v in fields.items():
+            cmd += ["-F", f"{k}={v}"]
+        cmd += ["-F", f"{file_field}=@{str(file_path)}", url]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        if res.returncode == 0:
+            lines = res.stdout.rstrip().rsplit("\n", 1)
+            body = lines[0].strip() if len(lines) == 2 else res.stdout.strip()
+            try:
+                code = int(lines[1].strip()) if len(lines) == 2 else 200
+            except ValueError:
+                code = 200
+            if code >= 400:
+                raise _HttpStatusError(code, body)
+            return body
+    return _python_stream_multipart(url, fields, file_field, file_path, timeout=timeout)
 
 
-def upload_to_temp_filebox(file_path: str | Path | None, expiry: str = "24h") -> tuple[str, str]:
-    """Upload rendered MP4 to a temporary public file host (Litterbox -> tmpfiles.org -> 0x0.st)."""
+def upload_to_temp_filebox(
+    file_path: str | Path | None,
+    expiry: str = "24h",
+    endpoints: dict[str, str] | None = None,
+) -> tuple[str, str]:
+    """Upload rendered MP4/ZIP to a temporary public file host with 413-aware routing (Litterbox / Gofile / tmpfiles / 0x0.st)."""
     if not file_path:
         return "", "No rendered MP4 yet. Render a video first."
     p = Path(file_path)
@@ -671,42 +738,64 @@ def upload_to_temp_filebox(file_path: str | Path | None, expiry: str = "24h") ->
         return "", f"File not found: {p}"
 
     valid_expiry = expiry if expiry in {"1h", "12h", "24h", "72h"} else "24h"
+    size_mb = p.stat().st_size / (1024 * 1024)
+    eps = {
+        "litterbox": "https://litterbox.catbox.moe/resources/internals/api.php",
+        "gofile": "https://upload.gofile.io/uploadfile",
+        "tmpfiles": "https://tmpfiles.org/api/v1/upload",
+        "0x0": "https://0x0.st",
+        **(endpoints or {}),
+    }
     errors: list[str] = []
 
-    # 1. Litterbox (temporary catbox file host, up to 1 GB)
-    try:
-        out = _multipart_upload(
-            "https://litterbox.catbox.moe/resources/internals/api.php",
-            {"reqtype": "fileupload", "time": valid_expiry},
-            "fileToUpload",
-            p,
-        )
-        if out.startswith("https://"):
-            return out, f"Uploaded to Litterbox ({valid_expiry}): {out}"
-        errors.append(f"litterbox: {out[:120]}")
-    except Exception as exc:
-        errors.append(f"litterbox: {exc}")
+    def _note_err(host: str, exc: Exception) -> None:
+        if isinstance(exc, _HttpStatusError) and exc.status == 413:
+            print(f"[warn] {host} returned HTTP 413 (file too large); switching host...", flush=True)
+        errors.append(f"{host}: {exc}")
 
-    # 2. tmpfiles.org fallback
+    # 1. Litterbox (up to ~1 GB temporary box)
+    if size_mb <= 990:
+        try:
+            out = _multipart_upload(eps["litterbox"], {"reqtype": "fileupload", "time": valid_expiry}, "fileToUpload", p)
+            if out.startswith("https://") or out.startswith("http://"):
+                return out, f"Uploaded to Litterbox ({valid_expiry}, {size_mb:.1f} MB): {out}"
+            errors.append(f"litterbox: {out[:120]}")
+        except Exception as exc:
+            _note_err("litterbox", exc)
+
+    # 2. Gofile (unlimited size temp file box)
     try:
-        raw = _multipart_upload("https://tmpfiles.org/api/v1/upload", {}, "file", p)
+        raw = _multipart_upload(eps["gofile"], {}, "file", p, timeout=600)
         payload = json.loads(raw)
-        url = str((payload.get("data") or {}).get("url") or "").strip()
+        url = str((payload.get("data") or {}).get("downloadPage") or "").strip()
         if url.startswith("http"):
-            direct = url.replace("tmpfiles.org/", "tmpfiles.org/dl/", 1)
-            return direct, f"Uploaded to tmpfiles.org: {direct}"
-        errors.append(f"tmpfiles: {raw[:120]}")
+            return url, f"Uploaded to Gofile ({size_mb:.1f} MB): {url}"
+        errors.append(f"gofile: {raw[:120]}")
     except Exception as exc:
-        errors.append(f"tmpfiles: {exc}")
+        _note_err("gofile", exc)
 
-    # 3. 0x0.st fallback
-    try:
-        out = _multipart_upload("https://0x0.st", {"expires": "24"}, "file", p)
-        if out.startswith("http"):
-            return out, f"Uploaded to 0x0.st: {out}"
-        errors.append(f"0x0.st: {out[:120]}")
-    except Exception as exc:
-        errors.append(f"0x0.st: {exc}")
+    # 3. tmpfiles.org fallback (100 MB cap)
+    if size_mb <= 95:
+        try:
+            raw = _multipart_upload(eps["tmpfiles"], {}, "file", p)
+            payload = json.loads(raw)
+            url = str((payload.get("data") or {}).get("url") or "").strip()
+            if url.startswith("http"):
+                direct = url.replace("tmpfiles.org/", "tmpfiles.org/dl/", 1)
+                return direct, f"Uploaded to tmpfiles.org: {direct}"
+            errors.append(f"tmpfiles: {raw[:120]}")
+        except Exception as exc:
+            _note_err("tmpfiles", exc)
+
+    # 4. 0x0.st fallback (512 MiB cap)
+    if size_mb <= 480:
+        try:
+            out = _multipart_upload(eps["0x0"], {"expires": "24"}, "file", p)
+            if out.startswith("http"):
+                return out, f"Uploaded to 0x0.st: {out}"
+            errors.append(f"0x0.st: {out[:120]}")
+        except Exception as exc:
+            _note_err("0x0.st", exc)
 
     raise RuntimeError("Temp File Box upload failed (" + "; ".join(errors) + ")")
 
@@ -825,12 +914,43 @@ STUDIO_CSS = """
 }
 .lyt-rail .block { padding: 2px 0 !important; }
 .lyt-rail .wrap,
+.lyt-rail .wrap-inner,
+.lyt-rail .secondary-wrap,
 .lyt-rail input:not([type="radio"]):not([type="checkbox"]),
 .lyt-rail select,
 .lyt-rail textarea {
-  background: #111824 !important;
-  border-color: rgba(148, 163, 184, 0.22) !important;
+  background: #101723 !important;
+  border-color: rgba(148, 163, 184, 0.24) !important;
   color: #f1f5f9 !important;
+  border-radius: 9px !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease !important;
+}
+.lyt-rail .wrap:focus-within,
+.lyt-rail input:not([type="radio"]):not([type="checkbox"]):focus,
+.lyt-rail select:focus,
+.lyt-rail textarea:focus {
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22) !important;
+}
+.lyt-rail ul.options {
+  background: #0c121c !important;
+  border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.68) !important;
+  padding: 4px !important;
+  scrollbar-width: thin;
+  scrollbar-color: #334155 #0b1118;
+}
+.lyt-rail ul.options li.item {
+  border-radius: 7px !important;
+  color: #cbd5e1 !important;
+  font-size: 13px !important;
+  padding: 7px 10px !important;
+}
+.lyt-rail ul.options li.item:hover,
+.lyt-rail ul.options li.item.selected {
+  background: rgba(56, 189, 248, 0.16) !important;
+  color: #f8fafc !important;
 }
 .lyt-rail input[type="radio"],
 .lyt-rail input[type="checkbox"] {
@@ -1045,7 +1165,11 @@ def build_app():
                     )
                     btn_refresh_sidebar = gr.Button("Refresh", scale=1, min_width=92)
 
-                local_audio = gr.Audio(label="Upload MP3 / WAV / M4A", type="filepath", visible=False)
+                local_audio = gr.Audio(
+                    label="Upload MP3 / WAV / M4A (>50 MB? Use Sidebar /content to bypass gradio.live proxy 413)",
+                    type="filepath",
+                    visible=False,
+                )
                 with gr.Row(visible=False, elem_classes=["lyt-actions"]) as row_search:
                     query = gr.Textbox(label="Search Song (Artist - Title)", value="Hindia - Evaluasi", scale=4)
                     btn_search_audio = gr.Button("Search", scale=1, min_width=92)
@@ -1440,6 +1564,8 @@ def launch_app(**kwargs: Any):
         if Path("/content").exists():
             paths.append("/content")
         kwargs.setdefault("allowed_paths", paths)
+    if "max_file_size" in launch_params:
+        kwargs.setdefault("max_file_size", "2gb")
     return app.queue().launch(**kwargs)
 
 

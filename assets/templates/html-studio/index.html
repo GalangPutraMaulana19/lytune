@@ -815,6 +815,301 @@
     </div>
   </div>
 
+  <!-- VARIANT 51: WIRESHARK PACKET INSPECTOR -->
+  <div class="variant-host" id="host-wireshark">
+    <div class="ws2-shell">
+      <div class="ws2-header">
+        <span id="ws2-head">Wireshark • eth0 (lyric.tcp)</span>
+        <span id="ws2-bpm" style="color:var(--accent);">120 BPM</span>
+      </div>
+      <div class="ws2-table" id="ws2-rows"></div>
+      <div class="ws2-hex" id="ws2-hex"></div>
+      <div class="ws2-code" id="ws2-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 52: GRAFANA TELEMETRY DASHBOARD -->
+  <div class="variant-host" id="host-grafana">
+    <div class="grf-shell">
+      <div class="grf-header">
+        <span id="grf-head">Grafana // Vocal Observability</span>
+        <span id="grf-bpm" style="color:var(--accent);">120 BPM</span>
+      </div>
+      <div class="grf-stats" id="grf-stats"></div>
+      <div class="grf-chart-wrap"><canvas id="grf-canvas"></canvas></div>
+      <div class="grf-lyric" id="grf-lyric"></div>
+      <div class="grf-code" id="grf-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 53: RETRO OS 95 DIALOG -->
+  <div class="variant-host" id="host-win95">
+    <div class="w95-shell">
+      <div class="w95-window">
+        <div class="w95-titlebar">
+          <span id="w95-title">lytune.exe — Audio Exception</span>
+          <span class="w95-btns"><span>_</span><span>□</span><span>×</span></span>
+        </div>
+        <div class="w95-body">
+          <div class="w95-row">
+            <div class="w95-icon">!</div>
+            <div class="w95-msg" id="w95-msg"></div>
+          </div>
+          <div class="w95-codebox" id="w95-code"></div>
+          <div class="w95-actions">
+            <span class="w95-btn active">OK</span>
+            <span class="w95-btn">Sync</span>
+          </div>
+        </div>
+        <div class="w95-statusbar" id="w95-status">Ready • 120 BPM</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 54: ANAMORPHIC CINEMA SUBTITLE -->
+  <div class="variant-host" id="host-cinema">
+    <div class="cin-shell">
+      <div class="cin-matte-top">
+        <span id="cin-meta">2.39:1 ANAMORPHIC • 24FPS</span>
+        <span id="cin-tc" style="color:var(--accent);">00:00:00:00</span>
+      </div>
+      <div class="cin-frame">
+        <div class="cin-sub" id="cin-sub"></div>
+      </div>
+      <div class="cin-matte-bot">
+        <span id="cin-code"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 55: LEETCODE / ONLINE JUDGE -->
+  <div class="variant-host" id="host-leetcode">
+    <div class="lc-shell">
+      <div class="lc-header">
+        <span id="lc-head">#133 · SingUntilDone.ts</span>
+        <span class="lc-verdict" id="lc-verdict">● Accepted (0 ms)</span>
+      </div>
+      <div class="lc-code-card" id="lc-code"></div>
+      <div class="lc-cases" id="lc-cases"></div>
+      <div class="lc-lyric" id="lc-lyric"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 56: 3D WIREFRAME CUBE HUD -->
+  <div class="variant-host" id="host-cube">
+    <div class="cube-shell">
+      <div class="cube-header">
+        <span id="cube-head">MESH.3D // PERSPECTIVE</span>
+        <span id="cube-bpm" style="color:var(--accent);">120 BPM</span>
+      </div>
+      <div class="cube-canvas-wrap"><canvas id="cube-canvas"></canvas></div>
+      <div class="cube-lyric" id="cube-lyric"></div>
+      <div class="cube-code" id="cube-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 57: TURNTABLE VINYL DECK -->
+  <div class="variant-host" id="host-vinyl">
+    <div class="vnl-shell">
+      <div class="vnl-deck">
+        <div class="vnl-platter" id="vnl-platter">
+          <div class="vnl-grooves"></div>
+          <div class="vnl-center">
+            <span id="vnl-label">SIDE A</span>
+          </div>
+        </div>
+        <div class="vnl-arm" id="vnl-arm"></div>
+      </div>
+      <div class="vnl-lyric" id="vnl-lyric"></div>
+      <div class="vnl-code" id="vnl-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 58: GIT MERGE CONFLICT RESOLVER -->
+  <div class="variant-host" id="host-conflict">
+    <div class="conf-shell">
+      <div class="conf-header">
+        <span id="conf-head">MERGE CONFLICT • src/feelings.ts</span>
+        <span id="conf-bpm" style="color:var(--accent);">Accept Both Changes</span>
+      </div>
+      <div class="conf-block" id="conf-block"></div>
+      <div class="conf-lyric" id="conf-lyric"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 59: DOCKER COMPOSE STACK -->
+  <div class="variant-host" id="host-compose">
+    <div class="cmp-shell">
+      <div class="cmp-header">
+        <span id="cmp-head">docker compose up --watch</span>
+        <span style="color:#4ade80;">● 3/3 Healthy</span>
+      </div>
+      <div class="cmp-services" id="cmp-services"></div>
+      <div class="cmp-logs" id="cmp-logs"></div>
+      <div class="cmp-code" id="cmp-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 60: LINUX NEOFETCH INFO CARD -->
+  <div class="variant-host" id="host-neofetch">
+    <div class="neo-shell">
+      <div class="neo-top">
+        <pre class="neo-ascii" id="neo-ascii"></pre>
+        <div class="neo-info" id="neo-info"></div>
+      </div>
+      <div class="neo-lyric" id="neo-lyric"></div>
+      <div class="neo-code" id="neo-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 61: NOTION EDITORIAL PAGE -->
+  <div class="variant-host" id="host-notion">
+    <div class="ntn-shell">
+      <div class="ntn-crumb" id="ntn-crumb">Workspace / Lyrics / Page</div>
+      <div class="ntn-title" id="ntn-title">Track Title</div>
+      <div class="ntn-callout">
+        <span class="ntn-callout-icon">✦</span>
+        <div class="ntn-callout-text" id="ntn-callout"></div>
+      </div>
+      <div class="ntn-code" id="ntn-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 62: TACTICAL RADAR SONAR -->
+  <div class="variant-host" id="host-radar">
+    <div class="rad-shell">
+      <div class="rad-header">
+        <span id="rad-head">SONAR // LOCKED</span>
+        <span id="rad-bpm" style="color:var(--accent);">120 BPM</span>
+      </div>
+      <div class="rad-canvas-wrap"><canvas id="rad-canvas"></canvas></div>
+      <div class="rad-lyric" id="rad-lyric"></div>
+      <div class="rad-code" id="rad-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 63: STORYBOOK UI COMPONENT SPEC -->
+  <div class="variant-host" id="host-storybook">
+    <div class="sb-shell">
+      <div class="sb-header">
+        <span id="sb-head">Storybook / LyricLine.stories.tsx</span>
+        <span style="color:var(--accent);">Controls</span>
+      </div>
+      <div class="sb-canvas" id="sb-preview"></div>
+      <div class="sb-props" id="sb-props"></div>
+      <div class="sb-code" id="sb-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 64: LED SPECTRUM ANALYZER -->
+  <div class="variant-host" id="host-eq">
+    <div class="eq-shell">
+      <div class="eq-header">
+        <span id="eq-head">DSP // 24-BAND SPECTRUM</span>
+        <span id="eq-bpm" style="color:var(--accent);">120 BPM</span>
+      </div>
+      <div class="eq-canvas-wrap"><canvas id="eq-canvas"></canvas></div>
+      <div class="eq-lyric" id="eq-lyric"></div>
+      <div class="eq-code" id="eq-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 65: THERMAL CODE RECEIPT -->
+  <div class="variant-host" id="host-receipt">
+    <div class="rcp-shell">
+      <div class="rcp-paper">
+        <div class="rcp-head" id="rcp-head">LYTUNE STORE // RECEIPT</div>
+        <div class="rcp-divider">--------------------------------</div>
+        <div class="rcp-items" id="rcp-items"></div>
+        <div class="rcp-divider">--------------------------------</div>
+        <div class="rcp-total" id="rcp-total"></div>
+        <div class="rcp-code" id="rcp-code"></div>
+        <div class="rcp-bars" id="rcp-bars"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VARIANT 66: IMESSAGE MIDNIGHT CHAT -->
+  <div class="variant-host" id="host-imessage">
+    <div class="imsg-shell">
+      <div class="imsg-header">
+        <div class="imsg-avatar-badge" id="imsg-avatar">♡</div>
+        <div class="imsg-head-meta">
+          <div class="imsg-contact" id="imsg-contact">Midnight Draft</div>
+          <div class="imsg-sub" id="imsg-sub">iMessage • Live Audio</div>
+        </div>
+      </div>
+      <div class="imsg-thread" id="imsg-thread"></div>
+      <div class="imsg-meta-row">
+        <div class="imsg-typing"><span></span><span></span><span></span></div>
+        <span id="imsg-status">Delivered</span>
+      </div>
+      <div class="imsg-code" id="imsg-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 67: INSTAGRAM NOTES BUBBLE -->
+  <div class="variant-host" id="host-ignotes">
+    <div class="ign-shell">
+      <div class="ign-center">
+        <div class="ign-bubble-wrap">
+          <div class="ign-bubble" id="ign-lyric"></div>
+          <div class="ign-tail-lg"></div>
+          <div class="ign-tail-sm"></div>
+        </div>
+        <div class="ign-avatar-ring">
+          <div class="ign-avatar" id="ign-initials">LY</div>
+        </div>
+        <div class="ign-handle-row">
+          <span id="ign-handle">@artist</span>
+          <span class="ign-bpm-pill" id="ign-bpm">♫ 120 BPM</span>
+        </div>
+      </div>
+      <div class="ign-code" id="ign-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 68: CURSOR AI AGENT COMPOSER -->
+  <div class="variant-host" id="host-cursor">
+    <div class="cur-shell">
+      <div class="cur-card">
+        <div class="cur-header">
+          <span id="cur-file">Composer • track.ts</span>
+          <span class="cur-accept">Accept All ⌘⏎</span>
+        </div>
+        <div class="cur-chip" id="cur-chip">✦ Agent synced vocal track</div>
+        <div class="cur-diff" id="cur-diff"></div>
+      </div>
+      <div class="cur-lyric" id="cur-lyric"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 69: VIRAL TIKTOK WORD-POP GLOW -->
+  <div class="variant-host" id="host-karaoke">
+    <div class="krk-shell">
+      <div class="krk-top">
+        <span class="krk-pill" id="krk-head">VOCAL SYNC</span>
+      </div>
+      <div class="krk-words" id="krk-words"></div>
+      <div class="krk-code" id="krk-code"></div>
+    </div>
+  </div>
+
+  <!-- VARIANT 70: APPLE NOTES LATE-NIGHT DRAFT -->
+  <div class="variant-host" id="host-apple-notes">
+    <div class="an-shell">
+      <div class="an-card">
+        <div class="an-nav">
+          <span>‹ Notes</span>
+          <span>Done</span>
+        </div>
+        <div class="an-date" id="an-date">Today at 02:17 AM</div>
+        <div class="an-body" id="an-body"></div>
+        <div class="an-code" id="an-code"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="monitor-vignette"></div>
   <div class="scanlines"></div>
 
@@ -896,6 +1191,26 @@
         "qr-matrix-badge": "host-qr",
         "browser-console-repl": "host-repl",
         "zen-typewriter-minimal": "host-zen",
+        "wireshark-packet-trace": "host-wireshark",
+        "grafana-metrics-panel": "host-grafana",
+        "win95-desktop-dialog": "host-win95",
+        "cinema-letterbox-sub": "host-cinema",
+        "leetcode-judge-pass": "host-leetcode",
+        "raytracing-wireframe-cube": "host-cube",
+        "vinyl-record-turntable": "host-vinyl",
+        "git-merge-conflict": "host-conflict",
+        "docker-compose-stack": "host-compose",
+        "neofetch-system-card": "host-neofetch",
+        "notion-minimal-doc": "host-notion",
+        "cyber-radar-sonar": "host-radar",
+        "storybook-component-doc": "host-storybook",
+        "matrix-audio-equalizer": "host-eq",
+        "cyber-receipt-thermal": "host-receipt",
+        "iphone-imessage-typing": "host-imessage",
+        "instagram-notes-lyric": "host-ignotes",
+        "cursor-ai-composer": "host-cursor",
+        "lyrics-karaoke-glow": "host-karaoke",
+        "iphone-notes-confession": "host-apple-notes",
       };
 
       const FONT_SPEC = {
@@ -1525,6 +1840,175 @@
         ctx.moveTo(playX, 0);
         ctx.lineTo(playX, ch);
         ctx.stroke();
+      }
+
+      function drawWireframeCube(t, energy, pulse) {
+        const canvas = getEl("cube-canvas");
+        if (!canvas) return;
+        const cw = canvas.clientWidth || 720;
+        const ch = canvas.clientHeight || 420;
+        if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+        const ctx = canvas.getContext("2d");
+        const p = manifest.art_direction.palette;
+        ctx.clearRect(0, 0, cw, ch);
+
+        const ax = t * 0.95;
+        const ay = t * 1.35;
+        const az = t * 0.45;
+        const scale = Math.min(cw, ch) * (0.28 + pulse * 0.06 + energy * 0.05);
+        const verts = [
+          [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+          [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1],
+        ];
+        const edges = [
+          [0,1],[1,2],[2,3],[3,0],
+          [4,5],[5,6],[6,7],[7,4],
+          [0,4],[1,5],[2,6],[3,7],
+        ];
+        const proj = verts.map(([x, y, z]) => {
+          const y1 = y * Math.cos(ax) - z * Math.sin(ax);
+          const z1 = y * Math.sin(ax) + z * Math.cos(ax);
+          const x2 = x * Math.cos(ay) + z1 * Math.sin(ay);
+          const z2 = -x * Math.sin(ay) + z1 * Math.cos(ay);
+          const x3 = x2 * Math.cos(az) - y1 * Math.sin(az);
+          const y3 = x2 * Math.sin(az) + y1 * Math.cos(az);
+          const f = 3.2 / (3.2 - z2 * 0.55);
+          return [cw / 2 + x3 * scale * f, ch / 2 + y3 * scale * f];
+        });
+        ctx.strokeStyle = p.accent;
+        ctx.lineWidth = 2.6 + pulse * 1.4;
+        ctx.shadowBlur = 16;
+        ctx.shadowColor = p.accent;
+        ctx.beginPath();
+        edges.forEach(([a, b]) => {
+          ctx.moveTo(proj[a][0], proj[a][1]);
+          ctx.lineTo(proj[b][0], proj[b][1]);
+        });
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = p.secondary_accent || p.accent;
+        proj.forEach(([px, py]) => {
+          ctx.beginPath();
+          ctx.arc(px, py, 4.5 + pulse * 2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      function drawRadarSonar(t, energy, pulse) {
+        const canvas = getEl("rad-canvas");
+        if (!canvas) return;
+        const cw = canvas.clientWidth || 720;
+        const ch = canvas.clientHeight || 420;
+        if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+        const ctx = canvas.getContext("2d");
+        const p = manifest.art_direction.palette;
+        ctx.clearRect(0, 0, cw, ch);
+        const cx = cw / 2, cy = ch / 2;
+        const rMax = Math.min(cw, ch) * 0.42;
+
+        ctx.strokeStyle = `${p.accent}44`;
+        ctx.lineWidth = 1.5;
+        [0.33, 0.66, 1].forEach((f) => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, rMax * f, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+        ctx.beginPath();
+        ctx.moveTo(cx - rMax, cy); ctx.lineTo(cx + rMax, cy);
+        ctx.moveTo(cx, cy - rMax); ctx.lineTo(cx, cy + rMax);
+        ctx.stroke();
+
+        const sweep = (t * 2.1) % (Math.PI * 2);
+        ctx.fillStyle = `${p.accent}2e`;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, rMax, sweep - 0.55, sweep);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = p.accent;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(sweep) * rMax, cy + Math.sin(sweep) * rMax);
+        ctx.stroke();
+
+        for (let b = 0; b < 6; b++) {
+          const ang = b * 1.05 + 0.4;
+          const dist = rMax * (0.28 + ((b * 37) % 60) / 100);
+          const bx = cx + Math.cos(ang) * dist;
+          const by = cy + Math.sin(ang) * dist;
+          ctx.fillStyle = b % 2 === 0 ? (p.secondary_accent || p.accent) : p.accent;
+          ctx.beginPath();
+          ctx.arc(bx, by, 4 + pulse * 4 + energy * 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawLedEqualizer(t, energy, pulse) {
+        const canvas = getEl("eq-canvas");
+        if (!canvas) return;
+        const cw = canvas.clientWidth || 840;
+        const ch = canvas.clientHeight || 360;
+        if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+        const ctx = canvas.getContext("2d");
+        const p = manifest.art_direction.palette;
+        ctx.clearRect(0, 0, cw, ch);
+
+        const bands = 24;
+        const rows = 16;
+        const gap = 6;
+        const colW = (cw - gap * (bands + 1)) / bands;
+        const rowH = (ch - gap * (rows + 1)) / rows;
+        for (let b = 0; b < bands; b++) {
+          const v = clamp01(0.2 + energy * 0.55 + pulse * 0.25 + 0.22 * Math.sin(t * 7.5 + b * 0.55) + 0.14 * Math.cos(t * 11 - b * 0.35));
+          const lit = Math.max(1, Math.round(v * rows));
+          for (let r = 0; r < rows; r++) {
+            const x = gap + b * (colW + gap);
+            const y = ch - gap - (r + 1) * (rowH + gap) + gap;
+            if (r < lit) {
+              ctx.fillStyle = r >= rows - 3 ? (p.secondary_accent || "#f43f5e") : p.accent;
+            } else {
+              ctx.fillStyle = "rgba(255,255,255,0.06)";
+            }
+            ctx.fillRect(x, y, Math.max(4, colW), Math.max(4, rowH));
+          }
+        }
+      }
+
+      function drawGrafanaGraph(t, energy, pulse) {
+        const canvas = getEl("grf-canvas");
+        if (!canvas) return;
+        const cw = canvas.clientWidth || 860;
+        const ch = canvas.clientHeight || 260;
+        if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+        const ctx = canvas.getContext("2d");
+        const p = manifest.art_direction.palette;
+        ctx.clearRect(0, 0, cw, ch);
+
+        ctx.strokeStyle = "rgba(255,255,255,0.07)";
+        ctx.lineWidth = 1;
+        for (let g = 1; g < 4; g++) {
+          const gy = (g / 4) * ch;
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(cw, gy); ctx.stroke();
+        }
+        const pts = 44;
+        ctx.beginPath();
+        for (let i = 0; i <= pts; i++) {
+          const x = (i / pts) * cw;
+          const v = clamp01(0.22 + energy * 0.5 + 0.2 * Math.sin(i * 0.42 - t * 4.2) + pulse * 0.18 * Math.cos(i * 0.9 + t * 5));
+          const y = ch - (v * ch * 0.78 + ch * 0.1);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = p.accent;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.lineTo(cw, ch); ctx.lineTo(0, ch); ctx.closePath();
+        const grad = ctx.createLinearGradient(0, 0, 0, ch);
+        grad.addColorStop(0, `${p.accent}44`);
+        grad.addColorStop(1, "transparent");
+        ctx.fillStyle = grad;
+        ctx.fill();
       }
 
       function applyMacroCamera(activeIdx, activeChars, activeEntry, t, pulse, isOutro, clipEnd, rowStep) {
@@ -2371,6 +2855,214 @@
           const bar = getEl("zn-bar"); if (bar) bar.style.width = `${pct.toFixed(1)}%`;
           setHtmlKeyed("zn-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
           document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.015).toFixed(4));
+
+        } else if (activeVariant === "wireshark-packet-trace") {
+          const visible = codeEntries.slice(Math.max(0, activeIdx - 3), activeIdx + 2);
+          setHtmlKeyed("ws2-rows", `${activeIdx}:${Math.floor(t * 2)}`, () => visible.map((e, i) => {
+            const isCurr = e.ln === activeEntry.ln;
+            return `<div class="ws2-row ${isCurr ? "curr" : ""}">
+              <span>#${e.ln}</span><span>${fmtTime(e.start)}</span><span>TCP</span><span>${escapeHtml((e.text || manifest.track.title).slice(0, 32))}</span>
+            </div>`;
+          }).join(""));
+          const raw = activeEntry.text || manifest.track.title;
+          const hex = raw.slice(0, 14).split("").map((c) => c.charCodeAt(0).toString(16).padStart(2, "0")).join(" ");
+          setText("ws2-hex", `0000  ${hex}  |  ${raw.slice(0, 24)}`);
+          setHtmlKeyed("ws2-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.022).toFixed(4));
+
+        } else if (activeVariant === "grafana-metrics-panel") {
+          const lat = Math.round(18 + (1 - energy) * 28 + pulse * 12);
+          setHtmlKeyed("grf-stats", `${activeIdx}:${lat}`, () => `
+            <div class="grf-card"><div class="grf-lbl">TEMPO</div><div class="grf-val">${Math.round(manifest.audio_analysis.bpm)} BPM</div></div>
+            <div class="grf-card"><div class="grf-lbl">ENERGY</div><div class="grf-val">${Math.round(energy * 100)}%</div></div>
+            <div class="grf-card"><div class="grf-lbl">P99 SYNC</div><div class="grf-val">${lat} ms</div></div>`);
+          drawGrafanaGraph(t, energy, pulse);
+          setText("grf-lyric", activeEntry.text || manifest.track.title);
+          setHtmlKeyed("grf-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.024).toFixed(4));
+
+        } else if (activeVariant === "win95-desktop-dialog") {
+          setText("w95-msg", activeEntry.text || manifest.track.title);
+          setHtmlKeyed("w95-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          setText("w95-status", `Line ${activeEntry.ln} • ${fmtTime(t)} • ${Math.round(manifest.audio_analysis.bpm)} BPM`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.02).toFixed(4));
+
+        } else if (activeVariant === "cinema-letterbox-sub") {
+          const secs = Math.floor(t);
+          const frm = String(Math.floor((t - secs) * 24)).padStart(2, "0");
+          setText("cin-tc", `${fmtTime(t)}:${frm}`);
+          const words = activeEntry.words || [];
+          const wKey = words.map((w) => (t >= w.start ? "1" : "0")).join("");
+          setHtmlKeyed("cin-sub", `${activeIdx}:${wKey}`, () => words.length
+            ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.3};color:${w.emphasis && t >= w.start ? "var(--accent)" : "#f8fafc"};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title));
+          setHtmlKeyed("cin-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.016).toFixed(4));
+
+        } else if (activeVariant === "leetcode-judge-pass") {
+          setText("lc-verdict", `● Accepted (${Math.round(energy * 24)} ms)`);
+          setHtmlKeyed("lc-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          setHtmlKeyed("lc-cases", `${activeIdx}`, () => `
+            <span class="lc-pill ok">✓ Case ${activeEntry.ln} Passed</span>
+            <span class="lc-pill">${Math.round(manifest.audio_analysis.bpm)} BPM</span>
+            <span class="lc-pill">${fmtTime(t)}</span>`);
+          setText("lc-lyric", activeEntry.text || manifest.track.title);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.025).toFixed(4));
+
+        } else if (activeVariant === "raytracing-wireframe-cube") {
+          drawWireframeCube(t, energy, pulse);
+          const words = activeEntry.words || [];
+          const wKey = words.map((w) => (t >= w.start ? "1" : "0")).join("");
+          setHtmlKeyed("cube-lyric", `${activeIdx}:${wKey}`, () => words.length
+            ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.28};color:${w.emphasis && t >= w.start ? "var(--accent)" : "var(--text)"};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title));
+          setHtmlKeyed("cube-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.032).toFixed(4));
+
+        } else if (activeVariant === "vinyl-record-turntable") {
+          const deg = (t * (manifest.audio_analysis.bpm / 60) * 45) % 360;
+          const platter = getEl("vnl-platter");
+          if (platter) platter.style.transform = `rotate(${deg.toFixed(1)}deg)`;
+          const pct = clamp01((t - clipStart) / Math.max(1, clipEnd - clipStart));
+          const arm = getEl("vnl-arm");
+          if (arm) arm.style.transform = `rotate(${(12 + pct * 22).toFixed(1)}deg)`;
+          const words = activeEntry.words || [];
+          const wKey = words.map((w) => (t >= w.start ? "1" : "0")).join("");
+          setHtmlKeyed("vnl-lyric", `${activeIdx}:${wKey}`, () => words.length
+            ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.28};color:${w.emphasis && t >= w.start ? "var(--accent)" : "var(--text)"};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title));
+          setHtmlKeyed("vnl-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.025).toFixed(4));
+
+        } else if (activeVariant === "git-merge-conflict") {
+          const prevLine = codeEntries[Math.max(0, activeIdx - 1)];
+          setHtmlKeyed("conf-block", `${activeIdx}:${activeChars}`, () => `
+            <div class="conf-marker head">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</div>
+            <div class="conf-ours">${escapeHtml(prevLine && prevLine !== activeEntry ? prevLine.code.trim() : "// previous_feeling()")}</div>
+            <div class="conf-marker eq">=======</div>
+            <div class="conf-theirs">${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span></div>
+            <div class="conf-marker main">&gt;&gt;&gt;&gt;&gt;&gt;&gt; main</div>`);
+          setText("conf-lyric", activeEntry.text || manifest.track.title);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.024).toFixed(4));
+
+        } else if (activeVariant === "docker-compose-stack") {
+          setHtmlKeyed("cmp-services", `${activeIdx}`, () => `
+            <div class="cmp-svc"><span style="color:#4ade80;">●</span><span>lyric-sync</span><span>Up ${fmtTime(t)}</span></div>
+            <div class="cmp-svc"><span style="color:#4ade80;">●</span><span>audio-dsp</span><span>${Math.round(manifest.audio_analysis.bpm)} BPM</span></div>
+            <div class="cmp-svc"><span style="color:var(--accent);">●</span><span>studio-gpu</span><span>${Math.round(energy * 100)}% load</span></div>`);
+          const visible = codeEntries.slice(Math.max(0, activeIdx - 2), activeIdx + 1);
+          setHtmlKeyed("cmp-logs", `${activeIdx}`, () => visible.map((e, i) => `<div class="cmp-log-line ${i === visible.length - 1 ? "curr" : ""}"><span style="color:var(--accent);">lyric-sync |</span> ${escapeHtml(e.text || manifest.track.title)}</div>`).join(""));
+          setHtmlKeyed("cmp-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.022).toFixed(4));
+
+        } else if (activeVariant === "neofetch-system-card") {
+          setText("neo-ascii", "  ▄▄▄  \n ██▀██ \n █▄▄▄█ \n  ▀ ▀  \nLYTUNE");
+          setHtmlKeyed("neo-info", `${activeIdx}:${Math.round(energy * 100)}`, () => `
+            <div><span style="color:var(--accent);">track@lytune</span></div>
+            <div><b>Title:</b> ${escapeHtml(manifest.track.title)}</div>
+            <div><b>Artist:</b> ${escapeHtml(manifest.track.artist)}</div>
+            <div><b>Tempo:</b> ${Math.round(manifest.audio_analysis.bpm)} BPM</div>
+            <div><b>Clock:</b> ${fmtTime(t)} / ${fmtTime(clipEnd)}</div>
+            <div class="neo-pal"><span></span><span></span><span></span><span></span></div>`);
+          setText("neo-lyric", activeEntry.text || manifest.track.title);
+          setHtmlKeyed("neo-code", `${activeIdx}:${activeChars}`, () => `$ ${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.02).toFixed(4));
+
+        } else if (activeVariant === "notion-minimal-doc") {
+          setText("ntn-title", `${manifest.track.title} — ${manifest.track.artist}`);
+          const words = activeEntry.words || [];
+          const wKey = words.map((w) => (t >= w.start ? "1" : "0")).join("");
+          setHtmlKeyed("ntn-callout", `${activeIdx}:${wKey}`, () => words.length
+            ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.3};color:${w.emphasis && t >= w.start ? "var(--accent)" : "var(--text)"};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title));
+          setHtmlKeyed("ntn-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.018).toFixed(4));
+
+        } else if (activeVariant === "cyber-radar-sonar") {
+          drawRadarSonar(t, energy, pulse);
+          setText("rad-lyric", activeEntry.text || manifest.track.title);
+          setHtmlKeyed("rad-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.032).toFixed(4));
+
+        } else if (activeVariant === "storybook-component-doc") {
+          setHtmlKeyed("sb-preview", `${activeIdx}`, () => `<div class="sb-pill">${fmtTime(t)}</div><div class="sb-lyric">${escapeHtml(activeEntry.text || manifest.track.title)}</div>`);
+          setHtmlKeyed("sb-props", `${activeIdx}:${Math.round(energy * 100)}`, () => `
+            <div><span>bpm</span><span>${Math.round(manifest.audio_analysis.bpm)}</span></div>
+            <div><span>energy</span><span>${energy.toFixed(2)}</span></div>
+            <div><span>line</span><span>#${activeEntry.ln}</span></div>`);
+          setHtmlKeyed("sb-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.022).toFixed(4));
+
+        } else if (activeVariant === "matrix-audio-equalizer") {
+          drawLedEqualizer(t, energy, pulse);
+          setText("eq-lyric", activeEntry.text || manifest.track.title);
+          setHtmlKeyed("eq-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.035).toFixed(4));
+
+        } else if (activeVariant === "cyber-receipt-thermal") {
+          const visible = codeEntries.slice(Math.max(0, activeIdx - 3), activeIdx + 1);
+          setHtmlKeyed("rcp-items", `${activeIdx}`, () => visible.map((e, i) => {
+            const isCurr = i === visible.length - 1;
+            return `<div class="rcp-item ${isCurr ? "curr" : ""}"><span>${fmtTime(e.start)}</span><span>${escapeHtml((e.text || manifest.track.title).slice(0, 26))}</span></div>`;
+          }).join(""));
+          setText("rcp-total", `TOTAL ${fmtTime(t)}   BPM ${Math.round(manifest.audio_analysis.bpm)}`);
+          setHtmlKeyed("rcp-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          setHtmlKeyed("rcp-bars", `${activeIdx}`, () => Array.from({ length: 28 }, (_, i) => `<span style="width:${(i % 3 === 0 ? 4 : 2)}px;"></span>`).join(""));
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.02).toFixed(4));
+
+        } else if (activeVariant === "iphone-imessage-typing") {
+          const prevEntry = activeIdx > 0 ? codeEntries[activeIdx - 1] : null;
+          const prevTxt = prevEntry && prevEntry.text ? prevEntry.text : `${manifest.track.title} — ${manifest.track.artist}`;
+          setHtmlKeyed("imsg-thread", `${activeIdx}`, () => `
+            <div class="imsg-bub in">${escapeHtml(prevTxt)}</div>
+            <div class="imsg-bub out">${escapeHtml(activeEntry.text || manifest.track.title)}</div>`);
+          setText("imsg-status", `Delivered • ${fmtTime(t)}`);
+          setHtmlKeyed("imsg-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.024).toFixed(4));
+
+        } else if (activeVariant === "instagram-notes-lyric") {
+          const words = activeEntry.words || [];
+          const wKey = words.map((w) => (t >= w.start ? "1" : "0")).join("");
+          setHtmlKeyed("ign-lyric", `${activeIdx}:${wKey}`, () => words.length
+            ? words.map((w) => `<span style="opacity:${t >= w.start ? 1 : 0.38};">${escapeHtml(w.text)}</span>`).join(" ")
+            : escapeHtml(activeEntry.text || manifest.track.title));
+          setText("ign-bpm", `♫ ${Math.round(manifest.audio_analysis.bpm)} BPM`);
+          setHtmlKeyed("ign-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.028).toFixed(4));
+
+        } else if (activeVariant === "cursor-ai-composer") {
+          setText("cur-chip", `✦ Agent applied 1 vocal edit • ${fmtTime(t)}`);
+          setHtmlKeyed("cur-diff", `${activeIdx}:${activeChars}`, () => `
+            <div class="cur-line del">- ${escapeHtml(activeEntry.diffOld || "// waiting_for_beat()")}</div>
+            <div class="cur-line add">+ ${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span></div>`);
+          setText("cur-lyric", activeEntry.text || manifest.track.title);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.026).toFixed(4));
+
+        } else if (activeVariant === "lyrics-karaoke-glow") {
+          const words = (activeEntry.words && activeEntry.words.length)
+            ? activeEntry.words
+            : (activeEntry.text || manifest.track.title).split(/\s+/).filter(Boolean).map((txt, idx, arr) => {
+                const dur = Math.max(0.25, (activeEntry.end - activeEntry.start) / Math.max(1, arr.length));
+                return { text: txt, start: activeEntry.start + idx * dur, end: activeEntry.start + (idx + 1) * dur };
+              });
+          let activeWordIdx = 0;
+          words.forEach((w, idx) => { if (t >= w.start) activeWordIdx = idx; });
+          setHtmlKeyed("krk-words", `${activeIdx}:${activeWordIdx}`, () => words.map((w, idx) => {
+            const cls = idx === activeWordIdx ? "krk-word pop" : (idx < activeWordIdx ? "krk-word sung" : "krk-word");
+            return `<span class="${cls}">${escapeHtml(w.text)}</span>`;
+          }).join(" "));
+          setHtmlKeyed("krk-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.035).toFixed(4));
+
+        } else if (activeVariant === "iphone-notes-confession") {
+          const prevEntry = activeIdx > 0 ? codeEntries[activeIdx - 1] : null;
+          const prevLine = prevEntry && prevEntry.text ? `<div class="an-prev">${escapeHtml(prevEntry.text)}</div>` : "";
+          const fullTxt = activeEntry.text || manifest.track.title;
+          const span = Math.max(0.35, activeEntry.end - activeEntry.start);
+          const lChars = Math.max(1, Math.min(fullTxt.length, Math.round(fullTxt.length * clamp01((t - activeEntry.start) / (span * 0.78)))));
+          setHtmlKeyed("an-body", `${activeIdx}:${lChars}`, () => `${prevLine}<div class="an-curr">${escapeHtml(fullTxt.slice(0, lChars))}<span class="an-cursor"></span></div>`);
+          setHtmlKeyed("an-code", `${activeIdx}:${activeChars}`, () => `<span class="s-cmt">// ${escapeHtml(activeEntry.code.trim().slice(0, activeChars))}</span>`);
+          document.documentElement.style.setProperty("--cam-scale", (1 + pulse * 0.018).toFixed(4));
         }
       }
 
@@ -2482,6 +3174,35 @@
         setText("qr-bpm", bpmLabel);
         setText("rp-head", `Console • ${slug}.ts`);
         setText("rp-bpm", bpmLabel);
+
+        setText("ws2-head", `Wireshark • ${slug}.tcp`);
+        setText("ws2-bpm", bpmLabel);
+        setText("grf-head", `Grafana // ${manifest.track.title}`);
+        setText("grf-bpm", bpmLabel);
+        setText("w95-title", `${slug}.exe — Lytune OS 95`);
+        setText("cin-meta", `2.39:1 ANAMORPHIC • ${manifest.track.artist.toUpperCase()}`);
+        setText("lc-head", `#${Math.round(manifest.audio_analysis.bpm)} · ${slug}.ts`);
+        setText("cube-head", `MESH.3D // ${slug.toUpperCase()}`);
+        setText("cube-bpm", bpmLabel);
+        setText("vnl-label", `${manifest.track.title.slice(0, 12).toUpperCase()}`);
+        setText("conf-head", `CONFLICT • src/${slug}.ts`);
+        setText("cmp-head", `docker compose up (${slug})`);
+        setText("ntn-crumb", `Workspace / ${manifest.track.artist} / ${manifest.track.title}`);
+        setText("rad-head", `SONAR // ${slug.toUpperCase()}`);
+        setText("rad-bpm", bpmLabel);
+        setText("sb-head", `Storybook / ${slug}.stories.tsx`);
+        setText("eq-head", `DSP // ${manifest.track.title.toUpperCase()}`);
+        setText("eq-bpm", bpmLabel);
+        setText("rcp-head", `LYTUNE // ${manifest.track.title.toUpperCase()}`);
+        setText("imsg-contact", manifest.track.artist);
+        setText("imsg-sub", `${manifest.track.title} • ${bpmLabel}`);
+        setText("imsg-avatar", (manifest.track.artist.trim()[0] || "L").toUpperCase());
+        const initials = (manifest.track.artist.trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("") || "LY").toUpperCase();
+        setText("ign-initials", initials);
+        setText("ign-handle", `@${manifest.track.artist.toLowerCase().replace(/[^a-z0-9]+/g, "") || "lytune"}`);
+        setText("cur-file", `Composer • ${slug}.ts`);
+        setText("krk-head", `${manifest.track.title.toUpperCase()} • ${bpmLabel}`);
+        setText("an-date", `Today at 02:17 AM • ${manifest.track.title}`);
 
         audioEl.src = `./${manifest.track.audio_file}`;
         window.__LYRIC_STUDIO__ = { ready: true, seekTo(timeSec) { renderFrame(timeSec); } };

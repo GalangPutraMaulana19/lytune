@@ -8,23 +8,23 @@
 
 [![Live Site](https://img.shields.io/badge/GitHub%20Pages-Live%20Playground-38bdf8?style=flat-square&logo=github)](https://josskixg.github.io/lytune/)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/josskixg/lytune/blob/main/lytune_colab.ipynb)
-![Variants](https://img.shields.io/badge/Visual%20Variants-50-38bdf8?style=flat-square)
+![Variants](https://img.shields.io/badge/Visual%20Variants-70-38bdf8?style=flat-square)
 ![Themes](https://img.shields.io/badge/Color%20Themes-12-f472b6?style=flat-square)
-![Combos](https://img.shields.io/badge/Combinations-600-4ade80?style=flat-square)
+![Combos](https://img.shields.io/badge/Combinations-840-4ade80?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-94a3b8?style=flat-square)
 
 </div>
 
 ---
 
-![Lytune 50 Visual Variants Showcase](./docs/variants_showcase.png)
+![Lytune 70 Visual Variants Showcase](./docs/variants_showcase.png)
 
 ---
 
 ## Kenapa Lytune?
 
 - **Dual Input Mode**: Masukkan file audio lokal (`.mp3`, `.m4a`, `.wav`, `.flac`) **atau** cukup beri judul lagu & artis, lalu pipeline otomatis mencari lirik tersinkronisasi (`.lrc`) via LRCLIB dan audio via `yt-dlp` (dengan fallback preview 30 detik iTunes).
-- **50 Varian Layout × 12 Tema Warna (600 Kombinasi)**: Dari **VS Code Cinema 3D Macro**, **Neovim Modal Zen**, **CI/CD Pipeline**, **DevTools Network**, **Kubernetes k9s**, **Blender Node Graph**, **3D ASCII Torus**, **TR-808 Sequencer**, **DAW MIDI Piano Roll**, hingga **Swiss Kinetic Zen**.
+- **70 Varian Layout × 12 Tema Warna (840 Kombinasi)**: Dari **VS Code Cinema 3D Macro**, **Neovim Modal Zen**, **CI/CD Pipeline**, **iMessage Midnight Chat**, **Instagram Notes Bubble**, **Cursor AI Composer**, **TikTok Word-Pop Glow**, **Apple Notes Draft**, **3D Wireframe Cube**, **Vinyl Turntable**, **Radar Sonar**, hingga **LED Spectrum Analyzer**.
 - **Engine & Pipeline Teroptimasi**:
   - **CDP Fast Frame Capture**: `render_html_to_mp4.py` memakai Chromium `Page.captureScreenshot` via CDP (`--preset fast`, `--crf 18`, `--jpeg-quality 92`) langsung ke FFmpeg `image2pipe`, plus opsi `--workers N` di `render_variants.py` untuk batch paralel.
   - **HTML5 Studio Ringan**: Memuat Google Fonts secara dinamis hanya untuk font tema aktif, memangkas 49 host DOM varian yang tidak dipakai saat `boot()`, memoize syntax highlighter, binary-search beat/lyric lookup, dan dirty-key DOM guard.
@@ -36,7 +36,7 @@
 
 ---
 
-## 50 Varian Layout Visual ([`assets/variants.json`](./assets/variants.json))
+## 70 Varian Layout Visual ([`assets/variants.json`](./assets/variants.json))
 
 | # | Variant ID | Gaya Visual | Cocok Untuk |
 | :-: | :--- | :--- | :--- |
@@ -90,6 +90,26 @@
 | 48 | `qr-matrix-badge` | Kartu pass cybernetic dengan data matrix 11×11 deterministik per lirik | Hyperpop, Cyberpunk, Phonk |
 | 49 | `browser-console-repl` | REPL konsol browser interaktif (`> code` → `← "lyric"`) | Indie Pop, Dev Humor, Lo-Fi |
 | 50 | `zen-typewriter-minimal` | Layout Swiss ultra-minimal dengan whitespace lega, hairline, & kode sunyi | Acoustic, Ambient, Ballad |
+| 51 | `wireshark-packet-trace` | Tabel dissector paket Wireshark + panel hex/ASCII payload lirik | Electronic, Cyberpunk, Techno |
+| 52 | `grafana-metrics-panel` | Dashboard telemetry Grafana dengan stat card, grafik area, & PromQL | Synthwave, Dev Memes, Pop |
+| 53 | `win95-desktop-dialog` | Kotak dialog OS 95 klasik dengan bevel piksel, alert lirik, & code bar | Vaporwave, Chiptune, Lo-Fi |
+| 54 | `cinema-letterbox-sub` | Layar film anamorphic 2.39:1 matte dengan subtitle serif & code footer | Ballad, Editorial, Folk |
+| 55 | `leetcode-judge-pass` | Online Judge UI dengan kode solusi + badge testcase `Accepted (0ms)` | Dev Humor, Coding Beats |
+| 56 | `raytracing-wireframe-cube` | Kubus 3D wireframe perspektif berputar sesuai BPM + HUD lirik/kode | EDM, Synthwave, Cyberpunk |
+| 57 | `vinyl-record-turntable` | Turntable vinyl berputar dengan groove & tonearm + lirik sinkron | Lo-Fi, Jazzhop, R&B, Soul |
+| 58 | `git-merge-conflict` | Blok konflik merge `<<<<<<< HEAD` vs `>>>>>>> main` & Accept Both | Breakup, Alt Rock, Indie |
+| 59 | `docker-compose-stack` | Status container Docker Compose + log stdout live & snippet YAML | Tech Reels, Hip-Hop, EDM |
+| 60 | `neofetch-system-card` | Kartu Neofetch terminal Linux dengan ASCII logo, info lagu, & palet | Lo-Fi, Coding Beats, Chill |
+| 61 | `notion-minimal-doc` | Halaman Notion minimalis dengan callout quote lirik & blok kode inline | Acoustic, Study, Dream Pop |
+| 62 | `cyber-radar-sonar` | Radar sonar taktis menyapu di canvas dengan target beat & HUD lirik | Phonk, Techno, Trap, EDM |
+| 63 | `storybook-component-doc` | Workshop UI Storybook merender komponen LyricCard + tabel props/JSX | Indie Pop, UI Design, R&B |
+| 64 | `matrix-audio-equalizer` | Spektrum analyzer LED 24-band dengan peak-hold & kode DSP live | EDM, Synthwave, House |
+| 65 | `cyber-receipt-thermal` | Struk termal digital berisi daftar timestamp lirik, barcode, & kode | Indie Pop, Aesthetic, Lo-Fi |
+| 66 | `iphone-imessage-typing` | Chat iMessage tengah malam + gelembung typing `•••` & reaction kode | R&B, Galau, Viral Reels |
+| 67 | `instagram-notes-lyric` | Balon pikiran Instagram Notes di atas avatar + mini visualizer beat | TikTok, IG Reels, Dream Pop |
+| 68 | `cursor-ai-composer` | Panel Cursor AI Composer (`Accept All`) dengan diff kode hijau & lirik | Dev Memes, Coding Beats |
+| 69 | `lyrics-karaoke-glow` | Tipografi TikTok word-by-word dengan sorotan pill neon & kode bar | TikTok, Phonk, EDM, Pop |
+| 70 | `iphone-notes-confession` | Draf Apple Notes `Today at 02:17 AM` dengan kursor & komentar kode | Acoustic, Ballad, Galau |
 
 ## 12 Tema Warna ([`assets/themes.json`](./assets/themes.json))
 
@@ -171,17 +191,17 @@ lytune/
 ├── README.md                         # Dokumentasi & visual showcase
 ├── lytune_colab.ipynb                # Notebook Google Colab (auto-clone repo)
 ├── docs/
-│   └── variants_showcase.png         # Grid preview 50 varian visual
+│   └── variants_showcase.png         # Grid preview 70 varian visual
 ├── scripts/
 │   ├── acquire_audio.py              # Input MP3 lokal / auto-search LRCLIB + yt-dlp/iTunes
 │   ├── parse_lrc.py                  # Parser LRC ke token kata & speak_end vokal
 │   ├── analyze_audio.py              # Analisis BPM/energi + O(N) 30s peak window
 │   ├── sync_lyrics.py                # Audit, offset/anchor, repace & Whisper GPU align
 │   ├── validate_manifest.py          # Validasi JSON Schema & kontras warna
-│   ├── render_html_to_mp4.py         # CDP fast Playwright + FFmpeg image2pipe renderer
-│   └── render_variants.py            # Parallel batch compiler 50 varian 30 detik
+│   ├── render_html_to_mp4.py         # CDP fast Playwright (Vulkan/EGL + multi-worker) + FFmpeg NVENC/libx264
+│   └── render_variants.py            # Parallel batch compiler 70 varian 30 detik
 ├── assets/
-│   ├── variants.json                 # Katalog 50 varian layout visual
+│   ├── variants.json                 # Katalog 70 varian layout visual
 │   ├── themes.json                   # Katalog 12 tema warna & syntax palette
 │   ├── manifest.schema.json          # JSON Schema resmi song_manifest.json
 │   └── templates/

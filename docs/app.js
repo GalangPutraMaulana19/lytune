@@ -50,507 +50,889 @@
     { id: "qr-matrix-badge", name: "Data Matrix Pass", desc: "Digital pass card with deterministic 11x11 matrix hashed from each lyric." },
     { id: "browser-console-repl", name: "Console REPL", desc: "Interactive JS/TS REPL alternating evaluated code and lyric outputs." },
     { id: "zen-typewriter-minimal", name: "Swiss Kinetic Zen", desc: "Generous-whitespace Swiss editorial layout with hairline progress and code." },
+    { id: "wireshark-packet-trace", name: "Wireshark Inspector", desc: "Protocol dissector frame table with hex/ASCII payload pane and TCP lyric segments." },
+    { id: "grafana-metrics-panel", name: "Grafana Dashboard", desc: "Observability stat cards, beat-reactive time-series area graph, and PromQL." },
+    { id: "win95-desktop-dialog", name: "Retro OS 95 Dialog", desc: "Beveled OS 95 dialog window featuring alert icon, lyric message, and code box." },
+    { id: "cinema-letterbox-sub", name: "Cinema Letterbox", desc: "2.39:1 matte letterbox stage with serif widescreen subtitles and camera timecode." },
+    { id: "leetcode-judge-pass", name: "LeetCode Judge", desc: "Coding judge panel pairing lyric solution code with Accepted testcase verdict." },
+    { id: "raytracing-wireframe-cube", name: "3D Wireframe Cube", desc: "Perspective 3D wireframe cube rotating to BPM and beat pulse inside HUD." },
+    { id: "vinyl-record-turntable", name: "Turntable Vinyl Deck", desc: "Spinning vinyl platter with grooves and tonearm paired with synced lyrics." },
+    { id: "git-merge-conflict", name: "Git Merge Conflict", desc: "Merge conflict markers comparing HEAD vs main lyrics and Accept Both strip." },
+    { id: "docker-compose-stack", name: "Docker Compose", desc: "Healthy container stack summary, streaming compose logs, and YAML block." },
+    { id: "neofetch-system-card", name: "Linux Neofetch Card", desc: "Terminal system card with ASCII logo, track specs, color palette, and prompt." },
+    { id: "notion-minimal-doc", name: "Notion Page", desc: "Clean Notion page layout with callout quote block and inline syntax snippet." },
+    { id: "cyber-radar-sonar", name: "Tactical Radar Sonar", desc: "Rotating radar sweep pinging deterministic beat targets alongside HUD lyrics." },
+    { id: "storybook-component-doc", name: "Storybook Spec", desc: "Component workshop rendering LyricCard preview canvas, props table, and JSX." },
+    { id: "matrix-audio-equalizer", name: "LED Equalizer", desc: "24-band segmented LED spectrum analyzer driving kinetic lyrics and DSP code." },
+    { id: "cyber-receipt-thermal", name: "Thermal Code Receipt", desc: "Digital receipt printing itemized lyric timestamps, BPM total, and barcode." },
+    { id: "iphone-imessage-typing", name: "iMessage Midnight Chat", desc: "Authentic iOS midnight chat thread with glowing bubbles, 3-dot typing indicator, and code bar." },
+    { id: "instagram-notes-lyric", name: "Instagram Notes Bubble", desc: "Frosted thought bubble above a glowing avatar ring pairing live BPM pill with synced lyrics." },
+    { id: "cursor-ai-composer", name: "Cursor AI Agent Composer", desc: "AI IDE Composer card with glowing green diff patch, Accept All pill, and kinetic lyric headline." },
+    { id: "lyrics-karaoke-glow", name: "Viral TikTok Word-Pop Glow", desc: "Centered word-by-word typography lighting up each spoken word inside a glowing accent pill." },
+    { id: "iphone-notes-confession", name: "Apple Notes Late-Night Draft", desc: "Minimalist dark iOS Notes draft stamped 02:17 AM typing raw confessions with warm gold cursor." },
   ];
 
   const THEMES = {
-    "vscode-neon-tokyo": { bg: "#070b10", surface: "#0b1118", text: "#e2e8f0", accent: "#38bdf8", accent2: "#f472b6", kw: "#f472b6", fn: "#4ade80", str: "#86efac" },
-    "vscode-catppuccin": { bg: "#11111b", surface: "#1e1e2e", text: "#cdd6f4", accent: "#cba6f7", accent2: "#f5c2e7", kw: "#cba6f7", fn: "#89b4fa", str: "#a6e3a1" },
-    "vscode-dracula": { bg: "#191a24", surface: "#282a36", text: "#f8f8f2", accent: "#ff79c6", accent2: "#8be9fd", kw: "#ff79c6", fn: "#50fa7b", str: "#f1fa8c" },
-    "vscode-gruvbox": { bg: "#1d2021", surface: "#282828", text: "#ebdbb2", accent: "#fabd2f", accent2: "#fe8019", kw: "#fb4934", fn: "#b8bb26", str: "#b8bb26" },
-    "vscode-nord-frost": { bg: "#1e2430", surface: "#2e3440", text: "#eceff4", accent: "#88c0d0", accent2: "#81a1c1", kw: "#81a1c1", fn: "#88c0d0", str: "#a3be8c" },
-    "vscode-monokai-pro": { bg: "#19181a", surface: "#2d2a2e", text: "#fcfcfa", accent: "#ffd866", accent2: "#ff6188", kw: "#ff6188", fn: "#a9dc76", str: "#ffd866" },
-    "cyberpunk-glitch": { bg: "#05040d", surface: "#120a24", text: "#f8fafc", accent: "#00f5d4", accent2: "#ff2a85", kw: "#ff2a85", fn: "#00f5d4", str: "#9b5de5" },
-    "editorial-film": { bg: "#141210", surface: "#1f1c18", text: "#f4efe6", accent: "#e0a96d", accent2: "#c87d55", kw: "#e0a96d", fn: "#d4c5b0", str: "#b9c4a2" },
-    "liquid-glass": { bg: "#0b0e20", surface: "#171c3a", text: "#ffffff", accent: "#ff7eb6", accent2: "#60a5fa", kw: "#ff7eb6", fn: "#60a5fa", str: "#a7f3d0" },
-    "vaporwave-crt": { bg: "#110624", surface: "#210e40", text: "#fff1ff", accent: "#ff71ce", accent2: "#01cdfe", kw: "#ff71ce", fn: "#01cdfe", str: "#b967ff" },
-    "lofi-cassette": { bg: "#181311", surface: "#261e1a", text: "#f3e9dc", accent: "#f59e0b", accent2: "#fb923c", kw: "#f59e0b", fn: "#a3e635", str: "#bef264" },
+    "vscode-neon-tokyo": { bg: "#070b10", surface: "#0b1118", text: "#e2e8f0", muted: "#94a3b8", accent: "#38bdf8", accent2: "#f472b6", kw: "#f472b6", fn: "#4ade80", str: "#86efac" },
+    "vscode-catppuccin": { bg: "#11111b", surface: "#1e1e2e", text: "#cdd6f4", muted: "#9399b2", accent: "#cba6f7", accent2: "#f5c2e7", kw: "#cba6f7", fn: "#89b4fa", str: "#a6e3a1" },
+    "vscode-dracula": { bg: "#191a24", surface: "#282a36", text: "#f8f8f2", muted: "#6272a4", accent: "#ff79c6", accent2: "#8be9fd", kw: "#ff79c6", fn: "#50fa7b", str: "#f1fa8c" },
+    "vscode-gruvbox": { bg: "#1d2021", surface: "#282828", text: "#ebdbb2", muted: "#928374", accent: "#fabd2f", accent2: "#fe8019", kw: "#fb4934", fn: "#b8bb26", str: "#b8bb26" },
+    "vscode-nord-frost": { bg: "#1e2430", surface: "#2e3440", text: "#eceff4", muted: "#616e88", accent: "#88c0d0", accent2: "#81a1c1", kw: "#81a1c1", fn: "#88c0d0", str: "#a3be8c" },
+    "vscode-monokai-pro": { bg: "#19181a", surface: "#2d2a2e", text: "#fcfcfa", muted: "#727072", accent: "#ffd866", accent2: "#ff6188", kw: "#ff6188", fn: "#a9dc76", str: "#ffd866" },
+    "code-terminal": { bg: "#070b10", surface: "#0b1118", text: "#e2e8f0", muted: "#5c6f84", accent: "#38bdf8", accent2: "#f472b6", kw: "#f472b6", fn: "#4ade80", str: "#86efac" },
+    "cyberpunk-glitch": { bg: "#05040d", surface: "#120a24", text: "#f8fafc", muted: "#8b5cf6", accent: "#00f5d4", accent2: "#ff2a85", kw: "#ff2a85", fn: "#00f5d4", str: "#9b5de5" },
+    "editorial-film": { bg: "#141210", surface: "#1f1c18", text: "#f4efe6", muted: "#9c8f7d", accent: "#e0a96d", accent2: "#c87d55", kw: "#e0a96d", fn: "#d4c5b0", str: "#b9c4a2" },
+    "liquid-glass": { bg: "#0b0e20", surface: "#171c3a", text: "#ffffff", muted: "#a5b4fc", accent: "#ff7eb6", accent2: "#60a5fa", kw: "#ff7eb6", fn: "#60a5fa", str: "#a7f3d0" },
+    "vaporwave-crt": { bg: "#110624", surface: "#210e40", text: "#fff1ff", muted: "#c084fc", accent: "#ff71ce", accent2: "#01cdfe", kw: "#ff71ce", fn: "#01cdfe", str: "#b967ff" },
+    "lofi-cassette": { bg: "#181311", surface: "#261e1a", text: "#f3e9dc", muted: "#a68a64", accent: "#f59e0b", accent2: "#fb923c", kw: "#f59e0b", fn: "#a3e635", str: "#bef264" },
   };
+
+  const ASPECTS = {
+    "9:16": [720, 1280],
+    "16:9": [1280, 720],
+    "1:1": [1080, 1080],
+  };
+
+  const DEMO_LYRICS = [
+    { start: 0.5, end: 4.8, text: "Yang patah tumbuh, yang hilang berganti", code: 'const luka = await pulih("perlahan");' },
+    { start: 5.0, end: 9.8, text: "Bilas muka, gosok gigi, evaluasi", code: "await bilasMuka().gosokGigi().evaluasi();" },
+    { start: 10.0, end: 14.5, text: "Tidur sejenak, temui esok pagi", code: 'tidur.sejenak(() => temui("esok pagi"));' },
+    { start: 14.8, end: 19.2, text: "Yang penting bertahan hari ini", code: "while (!selesai) await bertahan(hariIni);" },
+    { start: 19.5, end: 24.0, text: "Semua masalah pasti akan pergi", code: 'return resolve("esok lebih baik");' },
+  ];
 
   let activeVariant = "vscode-cinema";
   let activeTheme = "vscode-neon-tokyo";
+  let activeAspect = "9:16";
+  let demoTime = 7.2;
+  let totalDur = 24.0;
+  let isPlaying = false;
+  let hasUploadedAudio = false;
+  let rafId = 0;
+  let lastTs = 0;
 
-  const stage = document.getElementById("pg-stage");
+  let audioCtx = null;
+  let analyser = null;
+  let freqData = null;
+  let streamDest = null;
+  let mediaRecorder = null;
+  let recChunks = [];
+  let isRecording = false;
+  let recStartTime = 0;
+  let objectUrl = null;
+
+  const canvas = document.getElementById("pg-canvas");
+  const ctx = canvas.getContext("2d");
   const titleLabel = document.getElementById("pg-title");
   const selectVariant = document.getElementById("pg-variant-select");
+  const prevVarBtn = document.getElementById("pg-prev-var");
+  const nextVarBtn = document.getElementById("pg-next-var");
+  const aspectSelect = document.getElementById("pg-aspect");
   const swatchBar = document.getElementById("pg-swatches");
   const cmdEl = document.getElementById("pg-cmd");
   const copyCmdBtn = document.getElementById("pg-copy-cmd");
   const variantGrid = document.getElementById("variant-grid");
 
-  function stageMarkup() {
-    const t = THEMES[activeTheme] || THEMES["vscode-neon-tokyo"];
-    const kw = (s) => `<span style="color:${t.kw};">${s}</span>`;
-    const fn = (s) => `<span style="color:${t.fn};">${s}</span>`;
-    const st = (s) => `<span style="color:${t.str};">${s}</span>`;
-    const ac = (s) => `<span style="color:${t.accent};">${s}</span>`;
-    const cur = `<span style="display:inline-block;width:2px;height:1.05em;background:#fff;vertical-align:text-bottom;margin-left:2px;"></span>`;
+  const playBtn = document.getElementById("pg-play-btn");
+  const scrubber = document.getElementById("pg-scrubber");
+  const timecodeEl = document.getElementById("pg-timecode");
+  const audioInput = document.getElementById("pg-audio-input");
+  const audioBtn = document.getElementById("pg-audio-btn");
+  const audioNameEl = document.getElementById("pg-audio-name");
+  const audioClearBtn = document.getElementById("pg-audio-clear");
+  const trackTitleEl = document.getElementById("pg-track-title");
+  const trackArtistEl = document.getElementById("pg-track-artist");
+  const lyricsInputEl = document.getElementById("pg-lyrics-input");
+  const exportPngBtn = document.getElementById("pg-export-png");
+  const recordBtn = document.getElementById("pg-record-video");
+  const genStatusEl = document.getElementById("pg-gen-status");
 
-    if (activeVariant === "vscode-cinema") {
-      return `
-        <div style="font-size:12px;color:#94a3b8;">src / evaluasi.ts / ${ac("f evaluasi")}</div>
-        <div style="font-size:13.5px;line-height:1.8;padding:14px 16px;border-radius:10px;background:${t.surface};border:1px solid #ffffff12;overflow-x:auto;">
-          <div style="white-space:nowrap;"><span style="color:#64748b;margin-right:10px;">05</span>${kw("if")} (!${fn("ada")}(luka)) ${kw("return")} kamu.${ac("takApa")}(); <span style="font-size:11px;padding:2px 8px;border-radius:4px;background:#22c55e22;color:#86efac;white-space:nowrap;">✓ 0 errors</span></div>
-          <div style="white-space:nowrap;"><span style="color:#64748b;margin-right:10px;">06</span>${kw("await")} ${fn("bilasMuka")}().${fn("gosokGigi")}().${fn("evaluasi")}();${cur}</div>
-          <div style="white-space:nowrap;"><span style="color:#64748b;margin-right:10px;">07</span>tidur.${ac("sejenak")}(() => ${fn("temui")}(${st('"esok pagi"')}));</div>
-        </div>
-        <div style="font-size:12px;color:#94a3b8;">$ git commit -m "feat: evaluasi" · 133 BPM</div>`;
-    }
-    if (activeVariant === "git-diff-story") {
-      return `
-        <div style="font-size:12px;display:flex;justify-content:space-between;"><span>PR #42 · src/evaluasi.ts</span><span><span style="color:#4ade80;">+6</span> <span style="color:#f87171;">-6</span></span></div>
-        <div style="font-size:13.5px;line-height:1.75;display:flex;flex-direction:column;gap:8px;">
-          <div style="padding:8px 12px;background:#ef444422;border-left:3px solid #ef4444;color:#fca5a5;text-decoration:line-through;">- // sebelum: "bilas muka, gosok gigi, evaluasi"</div>
-          <div style="padding:8px 12px;background:#22c55e22;border-left:3px solid #22c55e;">+ ${kw("await")} ${fn("bilasMuka")}().${fn("gosokGigi")}().${fn("evaluasi")}();${cur}</div>
-        </div>
-        <div style="font-size:12px;color:#94a3b8;">git diff HEAD~1..HEAD</div>`;
-    }
-    if (activeVariant === "terminal-cli-stream") {
-      return `
-        <div style="font-size:12px;color:${t.accent};">[tmux:0] evaluasi (zsh) · 133 BPM</div>
-        <div style="font-size:14px;line-height:1.75;padding:16px;border-radius:10px;background:${t.surface};">
-          <div style="opacity:0.55;">$ ${kw("let")} rasa = ${fn("biasaSaja")}();</div>
-          <div><span style="color:${t.accent};">$</span> ${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>
-        </div>
-        <div style="font-size:12px;color:${t.accent};">PLAY [===========>-------] 00:17/00:30 AMP [██████░░░░]</div>`;
-    }
-    if (activeVariant === "chat-compiler-split") {
-      return `
-        <div style="padding:12px 14px;border-radius:10px;background:${t.surface};font-size:13px;">${kw("await")} ${fn("bilasMuka")}().${fn("gosokGigi")}().${fn("evaluasi")}();${cur}</div>
-        <div style="padding:22px 18px;border-radius:10px;background:${t.surface};border:1px solid ${t.accent}44;">
-          <div style="font-size:11px;color:${t.accent};margin-bottom:8px;">LIVE OUTPUT</div>
-          <div style="font-family:var(--font-display);font-size:26px;font-weight:800;line-height:1.15;">Bilas muka, gosok gigi, <span style="color:${t.accent};">evaluasi</span></div>
-        </div>`;
-    }
-    if (activeVariant === "matrix-hacker-hud") {
-      return `
-        <div style="font-size:12px;color:${t.accent};display:flex;justify-content:space-between;"><span>SYS://HINDIA / EVALUASI</span><span>133 BPM · LOCKED</span></div>
-        <div>
-          <div style="font-size:13px;margin-bottom:8px;">&gt; ${kw("await")} ${fn("bilasMuka")}();${cur}</div>
-          <div style="font-family:var(--font-display);font-size:28px;font-weight:800;text-transform:uppercase;line-height:1.08;">BILAS MUKA, GOSOK GIGI, <span style="color:${t.accent};">EVALUASI</span></div>
-        </div>
-        <div style="font-size:12px;color:#94a3b8;">ENERGY 67% · PULSE 82</div>`;
-    }
-    if (activeVariant === "notebook-markdown") {
-      return `
-        <div style="border-radius:10px;overflow:hidden;border:1px solid #ffffff16;background:${t.surface};">
-          <div style="padding:11px 14px;background:#00000044;font-size:13px;">${ac("In [7]:")} ${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>
-          <div style="padding:20px 16px;">
-            <div style="font-size:11px;color:${t.accent2};margin-bottom:6px;">Out [7] · 00:16</div>
-            <div style="font-family:Georgia,serif;font-size:24px;line-height:1.25;">Bilas muka, gosok gigi, <em style="color:${t.accent};">evaluasi</em></div>
-          </div>
-        </div>`;
-    }
-    if (activeVariant === "api-postman-response") {
-      return `
-        <div style="display:flex;align-items:center;gap:8px;font-size:12px;padding:9px 12px;border-radius:8px;background:${t.surface};">
-          <span style="padding:2px 7px;border-radius:4px;background:${t.accent};color:${t.bg};font-weight:700;">POST</span>
-          <span>https://github.com/josskixg/lytune#evaluasi</span>
-          <span style="margin-left:auto;color:#4ade80;">200 OK</span>
-        </div>
-        <pre style="font-size:13px;line-height:1.6;padding:14px 16px;border-radius:10px;background:${t.surface};margin:0;">{\n  "lyric": ${st('"Bilas muka, gosok gigi, evaluasi"')},\n  "code": ${st('"await bilasMuka().evaluasi();"')},\n  "bpm": 133\n}</pre>`;
-    }
-    if (activeVariant === "git-blame-timeline") {
-      return `
-        <div style="font-size:12px;color:${t.accent};">HEAD → main · evaluasi.git</div>
-        <div style="border-left:3px solid ${t.accent};padding-left:14px;display:flex;flex-direction:column;gap:10px;">
-          <div style="opacity:0.5;font-size:12px;">2f8d6b · Kamu tak apa</div>
-          <div style="padding:14px 16px;border-radius:10px;background:${t.surface};border:1px solid ${t.accent}55;">
-            <div style="font-size:11px;color:${t.accent2};">e71a90 · fix(hati) · 00:16</div>
-            <div style="font-family:var(--font-display);font-size:18px;font-weight:700;margin:4px 0;">Bilas muka, gosok gigi, evaluasi</div>
-            <div style="font-size:13px;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>
-          </div>
-        </div>`;
-    }
-    if (activeVariant === "ai-chat-prompt") {
-      return `
-        <div style="font-size:12px;display:flex;justify-content:space-between;color:#94a3b8;"><span>Lytune Code Agent</span><span style="color:${t.accent};">61 tok/s</span></div>
-        <div style="align-self:flex-end;padding:8px 12px;border-radius:12px 12px 4px 12px;background:${t.accent}22;border:1px solid ${t.accent}44;font-size:12px;">// express "Bilas muka, gosok gigi, evaluasi"</div>
-        <div style="padding:14px 16px;border-radius:10px;background:${t.surface};font-size:13px;line-height:1.65;">
-          <div>${kw("await")} ${fn("bilasMuka")}().${fn("gosokGigi")}().${fn("evaluasi")}();${cur}</div>
-          <div style="margin-top:8px;font-family:var(--font-display);font-size:17px;font-weight:700;">Bilas muka, gosok gigi, evaluasi</div>
-        </div>`;
-    }
-    if (activeVariant === "vim-neovim-zen") {
-      return `
-        <div style="font-size:12px;display:flex;justify-content:space-between;color:#94a3b8;"><span> evaluasi.ts ●</span><span style="color:${t.accent};">133 BPM</span></div>
-        <div style="padding:14px 16px;border-radius:10px;background:${t.surface};font-size:13px;line-height:1.7;">
-          <div style="opacity:0.5;"><span style="margin-right:10px;">1</span>${kw("if")} (!${fn("ada")}(luka)) ${kw("return")} kamu.${ac("takApa")}();</div>
-          <div style="border-left:2px solid ${t.accent};padding-left:8px;"><span style="color:${t.accent};margin-right:10px;">6</span>${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();<span style="display:inline-block;width:7px;height:1em;background:${t.accent};vertical-align:text-bottom;margin-left:2px;"></span></div>
-        </div>
-        <div style="display:flex;font-size:11px;border-radius:6px;overflow:hidden;background:${t.surface};">
-          <span style="background:${t.accent};color:${t.bg};padding:4px 8px;font-weight:700;">INSERT</span>
-          <span style="padding:4px 10px;">src/evaluasi.ts</span>
-          <span style="margin-left:auto;padding:4px 10px;color:#94a3b8;">6:29 · 68%</span>
-        </div>`;
-    }
-    if (activeVariant === "docker-ci-pipeline") {
-      return `
-        <div style="display:flex;justify-content:space-between;font-size:12px;"><span>deploy / evaluasi.yml</span><span style="color:${t.accent};">● RUNNING</span></div>
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:11px;text-align:center;">
-          <div style="padding:6px;border-radius:6px;background:${t.surface};color:#86efac;">✓ Checkout</div>
-          <div style="padding:6px;border-radius:6px;background:${t.surface};color:#86efac;">✓ Analyze</div>
-          <div style="padding:6px;border-radius:6px;background:${t.accent}22;border:1px solid ${t.accent};color:${t.accent};">● Compile</div>
-          <div style="padding:6px;border-radius:6px;background:${t.surface};color:#94a3b8;">○ Deploy</div>
-        </div>
-        <div style="padding:12px 14px;border-radius:10px;background:${t.surface};border:1px solid ${t.accent}55;font-size:13px;">
-          <div style="font-family:var(--font-display);font-size:16px;font-weight:700;">Bilas muka, gosok gigi, evaluasi</div>
-          <div style="margin-top:4px;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>
-        </div>`;
-    }
-    if (activeVariant === "sql-database-query") {
-      return `
-        <div style="padding:10px 14px;border-radius:8px;background:${t.surface};font-size:12px;">${kw("SELECT")} lyric, expression ${kw("FROM")} feelings ${kw("WHERE")} line = 6;${cur}</div>
-        <div style="border-radius:10px;overflow:hidden;background:${t.surface};border:1px solid #ffffff14;font-size:12px;">
-          <div style="display:flex;justify-content:space-between;padding:8px 12px;opacity:0.5;"><span>5 · Kamu tak apa</span><span>if (!ada(luka))...</span></div>
-          <div style="display:flex;justify-content:space-between;padding:10px 12px;background:${t.accent}18;border:1px solid ${t.accent}44;font-weight:700;"><span>6 · Bilas muka, evaluasi</span><span style="color:${t.accent};">67%</span></div>
-        </div>`;
-    }
-    if (activeVariant === "debugger-stacktrace") {
-      return `
-        <div style="display:flex;justify-content:space-between;font-size:12px;"><span style="color:#fca5a5;">⏸ PAUSED @ evaluasi.ts:6</span><span style="color:${t.accent};">133 BPM</span></div>
-        <div style="padding:12px 14px;border-radius:10px;background:${t.surface};border:1px solid #ef444455;font-size:13px;">
-          <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-right:8px;"></span>${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;">
-          <div style="padding:10px;border-radius:8px;background:${t.surface};">lyric: ${st('"Bilas muka..."')}</div>
-          <div style="padding:10px;border-radius:8px;background:${t.surface};color:${t.accent};">evaluasi() :6</div>
-        </div>`;
-    }
-    if (activeVariant === "macos-spotlight-cmd") {
-      return `
-        <div style="border-radius:14px;overflow:hidden;background:${t.surface};border:1px solid #ffffff22;">
-          <div style="padding:14px 16px;border-bottom:1px solid #ffffff12;font-family:var(--font-display);font-size:18px;font-weight:700;">
-            <span style="color:${t.accent};margin-right:8px;">⌘</span>Bilas muka, <span style="color:${t.accent};">evaluasi</span>${cur}
-          </div>
-          <div style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center;font-size:12px;background:${t.accent}1a;">
-            <span>${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();</span>
-            <span style="color:${t.accent};">↵ Run</span>
-          </div>
-        </div>`;
-    }
-    if (activeVariant === "bsod-kernel-panic") {
-      return `
-        <div style="display:flex;align-items:baseline;gap:12px;">
-          <span style="font-family:var(--font-display);font-size:32px;font-weight:800;color:${t.accent};">:(</span>
-          <span style="font-size:11px;color:${t.accent2};">STOP_CODE: EVALUASI_LINE_06</span>
-        </div>
-        <div style="font-family:var(--font-display);font-size:24px;font-weight:800;line-height:1.12;text-shadow:-2px 0 ${t.accent2}, 2px 0 ${t.accent};">BILAS MUKA, GOSOK GIGI, EVALUASI</div>
-        <div style="padding:10px 12px;border-radius:8px;background:${t.surface};font-size:12px;">0x006F: ${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>`;
-    }
-    if (activeVariant === "slack-dev-thread") {
-      return `
-        <div style="font-size:12px;display:flex;justify-content:space-between;color:#94a3b8;"><span># evaluasi</span><span style="color:${t.accent};">● 3 online</span></div>
-        <div style="padding:14px;border-radius:12px;background:${t.surface};border:1px solid ${t.accent}44;">
-          <div style="font-size:11px;color:#94a3b8;margin-bottom:4px;"><strong style="color:${t.text};">Hindia</strong> · 00:16</div>
-          <div style="font-family:var(--font-display);font-size:17px;font-weight:700;margin-bottom:6px;">Bilas muka, gosok gigi, evaluasi</div>
-          <div style="padding:8px 10px;border-radius:6px;background:#00000044;font-size:12px;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>
-        </div>
-        <div style="font-size:11px;color:#94a3b8;">Hindia is typing...</div>`;
-    }
-    if (activeVariant === "audio-oscilloscope-ide") {
-      return `
-        <div style="height:68px;border-radius:10px;background:${t.surface};border:1px solid ${t.accent}44;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 16px;">
-          ${[26, 44, 62, 38, 72, 54, 84, 48, 66, 40, 58, 32].map((h, i) => `<span style="width:6px;height:${h}%;border-radius:4px;background:${i % 2 === 0 ? t.accent : t.accent2};opacity:0.85;"></span>`).join("")}
-        </div>
-        <div style="font-family:var(--font-display);font-size:22px;font-weight:800;text-align:center;">Bilas muka, gosok gigi, <span style="color:${t.accent};">evaluasi</span></div>
-        <div style="padding:10px 12px;border-radius:8px;background:${t.surface};font-size:12px;"><span style="color:${t.accent};">λ</span> ${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>`;
-    }
-    if (activeVariant === "kanban-sprint-board") {
-      return `
-        <div style="padding:16px;border-radius:12px;background:${t.surface};border:1px solid ${t.accent}44;">
-          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:8px;"><span style="color:${t.accent};">LYT-06 · ● In Progress</span><span style="color:${t.accent2};">P0 Peak</span></div>
-          <div style="font-family:var(--font-display);font-size:20px;font-weight:700;margin-bottom:8px;">Bilas muka, gosok gigi, <span style="color:${t.accent};">evaluasi</span></div>
-          <div style="padding:8px 10px;border-radius:6px;background:#00000044;font-size:12px;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:11px;">
-          <div style="padding:8px;border-radius:8px;background:${t.surface};opacity:0.6;">DONE (5)</div>
-          <div style="padding:8px;border-radius:8px;background:${t.surface};border:1px solid ${t.accent};color:${t.accent};">ACTIVE</div>
-          <div style="padding:8px;border-radius:8px;background:${t.surface};opacity:0.6;">QUEUE</div>
-        </div>`;
-    }
-    if (activeVariant === "retro-bios-boot") {
-      return `
-        <div style="border:2px double ${t.accent};padding:12px 14px;background:${t.surface};font-size:12px;display:flex;flex-direction:column;gap:8px;">
-          <div style="background:${t.accent};color:${t.bg};padding:4px 8px;font-weight:700;display:flex;justify-content:space-between;"><span>LYTUNE AWARD BIOS v4.20</span><span>133MHz</span></div>
-          <div style="opacity:0.55;">[ OK ] Kamu tak apa</div>
-          <div><span style="color:${t.accent};">[LOAD]</span> Bilas muka, gosok gigi, evaluasi</div>
-          <div style="color:#94a3b8;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();<span style="display:inline-block;width:8px;height:1em;background:${t.accent};vertical-align:text-bottom;margin-left:3px;"></span></div>
-        </div>`;
-    }
-    if (activeVariant === "chrome-devtools-network") {
-      return `
-        <div style="font-size:12px;display:flex;justify-content:space-between;color:#94a3b8;"><span>Network · Fetch/XHR</span><span style="color:#4ade80;">200 OK · 42ms</span></div>
-        <div style="padding:12px 14px;border-radius:10px;background:${t.surface};display:flex;flex-direction:column;gap:6px;font-size:12px;">
-          <div style="display:flex;justify-content:space-between;"><span>POST /lyric/6</span><span style="display:inline-block;width:90px;height:8px;border-radius:999px;background:${t.accent};"></span></div>
-        </div>
-        <div style="padding:12px 14px;border-radius:10px;background:${t.surface};border:1px solid ${t.accent}44;">
-          <div style="font-family:var(--font-display);font-size:18px;font-weight:700;">Bilas muka, gosok gigi, evaluasi</div>
-          <div style="font-size:12px;margin-top:6px;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>
-        </div>`;
-    }
-    if (activeVariant === "kubernetes-pod-monitor") {
-      return `
-        <div style="font-size:12px;display:flex;justify-content:space-between;"><span>ctx: evaluasi-prod</span><span style="color:#4ade80;">Running 1/1</span></div>
-        <div style="padding:12px 14px;border-radius:10px;background:${t.surface};border:1px solid ${t.accent}44;font-size:12px;">
-          <div style="color:${t.accent};margin-bottom:6px;">$ kubectl logs -f deploy/lyric-sync</div>
-          <div style="font-family:var(--font-display);font-size:18px;font-weight:700;">Bilas muka, gosok gigi, evaluasi</div>
-          <div style="margin-top:6px;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>
-        </div>`;
-    }
-    if (activeVariant === "figma-design-inspect") {
-      return `
-        <div style="padding:20px 18px;border:2px solid ${t.accent};background:${t.surface};position:relative;">
-          <div style="font-size:10px;color:${t.accent};margin-bottom:6px;">Frame 6 · 832 × 364</div>
-          <div style="font-family:var(--font-display);font-size:22px;font-weight:800;">Bilas muka, <span style="color:${t.accent};">evaluasi</span></div>
-        </div>
-        <div style="padding:10px 14px;border-radius:8px;background:${t.surface};font-size:12px;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>`;
-    }
-    if (activeVariant === "regex-live-matcher") {
-      return `
-        <div style="padding:10px 14px;border-radius:8px;background:${t.surface};color:${t.accent};font-size:12px;">/(?&lt;lyric&gt;evaluasi|\\w+)/gi · 5 matches</div>
-        <div style="padding:14px;border-radius:10px;background:${t.surface};font-family:var(--font-display);font-size:19px;font-weight:700;display:flex;flex-wrap:wrap;gap:6px;">
-          <span style="padding:4px 8px;border-radius:6px;border:1px solid ${t.accent};background:${t.accent}22;">Bilas</span>
-          <span style="padding:4px 8px;border-radius:6px;border:1px solid ${t.accent};background:${t.accent}22;">muka,</span>
-          <span style="padding:4px 8px;border-radius:6px;border:1px solid ${t.accent};background:${t.accent}22;">evaluasi</span>
-        </div>`;
-    }
-    if (activeVariant === "htop-system-monitor") {
-      return `
-        <div style="padding:10px 14px;border-radius:8px;background:${t.surface};font-size:12px;color:${t.accent};">CPU0 [||||||||||||  74%] · BEAT [||||||||||  68%]</div>
-        <div style="padding:14px;border-radius:10px;background:${t.surface};font-family:var(--font-display);font-size:20px;font-weight:800;text-align:center;">Bilas muka, gosok gigi, evaluasi</div>
-        <div style="padding:10px 14px;border-radius:8px;background:${t.surface};font-size:12px;">1006 lytune 74.2 ${kw("await")} ${fn("bilasMuka")}();${cur}</div>`;
-    }
-    if (activeVariant === "github-contrib-heatmap") {
-      return `
-        <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:4px;padding:12px;border-radius:10px;background:${t.surface};">
-          ${Array.from({ length: 36 }, (_, i) => `<span style="aspect-ratio:1;border-radius:3px;background:${i === 21 ? t.accent : `${t.accent}${["22", "44", "66", "99"][i % 4]}`};"></span>`).join("")}
-        </div>
-        <div style="padding:14px;border-radius:10px;background:${t.surface};border:1px solid ${t.accent}44;">
-          <div style="font-family:var(--font-display);font-size:18px;font-weight:700;">Bilas muka, gosok gigi, evaluasi</div>
-          <div style="font-size:12px;margin-top:6px;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>
-        </div>`;
-    }
-    if (activeVariant === "markdown-docs-preview") {
-      return `
-        <div style="padding:10px 14px;border-radius:8px;background:${t.surface};font-size:12px;">## Bilas muka, gosok gigi, evaluasi</div>
-        <div style="padding:16px;border-radius:10px;background:${t.surface};border:1px solid ${t.accent}44;">
-          <div style="font-family:Georgia,serif;font-size:22px;">Bilas muka, gosok gigi, <em style="color:${t.accent};">evaluasi</em></div>
-          <div style="font-size:12px;margin-top:8px;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>
-        </div>`;
-    }
-    if (activeVariant === "apple-music-code-stage") {
-      return `
-        <div style="display:flex;flex-direction:column;gap:8px;padding:8px 0;">
-          <div style="opacity:0.3;font-size:14px;">Kamu tak apa</div>
-          <div style="font-family:var(--font-display);font-size:24px;font-weight:800;">Bilas muka, gosok gigi, <span style="color:${t.accent};">evaluasi</span></div>
-          <div style="opacity:0.3;font-size:14px;">Tidur sejenak menemui esok pagi</div>
-        </div>
-        <div style="padding:10px 14px;border-radius:10px;background:${t.surface};font-size:12px;text-align:center;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>`;
-    }
-    if (activeVariant === "hex-memory-dumper") {
-      return `
-        <div style="font-family:var(--font-display);font-size:20px;font-weight:800;text-transform:uppercase;text-shadow:-2px 0 ${t.accent2}, 2px 0 ${t.accent};">BILAS MUKA, GOSOK GIGI, EVALUASI</div>
-        <div style="padding:12px 14px;border-radius:8px;background:${t.surface};font-size:12px;line-height:1.6;">
-          <div><span style="color:${t.accent2};">0x04c0</span> 42 69 6c 61 73 20 6d 75  <span style="color:${t.accent};">Bilas mu</span></div>
-          <div><span style="color:${t.accent2};">0x04c8</span> 6b 61 2c 20 65 76 61 6c  <span style="color:${t.accent};">ka, eval</span></div>
-        </div>`;
-    }
-    if (activeVariant === "circuit-pcb-trace") {
-      return `
-        <div style="padding:18px;border-radius:14px;background:${t.surface};border:2px solid ${t.accent};text-align:center;">
-          <div style="font-size:11px;color:${t.accent};margin-bottom:6px;">IC-06 · 133MHz PCB TRACE</div>
-          <div style="font-family:var(--font-display);font-size:20px;font-weight:800;margin-bottom:8px;">Bilas muka, gosok gigi, evaluasi</div>
-          <div style="font-size:12px;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>
-        </div>`;
-    }
-    if (activeVariant === "npm-package-installer") {
-      return `
-        <div style="font-size:12px;color:${t.accent};">$ npm install @lytune/evaluasi</div>
-        <div style="padding:12px 14px;border-radius:10px;background:${t.surface};font-size:12px;line-height:1.6;">
-          <div style="opacity:0.55;">├── @lytune/kamu-tak-apa@1.5.0</div>
-          <div style="color:${t.accent};font-weight:700;">└── @lytune/bilas-muka-evaluasi@1.6.0</div>
-        </div>
-        <div style="font-size:12px;color:#86efac;">added 6 packages in 180ms</div>`;
-    }
-    if (activeVariant === "websocket-packet-sniffer") {
-      return `
-        <div style="font-size:12px;display:flex;justify-content:space-between;"><span>https://github.com/josskixg/lytune#evaluasi</span><span style="color:#4ade80;">101 LIVE</span></div>
-        <div style="padding:12px 14px;border-radius:10px;background:${t.surface};border:1px solid ${t.accent}44;font-size:12px;">
-          <div style="color:${t.accent};margin-bottom:4px;">▲ OUT · FRAME #6</div>
-          <div style="font-family:var(--font-display);font-size:18px;font-weight:700;">Bilas muka, gosok gigi, evaluasi</div>
-          <div style="margin-top:6px;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>
-        </div>`;
-    }
-    if (activeVariant === "swagger-openapi-spec") {
-      return `
-        <div style="padding:10px 14px;border-radius:8px;background:${t.surface};font-size:12px;">query { lyric(line: 6) { text code } }${cur}</div>
-        <div style="padding:14px;border-radius:10px;background:${t.surface};border:1px solid ${t.accent}44;">
-          <div style="font-size:11px;color:#4ade80;margin-bottom:6px;">200 OK · data.lyric</div>
-          <div style="font-family:var(--font-display);font-size:19px;font-weight:700;">Bilas muka, gosok gigi, evaluasi</div>
-        </div>`;
-    }
-    if (activeVariant === "cassette-tape-deck") {
-      return `
-        <div style="padding:14px;border-radius:12px;background:${t.surface};border:2px solid ${t.accent}66;text-align:center;">
-          <div style="font-size:11px;color:${t.accent};margin-bottom:8px;">SIDE A · HINDIA — EVALUASI</div>
-          <div style="font-family:var(--font-display);font-size:20px;font-weight:800;margin-bottom:8px;">Bilas muka, gosok gigi, evaluasi</div>
-          <div style="font-size:12px;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>
-        </div>`;
-    }
-    if (activeVariant === "shader-audio-orb") {
-      return `
-        <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;">
-          <div style="width:68px;height:68px;border-radius:50%;border:2px solid ${t.accent};box-shadow:0 0 24px ${t.accent}55;"></div>
-          <div style="font-family:var(--font-display);font-size:21px;font-weight:800;">Bilas muka, gosok gigi, <span style="color:${t.accent};">evaluasi</span></div>
-          <div style="padding:8px 12px;border-radius:8px;background:${t.surface};font-size:12px;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>
-        </div>`;
-    }
-    if (activeVariant === "redis-cache-monitor") {
-      return `
-        <div style="font-size:12px;display:flex;justify-content:space-between;"><span>redis://127.0.0.1:6379</span><span style="color:#4ade80;">HIT 99.4%</span></div>
-        <div style="padding:14px;border-radius:10px;background:${t.surface};border:1px solid ${t.accent}44;">
-          <div style="font-size:11px;color:${t.accent};margin-bottom:4px;">ACTIVE KEY • TTL 12s</div>
-          <div style="font-family:var(--font-display);font-size:19px;font-weight:700;">Bilas muka, gosok gigi, evaluasi</div>
-          <div style="font-size:12px;margin-top:6px;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>
-        </div>`;
-    }
-    if (activeVariant === "terraform-plan-diff") {
-      return `
-        <div style="font-size:12px;display:flex;justify-content:space-between;"><span>terraform plan</span><span style="color:${t.accent};">+6 to add</span></div>
-        <div style="padding:12px 14px;border-radius:10px;background:${t.surface};border:1px solid ${t.accent}44;font-size:12px;">
-          <span style="color:#4ade80;font-weight:700;">+</span> resource "lytune_lyric" "line_6" { text = ${st('"Bilas muka..."')} }${cur}
-        </div>`;
-    }
-    if (activeVariant === "blender-node-graph") {
-      return `
-        <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;">
-          <div style="padding:10px 14px;border-radius:10px;background:${t.surface};border:1px solid ${t.accent};">LYRIC SHADER · <strong style="font-family:var(--font-display);">Bilas muka, evaluasi</strong></div>
-          <div style="padding:10px 14px;border-radius:10px;background:${t.surface};border:1px solid ${t.accent2}66;">CODE OUT · ${kw("await")} ${fn("bilasMuka")}();${cur}</div>
-        </div>`;
-    }
-    if (activeVariant === "ascii-donut-terminal") {
-      return `
-        <pre style="margin:0;font-size:10px;line-height:1.1;color:${t.accent};text-align:center;">   .,-~:=!*#$@#*=:~-.\n  :!*#$@@@@@@@@@@$#*!:\n   '-~:;=!*#$#*=:~-'</pre>
-        <div style="font-family:var(--font-display);font-size:19px;font-weight:800;text-align:center;">Bilas muka, gosok gigi, evaluasi</div>
-        <div style="padding:10px 12px;border-radius:8px;background:${t.surface};font-size:12px;text-align:center;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>`;
-    }
-    if (activeVariant === "polaroid-exif-frame") {
-      return `
-        <div style="padding:18px;border-radius:12px;background:${t.surface};border:1px solid ${t.accent}44;text-align:center;">
-          <div style="padding:18px 12px;border-radius:8px;background:${t.bg};font-family:var(--font-display);font-size:20px;margin-bottom:8px;">Bilas muka, gosok gigi, evaluasi</div>
-          <div style="font-size:11px;color:#94a3b8;margin-bottom:6px;">EXP 06/08 · 35mm f/1.4 · 133 BPM</div>
-          <div style="font-size:12px;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>
-        </div>`;
-    }
-    if (activeVariant === "drum-machine-sequencer") {
-      return `
-        <div style="font-family:var(--font-display);font-size:18px;font-weight:800;text-align:center;">Bilas muka, gosok gigi, evaluasi</div>
-        <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:5px;padding:12px;border-radius:10px;background:${t.surface};">
-          ${Array.from({ length: 16 }, (_, i) => `<span style="height:14px;border-radius:4px;background:${i === 5 ? t.accent2 : i % 4 === 0 ? t.accent : "#ffffff18"};"></span>`).join("")}
-        </div>
-        <div style="font-size:12px;text-align:center;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>`;
-    }
-    if (activeVariant === "stock-ticker-bloomberg") {
-      return `
-        <div style="font-size:12px;display:flex;justify-content:space-between;"><span>$LYTN · EVALUASI</span><span style="color:#4ade80;">▲ +9.42%</span></div>
-        <div style="font-family:var(--font-display);font-size:20px;font-weight:800;">Bilas muka, gosok gigi, evaluasi</div>
-        <div style="padding:10px 12px;border-radius:8px;background:${t.surface};font-size:12px;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>`;
-    }
-    if (activeVariant === "macos-notification-stack") {
-      return `
-        <div style="text-align:center;font-family:var(--font-display);font-size:28px;font-weight:800;">00:18</div>
-        <div style="padding:14px;border-radius:14px;background:${t.surface};border:1px solid ${t.accent}55;">
-          <div style="font-size:10px;color:${t.accent};margin-bottom:4px;">LYTUNE · NOW</div>
-          <div style="font-family:var(--font-display);font-size:17px;font-weight:700;">Bilas muka, gosok gigi, evaluasi</div>
-          <div style="font-size:12px;margin-top:6px;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>
-        </div>`;
-    }
-    if (activeVariant === "github-pr-checks") {
-      return `
-        <div style="padding:14px;border-radius:10px;background:${t.surface};border:1px solid ${t.accent}44;">
-          <div style="font-family:var(--font-display);font-size:18px;font-weight:700;margin-bottom:8px;">Bilas muka, gosok gigi, evaluasi</div>
-          <div style="font-size:12px;color:#86efac;">✓ whisper-vocal-sync · ✓ beat-grid-alignment</div>
-        </div>
-        <div style="padding:10px 12px;border-radius:8px;background:#22c55e22;color:#86efac;font-size:12px;text-align:center;">All checks passed • Ready to merge</div>`;
-    }
-    if (activeVariant === "gameboy-pixel-hud") {
-      return `
-        <div style="border:3px double ${t.text};padding:14px;background:${t.surface};">
-          <div style="font-size:11px;color:${t.accent};margin-bottom:6px;">HINDIA · LV.6 · HP [████████░░]</div>
-          <div style="font-family:var(--font-display);font-size:18px;font-weight:800;">Bilas muka, gosok gigi, evaluasi</div>
-          <div style="font-size:12px;margin-top:8px;">[EQUIP] ${kw("await")} ${fn("bilasMuka")}();${cur}</div>
-        </div>`;
-    }
-    if (activeVariant === "ssh-server-motd") {
-      return `
-        <div style="font-size:12px;color:${t.accent};">ssh dev@lytune.local · load: 1.42 · 133 BPM</div>
-        <div style="padding:14px;border-radius:10px;background:${t.surface};border:1px solid ${t.accent}44;font-family:var(--font-display);font-size:20px;">"Bilas muka, gosok gigi, evaluasi"</div>
-        <div style="font-size:12px;">$ ${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>`;
-    }
-    if (activeVariant === "piano-roll-midi") {
-      return `
-        <div style="height:56px;border-radius:8px;background:${t.surface};border:1px solid ${t.accent}44;display:flex;align-items:center;gap:8px;padding:0 12px;">
-          <span style="width:42px;height:10px;background:${t.accent2};"></span>
-          <span style="width:58px;height:10px;background:${t.accent};margin-top:16px;"></span>
-          <span style="width:46px;height:10px;background:${t.accent2};margin-top:-14px;"></span>
-        </div>
-        <div style="font-family:var(--font-display);font-size:20px;font-weight:800;text-align:center;">Bilas muka, gosok gigi, <span style="color:${t.accent};">evaluasi</span></div>
-        <div style="font-size:12px;text-align:center;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>`;
-    }
-    if (activeVariant === "qr-matrix-badge") {
-      return `
-        <div style="padding:14px;border-radius:12px;background:${t.surface};border:1px solid ${t.accent}44;text-align:center;">
-          <div style="display:inline-grid;grid-template-columns:repeat(5,8px);gap:3px;padding:8px;background:${t.bg};border-radius:6px;margin-bottom:8px;">
-            ${Array.from({ length: 25 }, (_, i) => `<span style="width:8px;height:8px;background:${i % 2 === 0 ? t.accent : t.accent2};opacity:${i % 3 === 0 ? 1 : 0.25};"></span>`).join("")}
-          </div>
-          <div style="font-family:var(--font-display);font-size:18px;font-weight:800;">Bilas muka, gosok gigi, evaluasi</div>
-        </div>`;
-    }
-    if (activeVariant === "browser-console-repl") {
-      return `
-        <div style="padding:12px 14px;border-radius:10px;background:${t.surface};font-size:12px;line-height:1.7;">
-          <div>&gt; ${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>
-          <div style="color:${t.accent};font-family:var(--font-display);font-size:16px;font-weight:700;">← "Bilas muka, gosok gigi, evaluasi"</div>
-        </div>`;
-    }
-    if (activeVariant === "zen-typewriter-minimal") {
-      return `
-        <div style="font-size:11px;color:#94a3b8;letter-spacing:0.06em;">00:18 · EVALUASI — HINDIA</div>
-        <div style="font-family:var(--font-display);font-size:24px;line-height:1.18;">Bilas muka, gosok gigi, <span style="color:${t.accent};">evaluasi</span></div>
-        <div style="font-size:12px;color:#94a3b8;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>`;
-    }
-    return `
-      <div style="text-align:center;">
-        <div style="font-family:var(--font-display);font-size:16px;font-weight:700;">Evaluasi · Hindia</div>
-        <div style="margin:14px 0;padding:18px;border-radius:14px;background:${t.surface};font-family:var(--font-display);font-size:22px;font-weight:800;">Bilas muka, gosok gigi, <span style="color:${t.accent};">evaluasi</span></div>
-        <div style="padding:9px 12px;border-radius:8px;background:#00000055;border:1px solid ${t.accent}44;font-size:12px;">${kw("await")} ${fn("bilasMuka")}().${fn("evaluasi")}();${cur}</div>
-      </div>`;
+  const audioEl = new Audio();
+  audioEl.preload = "auto";
+  audioEl.crossOrigin = "anonymous";
+
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+  function fmtTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
   }
 
-  function renderStage(animate) {
-    const t = THEMES[activeTheme] || THEMES["vscode-neon-tokyo"];
-    const apply = () => {
-      stage.style.background = t.bg;
-      stage.style.color = t.text;
-      stage.innerHTML = stageMarkup();
-      titleLabel.textContent = `${activeVariant} / ${activeTheme}`;
-      cmdEl.textContent = `python scripts/render_html_to_mp4.py --variant ${activeVariant} --theme ${activeTheme} --max-duration 30`;
-      document.querySelectorAll(".variant-tile").forEach((el) => {
-        el.classList.toggle("active", el.dataset.variant === activeVariant);
-      });
-    };
+  function makeSlug(str) {
+    return (str || "track").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "track";
+  }
 
-    if (!animate) {
-      apply();
+  function buildCodeFromLyric(txt, idx) {
+    const clean = txt.trim().replace(/"/g, '\\"');
+    const words = txt.trim().split(/\s+/).filter(Boolean);
+    const fnName = (words[0] || "emit").toLowerCase().replace(/[^a-z0-9]/g, "") || "emit";
+    if (idx % 3 === 0) return `await ${fnName}("${clean}");`;
+    if (idx % 3 === 1) return `const line_${idx + 1} = "${clean}";`;
+    return `yield feel("${clean}");`;
+  }
+
+  function getLyricLines() {
+    const raw = (lyricsInputEl && lyricsInputEl.value ? lyricsInputEl.value : "").trim();
+    if (!raw) return DEMO_LYRICS;
+    const rawLines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const lrcRe = /\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/;
+    const parsedLrc = [];
+    for (const ln of rawLines) {
+      const m = ln.match(lrcRe);
+      if (m) {
+        const min = parseInt(m[1], 10);
+        const sec = parseInt(m[2], 10);
+        const frac = m[3] ? parseInt(m[3].padEnd(3, "0").slice(0, 3), 10) / 1000 : 0;
+        const st = min * 60 + sec + frac;
+        const txt = ln.replace(/\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\]/g, "").trim();
+        if (txt) parsedLrc.push({ start: st, text: txt });
+      }
+    }
+    if (parsedLrc.length > 0) {
+      parsedLrc.sort((a, b) => a.start - b.start);
+      return parsedLrc.map((item, i) => ({
+        start: item.start,
+        end: i + 1 < parsedLrc.length ? Math.max(item.start + 0.4, parsedLrc[i + 1].start) : Math.max(item.start + 4, totalDur),
+        text: item.text,
+        code: buildCodeFromLyric(item.text, i),
+      }));
+    }
+    const span = Math.max(1.5, totalDur / rawLines.length);
+    return rawLines.map((txt, i) => ({
+      start: i * span,
+      end: (i + 1) * span,
+      text: txt,
+      code: buildCodeFromLyric(txt, i),
+    }));
+  }
+
+  function getActiveTelemetry(t) {
+    if (hasUploadedAudio && analyser && freqData && !audioEl.paused) {
+      analyser.getByteFrequencyData(freqData);
+      let sum = 0;
+      let bass = 0;
+      for (let i = 0; i < freqData.length; i++) {
+        sum += freqData[i];
+        if (i < 8) bass += freqData[i];
+      }
+      const energy = clamp01(sum / (freqData.length * 255) * 1.6);
+      const pulse = clamp01(bass / (8 * 255) * 1.45);
+      return { energy, pulse };
+    }
+    const beatPhase = (t * (133 / 60)) % 1;
+    const pulse = Math.pow(1 - beatPhase, 2.4);
+    const energy = clamp01(0.42 + 0.25 * Math.sin(t * 1.6) + pulse * 0.24);
+    return { energy, pulse };
+  }
+
+  function rr(c, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rad, y);
+    c.arcTo(x + w, y, x + w, y + h, rad);
+    c.arcTo(x + w, y + h, x, y + h, rad);
+    c.arcTo(x, y + h, x, y, rad);
+    c.arcTo(x, y, x + w, y, rad);
+    c.closePath();
+  }
+
+  function wrapLines(c, text, maxW) {
+    const words = String(text || "").split(/\s+/).filter(Boolean);
+    const lines = [];
+    let cur = "";
+    for (const w of words) {
+      const test = cur ? `${cur} ${w}` : w;
+      if (c.measureText(test).width > maxW && cur) {
+        lines.push(cur);
+        cur = w;
+      } else {
+        cur = test;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines.length ? lines : [""];
+  }
+
+  function drawTopBar(c, w, pad, leftTxt, rightTxt, th) {
+    rr(c, pad, pad, w - pad * 2, 46, 10);
+    c.fillStyle = th.surface;
+    c.fill();
+    c.strokeStyle = "rgba(255,255,255,0.12)";
+    c.lineWidth = 1.5;
+    c.stroke();
+
+    c.font = '600 18px "JetBrains Mono", monospace';
+    c.fillStyle = th.text;
+    c.textAlign = "left";
+    c.textBaseline = "middle";
+    c.fillText(leftTxt, pad + 16, pad + 23, w - pad * 2 - 140);
+
+    c.fillStyle = th.accent;
+    c.textAlign = "right";
+    c.fillText(rightTxt, w - pad - 16, pad + 23);
+    c.textAlign = "left";
+  }
+
+  function drawCodeBar(c, x, y, w, h, codeTxt, prog, th) {
+    rr(c, x, y, w, h, 12);
+    c.fillStyle = th.surface;
+    c.fill();
+    c.strokeStyle = `${th.accent}55`;
+    c.lineWidth = 1.5;
+    c.stroke();
+
+    const typed = codeTxt.slice(0, Math.max(1, Math.round(codeTxt.length * prog)));
+    c.font = '500 20px "JetBrains Mono", monospace';
+    const lines = wrapLines(c, `${typed}_`, w - 32).slice(0, 2);
+    c.fillStyle = th.fn;
+    c.textBaseline = "middle";
+    lines.forEach((ln, idx) => {
+      c.fillText(ln, x + 16, y + (lines.length === 1 ? h / 2 : 24 + idx * 26), w - 32);
+    });
+  }
+
+  function drawLyricCenter(c, cx, cy, maxW, lyricTxt, th, pulse, sizePx) {
+    c.font = `800 ${sizePx}px "Bricolage Grotesque", "Space Grotesk", sans-serif`;
+    const lines = wrapLines(c, lyricTxt, maxW).slice(0, 3);
+    const lh = sizePx * 1.18;
+    const y0 = cy - ((lines.length - 1) * lh) / 2;
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    lines.forEach((ln, i) => {
+      c.shadowColor = `${th.accent}${Math.round((0.25 + pulse * 0.35) * 255).toString(16).padStart(2, "0")}`;
+      c.shadowBlur = 18;
+      c.fillStyle = i === lines.length - 1 ? th.accent : th.text;
+      c.fillText(ln, cx, y0 + i * lh, maxW);
+      c.shadowBlur = 0;
+    });
+    c.textAlign = "left";
+  }
+
+  function drawStudioFrame(t) {
+    const w = canvas.width;
+    const h = canvas.height;
+    const th = THEMES[activeTheme] || THEMES["vscode-neon-tokyo"];
+    const lines = getLyricLines();
+    let activeIdx = 0;
+    for (let i = 0; i < lines.length; i++) {
+      if (t >= lines[i].start) activeIdx = i;
+    }
+    const entry = lines[activeIdx] || DEMO_LYRICS[0];
+    const span = Math.max(0.4, (entry.end || entry.start + 3) - entry.start);
+    const prog = clamp01((t - entry.start) / (span * 0.72));
+    const { energy, pulse } = getActiveTelemetry(t);
+    const title = (trackTitleEl && trackTitleEl.value.trim()) || "Evaluasi";
+    const artist = (trackArtistEl && trackArtistEl.value.trim()) || "Hindia";
+    const slug = makeSlug(title);
+    const pad = Math.round(Math.min(w, h) * 0.055);
+    const cw = w - pad * 2;
+
+    // Background + subtle ambient glow + dust particles
+    ctx.fillStyle = th.bg;
+    ctx.fillRect(0, 0, w, h);
+    const g = ctx.createRadialGradient(w * 0.5, h * 0.42, 10, w * 0.5, h * 0.42, Math.max(w, h) * 0.7);
+    g.addColorStop(0, `${th.accent}${Math.round((0.10 + pulse * 0.10) * 255).toString(16).padStart(2, "0")}`);
+    g.addColorStop(0.55, `${th.accent2}0d`);
+    g.addColorStop(1, "transparent");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = `${th.text}33`;
+    for (let d = 0; d < 26; d++) {
+      const dx = ((d * 137 + t * (12 + (d % 5) * 4)) % w + w) % w;
+      const dy = ((d * 251 - t * (9 + (d % 4) * 3)) % h + h) % h;
+      ctx.beginPath();
+      ctx.arc(dx, dy, 1.3 + (d % 2), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const heroSize = Math.round(Math.min(w, h) * 0.054);
+
+    // Specialized visual layouts across all 65 variants
+    if (activeVariant === "matrix-audio-equalizer") {
+      drawTopBar(ctx, w, pad, `DSP // ${title.toUpperCase()}`, `133 BPM`, th);
+      const topY = pad + 68;
+      const eqH = Math.round(h * 0.44);
+      rr(ctx, pad, topY, cw, eqH, 14);
+      ctx.fillStyle = th.surface; ctx.fill();
+      const bands = 20, rows = 14, gap = 6;
+      const bw = (cw - gap * (bands + 1)) / bands;
+      const bh = (eqH - gap * (rows + 1)) / rows;
+      for (let b = 0; b < bands; b++) {
+        const val = clamp01(0.22 + energy * 0.52 + pulse * 0.25 + 0.22 * Math.sin(t * 7 + b * 0.5));
+        const lit = Math.max(1, Math.round(val * rows));
+        for (let r = 0; r < rows; r++) {
+          ctx.fillStyle = r < lit ? (r >= rows - 2 ? th.accent2 : th.accent) : "rgba(255,255,255,0.06)";
+          ctx.fillRect(pad + gap + b * (bw + gap), topY + eqH - gap - (r + 1) * (bh + gap) + gap, Math.max(3, bw), Math.max(3, bh));
+        }
+      }
+      drawLyricCenter(ctx, w / 2, topY + eqH + (h - pad - 88 - (topY + eqH)) / 2, cw - 20, entry.text, th, pulse, heroSize);
+      drawCodeBar(ctx, pad, h - pad - 74, cw, 74, entry.code, prog, th);
       return;
     }
-    stage.classList.add("is-switching");
-    setTimeout(() => {
-      apply();
-      stage.classList.remove("is-switching");
-    }, 110);
+
+    if (activeVariant === "raytracing-wireframe-cube") {
+      drawTopBar(ctx, w, pad, `MESH.3D // ${slug.toUpperCase()}`, `${fmtTime(t)}`, th);
+      const cy = h * 0.37;
+      const scale = Math.min(w, h) * (0.16 + pulse * 0.03);
+      const ax = t * 0.9, ay = t * 1.35, az = t * 0.4;
+      const verts = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+      const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+      const pts = verts.map(([x,y,z]) => {
+        const y1 = y * Math.cos(ax) - z * Math.sin(ax), z1 = y * Math.sin(ax) + z * Math.cos(ax);
+        const x2 = x * Math.cos(ay) + z1 * Math.sin(ay), z2 = -x * Math.sin(ay) + z1 * Math.cos(ay);
+        const x3 = x2 * Math.cos(az) - y1 * Math.sin(az), y3 = x2 * Math.sin(az) + y1 * Math.cos(az);
+        const f = 3.2 / (3.2 - z2 * 0.55);
+        return [w / 2 + x3 * scale * f, cy + y3 * scale * f];
+      });
+      ctx.strokeStyle = th.accent; ctx.lineWidth = 3 + pulse * 1.5;
+      ctx.shadowColor = th.accent; ctx.shadowBlur = 16;
+      ctx.beginPath();
+      edges.forEach(([a,b]) => { ctx.moveTo(pts[a][0], pts[a][1]); ctx.lineTo(pts[b][0], pts[b][1]); });
+      ctx.stroke(); ctx.shadowBlur = 0;
+      pts.forEach(([px, py]) => { ctx.fillStyle = th.accent2; ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill(); });
+      drawLyricCenter(ctx, w / 2, h * 0.69, cw - 20, entry.text, th, pulse, heroSize);
+      drawCodeBar(ctx, pad, h - pad - 74, cw, 74, entry.code, prog, th);
+      return;
+    }
+
+    if (activeVariant === "cyber-radar-sonar" || activeVariant === "shader-audio-orb") {
+      drawTopBar(ctx, w, pad, activeVariant === "cyber-radar-sonar" ? `SONAR // ${slug.toUpperCase()}` : `ORB // ${artist.toUpperCase()}`, `133 BPM`, th);
+      const cx = w / 2, cy = h * 0.38, rMax = Math.min(w, h) * 0.22;
+      if (activeVariant === "cyber-radar-sonar") {
+        ctx.strokeStyle = `${th.accent}55`; ctx.lineWidth = 1.5;
+        [0.33, 0.66, 1].forEach((f) => { ctx.beginPath(); ctx.arc(cx, cy, rMax * f, 0, Math.PI * 2); ctx.stroke(); });
+        ctx.beginPath(); ctx.moveTo(cx - rMax, cy); ctx.lineTo(cx + rMax, cy); ctx.moveTo(cx, cy - rMax); ctx.lineTo(cx, cy + rMax); ctx.stroke();
+        const sw = (t * 2.1) % (Math.PI * 2);
+        ctx.fillStyle = `${th.accent}2e`; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, rMax, sw - 0.55, sw); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = th.accent; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(sw) * rMax, cy + Math.sin(sw) * rMax); ctx.stroke();
+        for (let b = 0; b < 5; b++) {
+          const ang = b * 1.2 + 0.5, dst = rMax * (0.3 + ((b * 37) % 55) / 100);
+          ctx.fillStyle = b % 2 ? th.accent2 : th.accent;
+          ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * dst, cy + Math.sin(ang) * dst, 4 + pulse * 4, 0, Math.PI * 2); ctx.fill();
+        }
+      } else {
+        for (let ring = 0; ring < 3; ring++) {
+          ctx.beginPath();
+          for (let a = 0; a <= 64; a++) {
+            const ang = (a / 64) * Math.PI * 2;
+            const r = rMax * (0.58 + ring * 0.18) + Math.sin(ang * 5 + t * (3 + ring)) * (12 + pulse * 18);
+            const px = cx + Math.cos(ang) * r, py = cy + Math.sin(ang) * r;
+            if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = ring % 2 === 0 ? th.accent : th.accent2;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+      }
+      drawLyricCenter(ctx, w / 2, h * 0.69, cw - 20, entry.text, th, pulse, heroSize);
+      drawCodeBar(ctx, pad, h - pad - 74, cw, 74, entry.code, prog, th);
+      return;
+    }
+
+    if (activeVariant === "vinyl-record-turntable" || activeVariant === "spotify-code-card") {
+      drawTopBar(ctx, w, pad, `${title} — ${artist}`, fmtTime(t), th);
+      const cx = w / 2, cy = h * 0.36, R = Math.min(w, h) * 0.19;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((t * 1.4) % (Math.PI * 2));
+      ctx.fillStyle = "#090d14"; ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = `${th.accent}88`; ctx.lineWidth = 3; ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 1;
+      for (let r = R * 0.48; r < R * 0.9; r += 12) { ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.fillStyle = th.accent; ctx.beginPath(); ctx.arc(0, 0, R * 0.34, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = th.bg; ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      // Tonearm
+      ctx.save();
+      ctx.translate(cx + R * 0.92, cy - R * 0.88);
+      ctx.rotate(0.28 + clamp01(t / Math.max(1, totalDur)) * 0.25);
+      ctx.fillStyle = "#e2e8f0"; ctx.fillRect(-4, 0, 8, R * 1.05);
+      ctx.restore();
+      drawLyricCenter(ctx, w / 2, h * 0.68, cw - 20, entry.text, th, pulse, heroSize);
+      drawCodeBar(ctx, pad, h - pad - 74, cw, 74, entry.code, prog, th);
+      return;
+    }
+
+    if (activeVariant === "piano-roll-midi" || activeVariant === "drum-machine-sequencer") {
+      drawTopBar(ctx, w, pad, activeVariant === "piano-roll-midi" ? `DAW // ${title.toUpperCase()}` : `TR-808 // ${slug.toUpperCase()}`, `133 BPM`, th);
+      const topY = pad + 68, boxH = Math.round(h * 0.42);
+      rr(ctx, pad, topY, cw, boxH, 14);
+      ctx.fillStyle = th.surface; ctx.fill();
+      if (activeVariant === "piano-roll-midi") {
+        const lanes = 10, lh = boxH / lanes, playX = pad + cw * 0.35;
+        for (let l = 0; l < lanes; l++) {
+          ctx.fillStyle = l % 2 === 0 ? "rgba(255,255,255,0.03)" : "transparent";
+          ctx.fillRect(pad, topY + l * lh, cw, lh);
+        }
+        for (let n = 0; n < 20; n++) {
+          const nx = pad + (((n * 95 - t * 140) % (cw + 120) + (cw + 120)) % (cw + 120)) - 60;
+          const lane = (n * 3 + Math.floor(energy * 5)) % lanes;
+          const hit = nx <= playX && nx + 64 >= playX;
+          ctx.fillStyle = hit ? th.accent : `${th.accent2}aa`;
+          ctx.fillRect(nx, topY + lane * lh + 5, 64, Math.max(6, lh - 10));
+        }
+        ctx.strokeStyle = th.accent; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(playX, topY); ctx.lineTo(playX, topY + boxH); ctx.stroke();
+      } else {
+        const cols = 16, rows = 4, gap = 6;
+        const stepW = (cw - gap * (cols + 1)) / cols;
+        const stepH = (boxH - gap * (rows + 1)) / rows;
+        const activeCol = Math.floor(t * (133 / 15)) % cols;
+        for (let r = 0; r < rows; r++) {
+          for (let col = 0; col < cols; col++) {
+            const on = (col + r * 3) % (r + 2) === 0;
+            const cur = col === activeCol;
+            ctx.fillStyle = cur ? th.accent : on ? `${th.accent2}cc` : "rgba(255,255,255,0.08)";
+            rr(ctx, pad + gap + col * (stepW + gap), topY + gap + r * (stepH + gap), stepW, stepH, 4);
+            ctx.fill();
+          }
+        }
+      }
+      drawLyricCenter(ctx, w / 2, topY + boxH + (h - pad - 88 - (topY + boxH)) / 2, cw - 20, entry.text, th, pulse, heroSize);
+      drawCodeBar(ctx, pad, h - pad - 74, cw, 74, entry.code, prog, th);
+      return;
+    }
+
+    if (activeVariant === "win95-desktop-dialog") {
+      const boxH = Math.min(460, Math.round(h * 0.56));
+      const bx = pad, by = (h - boxH) / 2;
+      ctx.fillStyle = "#c0c0c0"; ctx.fillRect(bx, by, cw, boxH);
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3;
+      ctx.strokeRect(bx + 1, by + 1, cw - 2, boxH - 2);
+      const tg = ctx.createLinearGradient(bx, 0, bx + cw, 0);
+      tg.addColorStop(0, "#000080"); tg.addColorStop(1, th.accent);
+      ctx.fillStyle = tg; ctx.fillRect(bx + 6, by + 6, cw - 12, 38);
+      ctx.fillStyle = "#ffffff"; ctx.font = '700 17px "JetBrains Mono", monospace';
+      ctx.fillText(`${slug}.exe — Lytune OS 95`, bx + 16, by + 26);
+      ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(bx + 46, by + 112, 24, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#111"; ctx.font = '900 28px sans-serif'; ctx.textAlign = "center";
+      ctx.fillText("!", bx + 46, by + 114); ctx.textAlign = "left";
+      ctx.font = `700 ${Math.round(heroSize * 0.72)}px "Bricolage Grotesque", sans-serif`;
+      const mLines = wrapLines(ctx, entry.text, cw - 110).slice(0, 3);
+      mLines.forEach((ln, i) => ctx.fillText(ln, bx + 86, by + 95 + i * 34, cw - 104));
+      rr(ctx, bx + 18, by + boxH - 150, cw - 36, 78, 4);
+      ctx.fillStyle = "#0f172a"; ctx.fill();
+      ctx.fillStyle = th.fn; ctx.font = '500 18px "JetBrains Mono", monospace';
+      ctx.fillText(entry.code.slice(0, Math.max(1, Math.round(entry.code.length * prog))), bx + 30, by + boxH - 110, cw - 60);
+      ctx.fillStyle = "#c0c0c0"; ctx.fillRect(bx + cw - 116, by + boxH - 54, 96, 34);
+      ctx.strokeStyle = "#404040"; ctx.strokeRect(bx + cw - 116, by + boxH - 54, 96, 34);
+      ctx.fillStyle = "#111"; ctx.font = '700 16px sans-serif'; ctx.textAlign = "center";
+      ctx.fillText("OK", bx + cw - 68, by + boxH - 36); ctx.textAlign = "left";
+      return;
+    }
+
+    if (activeVariant === "cyber-receipt-thermal") {
+      const rx = w * 0.14, rw = w * 0.72, ry = pad + 20, rh = h - (pad + 20) * 2;
+      rr(ctx, rx, ry, rw, rh, 12);
+      ctx.fillStyle = "#f8fafc"; ctx.fill();
+      ctx.fillStyle = "#020617"; ctx.font = '800 20px "JetBrains Mono", monospace'; ctx.textAlign = "center";
+      ctx.fillText(`LYTUNE // ${title.toUpperCase()}`, w / 2, ry + 48);
+      ctx.textAlign = "left"; ctx.font = '500 16px "JetBrains Mono", monospace';
+      const slice = lines.slice(Math.max(0, activeIdx - 2), activeIdx + 2);
+      slice.forEach((it, idx) => {
+        const yPos = ry + 115 + idx * 54;
+        ctx.fillStyle = it === entry ? "#020617" : "#94a3b8";
+        ctx.font = it === entry ? '700 19px "JetBrains Mono", monospace' : '400 16px "JetBrains Mono", monospace';
+        ctx.fillText(`${fmtTime(it.start)}  ${it.text.slice(0, 26)}`, rx + 24, yPos, rw - 48);
+      });
+      rr(ctx, rx + 22, ry + rh - 170, rw - 44, 72, 8);
+      ctx.fillStyle = "#0f172a"; ctx.fill();
+      ctx.fillStyle = "#38bdf8"; ctx.font = '500 16px "JetBrains Mono", monospace';
+      ctx.fillText(entry.code.slice(0, Math.max(1, Math.round(entry.code.length * prog))), rx + 34, ry + rh - 134, rw - 68);
+      ctx.fillStyle = "#020617";
+      for (let b = 0; b < 32; b++) {
+        ctx.fillRect(w / 2 - 120 + b * 7.5, ry + rh - 68, b % 3 === 0 ? 4 : 2, 34);
+      }
+      return;
+    }
+
+    if (activeVariant === "grafana-metrics-panel" || activeVariant === "stock-ticker-bloomberg" || activeVariant === "audio-oscilloscope-ide") {
+      drawTopBar(ctx, w, pad, `${activeVariant.split("-")[0].toUpperCase()} // ${title}`, `${Math.round(energy * 100)}% · 133 BPM`, th);
+      const topY = pad + 68, gh = Math.round(h * 0.36);
+      rr(ctx, pad, topY, cw, gh, 14);
+      ctx.fillStyle = th.surface; ctx.fill();
+      ctx.beginPath();
+      for (let i = 0; i <= 48; i++) {
+        const px = pad + (i / 48) * cw;
+        const val = clamp01(0.25 + energy * 0.45 + 0.22 * Math.sin(i * 0.42 - t * 4.4) + pulse * 0.18 * Math.cos(i * 0.8 + t * 5));
+        const py = topY + gh - (val * gh * 0.78 + gh * 0.1);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = th.accent; ctx.lineWidth = 3.5; ctx.stroke();
+      ctx.lineTo(pad + cw, topY + gh); ctx.lineTo(pad, topY + gh); ctx.closePath();
+      const ag = ctx.createLinearGradient(0, topY, 0, topY + gh);
+      ag.addColorStop(0, `${th.accent}44`); ag.addColorStop(1, "transparent");
+      ctx.fillStyle = ag; ctx.fill();
+      drawLyricCenter(ctx, w / 2, topY + gh + (h - pad - 88 - (topY + gh)) / 2, cw - 20, entry.text, th, pulse, heroSize);
+      drawCodeBar(ctx, pad, h - pad - 74, cw, 74, entry.code, prog, th);
+      return;
+    }
+
+    if (activeVariant === "cinema-letterbox-sub") {
+      const matte = Math.round(h * 0.14);
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, w, matte);
+      ctx.fillRect(0, h - matte, w, matte);
+      ctx.fillStyle = "#94a3b8"; ctx.font = '500 16px "JetBrains Mono", monospace';
+      ctx.fillText(`2.39:1 ANAMORPHIC · ${artist.toUpperCase()}`, pad, matte / 2 + 6);
+      ctx.textAlign = "right"; ctx.fillStyle = th.accent;
+      ctx.fillText(`${fmtTime(t)}:00`, w - pad, matte / 2 + 6); ctx.textAlign = "left";
+      drawLyricCenter(ctx, w / 2, h - matte - 90, cw - 20, entry.text, th, pulse, Math.round(heroSize * 0.92));
+      ctx.fillStyle = th.fn; ctx.font = '500 18px "JetBrains Mono", monospace';
+      ctx.fillText(entry.code, pad, h - matte / 2 + 6, cw);
+      return;
+    }
+
+    if (activeVariant === "iphone-imessage-typing") {
+      drawTopBar(ctx, w, pad, `${artist} · iMessage`, `${title} · 133 BPM`, th);
+      const prevTxt = activeIdx > 0 ? lines[activeIdx - 1].text : `${title} — ${artist}`;
+      const inY = pad + 92;
+      rr(ctx, pad, inY, Math.round(cw * 0.78), 78, 22);
+      ctx.fillStyle = th.surface; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = th.muted; ctx.font = '600 20px "Space Grotesk", sans-serif';
+      ctx.textBaseline = "middle";
+      ctx.fillText(prevTxt.slice(0, 44), pad + 20, inY + 39, cw * 0.78 - 36);
+
+      const outW = Math.round(cw * 0.84), outX = w - pad - outW, outY = Math.round(h * 0.42);
+      rr(ctx, outX, outY, outW, 134, 24);
+      ctx.fillStyle = th.accent; ctx.fill();
+      ctx.fillStyle = th.bg; ctx.font = `800 ${Math.round(heroSize * 0.76)}px "Bricolage Grotesque", sans-serif`;
+      const outLines = wrapLines(ctx, entry.text, outW - 36).slice(0, 2);
+      outLines.forEach((ln, i) => ctx.fillText(ln, outX + 18, outY + (outLines.length === 1 ? 67 : 44 + i * 44), outW - 36));
+
+      const dotY = outY + 158;
+      rr(ctx, pad, dotY, 74, 34, 17);
+      ctx.fillStyle = th.surface; ctx.fill();
+      for (let d = 0; d < 3; d++) {
+        ctx.fillStyle = th.accent;
+        ctx.beginPath(); ctx.arc(pad + 20 + d * 17, dotY + 17 + Math.sin(t * 7 + d) * 2.5, 4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = th.muted; ctx.textAlign = "right"; ctx.font = '500 15px "JetBrains Mono", monospace';
+      ctx.fillText(`Delivered · ${fmtTime(t)}`, w - pad, dotY + 18); ctx.textAlign = "left";
+      drawCodeBar(ctx, pad, h - pad - 74, cw, 74, entry.code, prog, th);
+      return;
+    }
+
+    if (activeVariant === "instagram-notes-lyric") {
+      drawTopBar(ctx, w, pad, `@${slug}`, `♫ 133 BPM`, th);
+      const bx = pad + Math.round(cw * 0.08), bw = Math.round(cw * 0.84), by = Math.round(h * 0.21), bh = 148;
+      rr(ctx, bx, by, bw, bh, 26);
+      ctx.fillStyle = th.surface; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.16)"; ctx.lineWidth = 1.5; ctx.stroke();
+      drawLyricCenter(ctx, w / 2, by + bh / 2, bw - 32, entry.text, th, pulse, Math.round(heroSize * 0.72));
+      ctx.fillStyle = th.surface;
+      ctx.beginPath(); ctx.arc(w / 2, by + bh + 22, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(w / 2, by + bh + 46, 7, 0, Math.PI * 2); ctx.fill();
+
+      const ay = Math.round(h * 0.56), ar = Math.round(Math.min(w, h) * 0.11);
+      ctx.beginPath(); ctx.arc(w / 2, ay, ar + 7, 0, Math.PI * 2);
+      ctx.fillStyle = th.accent; ctx.fill();
+      ctx.beginPath(); ctx.arc(w / 2, ay, ar, 0, Math.PI * 2);
+      ctx.fillStyle = th.bg; ctx.fill();
+      ctx.fillStyle = th.text; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = `800 ${Math.round(ar * 0.7)}px "Bricolage Grotesque", sans-serif`;
+      const ini = (artist.split(/\s+/).slice(0, 2).map((s) => s[0] || "").join("") || "LY").toUpperCase();
+      ctx.fillText(ini, w / 2, ay); ctx.textAlign = "left";
+      drawCodeBar(ctx, pad, h - pad - 74, cw, 74, entry.code, prog, th);
+      return;
+    }
+
+    if (activeVariant === "cursor-ai-composer") {
+      const cy = pad + 44, ch = Math.round(h * 0.36);
+      rr(ctx, pad, cy, cw, ch, 16);
+      ctx.fillStyle = th.surface; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = th.text; ctx.font = '700 17px "JetBrains Mono", monospace';
+      ctx.textBaseline = "middle";
+      ctx.fillText(`Composer · ${slug}.ts`, pad + 18, cy + 28);
+      rr(ctx, w - pad - 156, cy + 12, 140, 32, 16);
+      ctx.fillStyle = "#22c55e"; ctx.fill();
+      ctx.fillStyle = "#052e16"; ctx.font = '800 14px "Space Grotesk", sans-serif'; ctx.textAlign = "center";
+      ctx.fillText("Accept All ⌘⏎", w - pad - 86, cy + 28); ctx.textAlign = "left";
+
+      rr(ctx, pad + 16, cy + 64, cw - 32, 48, 10);
+      ctx.fillStyle = "rgba(239,68,68,0.16)"; ctx.fill();
+      ctx.fillStyle = "#fca5a5"; ctx.font = '500 17px "JetBrains Mono", monospace';
+      ctx.fillText(`- // previous_beat("${slug}")`, pad + 28, cy + 88, cw - 56);
+
+      rr(ctx, pad + 16, cy + 126, cw - 32, 74, 10);
+      ctx.fillStyle = "rgba(34,197,94,0.18)"; ctx.fill();
+      ctx.strokeStyle = "rgba(74,222,128,0.4)"; ctx.stroke();
+      ctx.fillStyle = th.fn;
+      ctx.fillText(`+ ${entry.code.slice(0, Math.max(1, Math.round(entry.code.length * prog)))}_`, pad + 28, cy + 163, cw - 56);
+
+      drawLyricCenter(ctx, w / 2, cy + ch + (h - pad - (cy + ch)) * 0.48, cw - 20, entry.text, th, pulse, heroSize);
+      return;
+    }
+
+    if (activeVariant === "lyrics-karaoke-glow") {
+      drawTopBar(ctx, w, pad, `${title.toUpperCase()} · VOCAL SYNC`, `${fmtTime(t)} / ${fmtTime(totalDur)}`, th);
+      const words = String(entry.text || "").split(/\s+/).filter(Boolean);
+      const activeWord = Math.min(words.length - 1, Math.floor(prog * words.length * 1.1));
+      const wordSz = Math.round(heroSize * 0.92);
+      ctx.font = `800 ${wordSz}px "Bricolage Grotesque", sans-serif`;
+      ctx.textBaseline = "middle";
+      const rowsW = [[]];
+      let rowCurW = 0;
+      const maxRowW = cw - 40;
+      words.forEach((wd) => {
+        const ww = ctx.measureText(wd).width + 32;
+        if (rowCurW + ww > maxRowW && rowsW[rowsW.length - 1].length) {
+          rowsW.push([wd]);
+          rowCurW = ww;
+        } else {
+          rowsW[rowsW.length - 1].push(wd);
+          rowCurW += ww + 10;
+        }
+      });
+      const lh = wordSz * 1.48;
+      const startY = h * 0.44 - ((rowsW.length - 1) * lh) / 2;
+      let flatIdx = 0;
+      rowsW.forEach((rowArr, rIdx) => {
+        const widths = rowArr.map((wd) => ctx.measureText(wd).width + 26);
+        const totalRowW = widths.reduce((a, b) => a + b, 0) + (rowArr.length - 1) * 10;
+        let rx = w / 2 - totalRowW / 2;
+        const ry = startY + rIdx * lh;
+        rowArr.forEach((wd, cIdx) => {
+          const boxW = widths[cIdx];
+          if (flatIdx === activeWord) {
+            rr(ctx, rx, ry - wordSz * 0.62, boxW, wordSz * 1.24, 14);
+            ctx.fillStyle = th.accent; ctx.fill();
+            ctx.fillStyle = th.bg;
+          } else {
+            ctx.fillStyle = flatIdx < activeWord ? th.text : `${th.text}55`;
+          }
+          ctx.textAlign = "center";
+          ctx.fillText(wd, rx + boxW / 2, ry);
+          rx += boxW + 10;
+          flatIdx += 1;
+        });
+      });
+      ctx.textAlign = "left";
+      drawCodeBar(ctx, pad, h - pad - 74, cw, 74, entry.code, prog, th);
+      return;
+    }
+
+    if (activeVariant === "iphone-notes-confession") {
+      const cardY = Math.round(h * 0.16), cardH = Math.round(h * 0.68);
+      rr(ctx, pad, cardY, cw, cardH, 18);
+      ctx.fillStyle = "#1c1917"; ctx.fill();
+      ctx.strokeStyle = "rgba(251,191,36,0.3)"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "#fbbf24"; ctx.font = '700 18px "Space Grotesk", sans-serif';
+      ctx.textBaseline = "middle";
+      ctx.fillText("‹ Notes", pad + 22, cardY + 32);
+      ctx.textAlign = "right"; ctx.fillText("Done", w - pad - 22, cardY + 32);
+      ctx.textAlign = "center"; ctx.fillStyle = "#a8a29e"; ctx.font = '500 15px "Space Grotesk", sans-serif';
+      ctx.fillText(`Today at 02:17 AM · ${title}`, w / 2, cardY + 66);
+      ctx.textAlign = "left";
+
+      if (activeIdx > 0) {
+        ctx.fillStyle = "#a8a29e"; ctx.font = '600 22px "Bricolage Grotesque", sans-serif';
+        ctx.fillText(lines[activeIdx - 1].text, pad + 24, cardY + 132, cw - 48);
+      }
+      const typedLyric = entry.text.slice(0, Math.max(1, Math.round(entry.text.length * clamp01((t - entry.start) / (span * 0.78)))));
+      ctx.fillStyle = "#fffbeb"; ctx.font = `700 ${Math.round(heroSize * 0.85)}px "Bricolage Grotesque", sans-serif`;
+      const wrapped = wrapLines(ctx, typedLyric + "|", cw - 48).slice(0, 3);
+      wrapped.forEach((ln, i) => ctx.fillText(ln, pad + 24, cardY + 198 + i * 48, cw - 48));
+
+      rr(ctx, pad + 20, cardY + cardH - 88, cw - 40, 62, 10);
+      ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.fill();
+      ctx.fillStyle = "#fbbf24"; ctx.font = '500 16px "JetBrains Mono", monospace';
+      ctx.fillText(`// ${entry.code.slice(0, Math.max(1, Math.round(entry.code.length * prog)))}`, pad + 34, cardY + cardH - 57, cw - 68);
+      return;
+    }
+
+    // Default adaptable studio blueprint for code-IDE / diff / terminal / pipeline / dashboard variants
+    drawTopBar(ctx, w, pad, `${activeVariant} · ${slug}.ts`, `${fmtTime(t)} / ${fmtTime(totalDur)}`, th);
+    const bodyY = pad + 68;
+    const codeBoxH = Math.round(h * 0.30);
+    rr(ctx, pad, bodyY, cw, codeBoxH, 14);
+    ctx.fillStyle = th.surface; ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // Multi-line code preview highlighting active line
+    const slice = lines.slice(Math.max(0, activeIdx - 1), activeIdx + 2);
+    ctx.font = '500 19px "JetBrains Mono", monospace';
+    slice.forEach((ln, idx) => {
+      const rowY = bodyY + 46 + idx * 54;
+      const isCur = ln === entry;
+      if (isCur) {
+        ctx.fillStyle = activeVariant.includes("conflict") || activeVariant.includes("diff") ? `${th.accent2}26` : `${th.accent}22`;
+        ctx.fillRect(pad + 6, rowY - 22, cw - 12, 42);
+      }
+      const prefix = activeVariant.includes("diff") ? (isCur ? "+ " : "- ") : activeVariant.includes("terminal") || activeVariant.includes("cli") || activeVariant.includes("ssh") ? "$ " : `${String(lines.indexOf(ln) + 1).padStart(2, "0")} `;
+      const txtShown = isCur ? ln.code.slice(0, Math.max(1, Math.round(ln.code.length * prog))) + "_" : ln.code;
+      ctx.fillStyle = isCur ? th.fn : th.muted;
+      ctx.fillText(prefix + txtShown, pad + 18, rowY, cw - 36);
+    });
+
+    // Main vocal-synced lyric hero stage
+    const midY = bodyY + codeBoxH + (h - pad - 88 - (bodyY + codeBoxH)) / 2;
+    drawLyricCenter(ctx, w / 2, midY, cw - 20, entry.text, th, pulse, heroSize);
+
+    // Progress + artist footer
+    const footY = h - pad - 44;
+    rr(ctx, pad, footY, cw, 6, 3);
+    ctx.fillStyle = "rgba(255,255,255,0.12)"; ctx.fill();
+    rr(ctx, pad, footY, cw * clamp01(t / Math.max(1, totalDur)), 6, 3);
+    ctx.fillStyle = th.accent; ctx.fill();
+    ctx.fillStyle = th.muted; ctx.font = '500 15px "JetBrains Mono", monospace';
+    ctx.fillText(`${artist} — ${title} · ${activeVariant}`, pad, footY + 26, cw);
   }
 
+  function renderStage() {
+    drawStudioFrame(demoTime);
+    if (titleLabel) titleLabel.textContent = `${activeVariant} / ${activeTheme} (${activeAspect})`;
+    if (cmdEl) cmdEl.textContent = `python scripts/render_html_to_mp4.py --variant ${activeVariant} --theme ${activeTheme} --aspect ${activeAspect} --max-duration 30`;
+    if (scrubber) {
+      scrubber.max = String(totalDur);
+      scrubber.value = String(demoTime.toFixed(2));
+    }
+    if (timecodeEl) timecodeEl.textContent = `${fmtTime(demoTime)} / ${fmtTime(totalDur)}`;
+    document.querySelectorAll(".variant-tile").forEach((el) => {
+      el.classList.toggle("active", el.dataset.variant === activeVariant);
+    });
+  }
+
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.1, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (isPlaying) {
+      if (hasUploadedAudio && !audioEl.paused) {
+        demoTime = audioEl.currentTime || 0;
+        if (audioEl.ended) {
+          stopPlayback();
+          if (isRecording) stopRecording();
+        }
+      } else {
+        demoTime += dt;
+        if (demoTime >= totalDur) {
+          if (isRecording) {
+            demoTime = totalDur;
+            renderStage();
+            stopPlayback();
+            stopRecording();
+            return;
+          }
+          demoTime = 0;
+        }
+      }
+      renderStage();
+      if (isRecording && genStatusEl) {
+        const recSec = Math.max(0, (performance.now() - recStartTime) / 1000);
+        genStatusEl.textContent = `Recording ${fmtTime(recSec)} · Canvas2D + WebAudio · click Stop to save`;
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  function startPlayback() {
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    isPlaying = true;
+    lastTs = 0;
+    if (playBtn) playBtn.textContent = "❚❚ Pause";
+    if (hasUploadedAudio) audioEl.play().catch(() => {});
+    cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function stopPlayback() {
+    isPlaying = false;
+    if (playBtn) playBtn.textContent = "▶ Play";
+    if (hasUploadedAudio && !audioEl.paused) audioEl.pause();
+    cancelAnimationFrame(rafId);
+  }
+
+  function ensureAudioGraph() {
+    if (audioCtx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = new AC();
+    const src = audioCtx.createMediaElementSource(audioEl);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 128;
+    freqData = new Uint8Array(analyser.frequencyBinCount);
+    streamDest = audioCtx.createMediaStreamDestination();
+    src.connect(analyser);
+    analyser.connect(audioCtx.destination);
+    analyser.connect(streamDest);
+  }
+
+  function triggerDownload(blob, filename) {
+    const u = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = u;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 2000);
+  }
+
+  function startRecording() {
+    if (typeof MediaRecorder === "undefined" || !canvas.captureStream) {
+      if (genStatusEl) genStatusEl.textContent = "MediaRecorder unsupported in this browser; PNG export still works.";
+      return;
+    }
+    if (hasUploadedAudio) ensureAudioGraph();
+    const cStream = canvas.captureStream(30);
+    const tracks = [...cStream.getVideoTracks()];
+    if (hasUploadedAudio && streamDest) {
+      tracks.push(...streamDest.stream.getAudioTracks());
+    }
+    const mixed = new MediaStream(tracks);
+    const mimes = [
+      "video/mp4;codecs=avc1,mp4a.40.2",
+      "video/mp4",
+      "video/webm;codecs=vp9,opus",
+      "video/webm;codecs=vp8,opus",
+      "video/webm",
+    ];
+    let mime = "";
+    for (const m of mimes) {
+      if (MediaRecorder.isTypeSupported(m)) { mime = m; break; }
+    }
+    recChunks = [];
+    mediaRecorder = mime ? new MediaRecorder(mixed, { mimeType: mime, videoBitsPerSecond: 6000000 }) : new MediaRecorder(mixed);
+    mediaRecorder.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) recChunks.push(ev.data);
+    };
+    mediaRecorder.onstop = () => {
+      const usedMime = (mediaRecorder && mediaRecorder.mimeType) || mime || "video/webm";
+      const ext = usedMime.includes("mp4") ? "mp4" : "webm";
+      const blob = new Blob(recChunks, { type: usedMime });
+      const fname = `lytune_${activeVariant}_${activeTheme}.${ext}`;
+      triggerDownload(blob, fname);
+      if (genStatusEl) genStatusEl.textContent = `Saved ${fname} (${(blob.size / 1048576).toFixed(2)} MB)`;
+    };
+
+    demoTime = hasUploadedAudio ? (audioEl.currentTime || 0) : 0;
+    if (hasUploadedAudio && audioEl.currentTime >= totalDur - 0.3) audioEl.currentTime = 0;
+    mediaRecorder.start(250);
+    isRecording = true;
+    recStartTime = performance.now();
+    if (recordBtn) {
+      recordBtn.textContent = "Stop & Save Video";
+      recordBtn.classList.add("recording");
+    }
+    startPlayback();
+  }
+
+  function stopRecording() {
+    isRecording = false;
+    if (recordBtn) {
+      recordBtn.textContent = "Record Video";
+      recordBtn.classList.remove("recording");
+    }
+    if (mediaRecorder && mediaRecorder.state !== "inactive") {
+      mediaRecorder.stop();
+    }
+  }
+
+  // Populate 70 variants dropdown & grid
   const optFrag = document.createDocumentFragment();
   const tileFrag = document.createDocumentFragment();
   VARIANTS.forEach((v, idx) => {
@@ -570,14 +952,29 @@
   selectVariant.appendChild(optFrag);
   variantGrid.appendChild(tileFrag);
 
+  function setVariant(vid) {
+    activeVariant = vid;
+    selectVariant.value = vid;
+    renderStage();
+  }
+
   variantGrid.addEventListener("click", (e) => {
     const card = e.target.closest(".variant-tile");
     if (!card) return;
-    activeVariant = card.dataset.variant;
-    selectVariant.value = activeVariant;
-    renderStage(true);
+    setVariant(card.dataset.variant);
     document.getElementById("playground").scrollIntoView({ behavior: "smooth", block: "center" });
   });
+
+  if (prevVarBtn && nextVarBtn) {
+    prevVarBtn.addEventListener("click", () => {
+      const i = VARIANTS.findIndex((v) => v.id === activeVariant);
+      setVariant(VARIANTS[(i - 1 + VARIANTS.length) % VARIANTS.length].id);
+    });
+    nextVarBtn.addEventListener("click", () => {
+      const i = VARIANTS.findIndex((v) => v.id === activeVariant);
+      setVariant(VARIANTS[(i + 1) % VARIANTS.length].id);
+    });
+  }
 
   const searchInput = document.getElementById("variant-search");
   const countBadge = document.getElementById("variant-count");
@@ -613,13 +1010,99 @@
     activeTheme = btn.dataset.theme;
     swatchBar.querySelectorAll(".swatch-dot").forEach((d) => d.classList.remove("active"));
     btn.classList.add("active");
-    renderStage(true);
+    renderStage();
   });
 
-  selectVariant.addEventListener("change", () => {
-    activeVariant = selectVariant.value;
-    renderStage(true);
+  selectVariant.addEventListener("change", () => setVariant(selectVariant.value));
+
+  if (aspectSelect) {
+    aspectSelect.addEventListener("change", () => {
+      activeAspect = aspectSelect.value;
+      const [cw, ch] = ASPECTS[activeAspect] || [720, 1280];
+      canvas.width = cw;
+      canvas.height = ch;
+      renderStage();
+    });
+  }
+
+  if (playBtn) {
+    playBtn.addEventListener("click", () => (isPlaying ? stopPlayback() : startPlayback()));
+  }
+
+  if (scrubber) {
+    scrubber.addEventListener("input", () => {
+      demoTime = parseFloat(scrubber.value) || 0;
+      if (hasUploadedAudio) audioEl.currentTime = demoTime;
+      renderStage();
+    });
+  }
+
+  if (audioBtn && audioInput) {
+    audioBtn.addEventListener("click", () => audioInput.click());
+    audioInput.addEventListener("change", () => {
+      const f = audioInput.files && audioInput.files[0];
+      if (!f) return;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = URL.createObjectURL(f);
+      audioEl.src = objectUrl;
+      hasUploadedAudio = true;
+      ensureAudioGraph();
+      if (audioNameEl) audioNameEl.textContent = f.name;
+      if (audioClearBtn) audioClearBtn.hidden = false;
+
+      const base = f.name.replace(/\.[^/.]+$/, "");
+      if (base.includes(" - ")) {
+        const parts = base.split(" - ", 2);
+        if (trackArtistEl) trackArtistEl.value = parts[0].trim();
+        if (trackTitleEl) trackTitleEl.value = parts[1].trim();
+      } else if (trackTitleEl) {
+        trackTitleEl.value = base;
+      }
+
+      audioEl.onloadedmetadata = () => {
+        totalDur = Math.max(2, audioEl.duration || 30);
+        demoTime = 0;
+        renderStage();
+        if (genStatusEl) genStatusEl.textContent = `Loaded ${f.name} (${fmtTime(totalDur)}) · ready to export or record`;
+      };
+    });
+  }
+
+  if (audioClearBtn) {
+    audioClearBtn.addEventListener("click", () => {
+      stopPlayback();
+      hasUploadedAudio = false;
+      audioEl.removeAttribute("src");
+      if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+      if (audioInput) audioInput.value = "";
+      if (audioNameEl) audioNameEl.textContent = "Demo: Evaluasi (synth beat)";
+      audioClearBtn.hidden = true;
+      totalDur = 24;
+      demoTime = 7.2;
+      renderStage();
+      if (genStatusEl) genStatusEl.textContent = "Ready · Canvas2D + WebAudio · exports locally with zero upload";
+    });
+  }
+
+  [trackTitleEl, trackArtistEl, lyricsInputEl].forEach((el) => {
+    if (el) el.addEventListener("input", () => renderStage());
   });
+
+  if (exportPngBtn) {
+    exportPngBtn.addEventListener("click", () => {
+      renderStage();
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const fname = `lytune_${activeVariant}_${activeTheme}.png`;
+        triggerDownload(blob, fname);
+        if (genStatusEl) genStatusEl.textContent = `Exported frame ${fname} (${canvas.width}x${canvas.height})`;
+      }, "image/png");
+    });
+  }
+
+  if (recordBtn) {
+    recordBtn.addEventListener("click", () => (isRecording ? stopRecording() : startRecording()));
+  }
 
   copyCmdBtn.addEventListener("click", async () => {
     try {
@@ -653,7 +1136,6 @@
     } catch (_) {}
   });
 
-  // Smooth scroll-reveal observer
   const reveals = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver(
@@ -673,5 +1155,5 @@
   }
 
   tabPre.textContent = snippets.colab;
-  renderStage(false);
+  renderStage();
 })();
