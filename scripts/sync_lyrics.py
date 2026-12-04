@@ -121,15 +121,19 @@ def _decode_audio_16k(audio_path: Path):
 
     res = subprocess.run(
         [
-            "ffmpeg", "-nostdin", "-threads", "0", "-i", str(audio_path),
-            "-f", "f32le", "-ac", "1", "-acodec", "pcm_f32le", "-ar", "16000", "-",
+            "ffmpeg", "-v", "error", "-nostdin", "-threads", "0",
+            "-err_detect", "ignore_err", "-i", str(audio_path),
+            "-vn", "-sn", "-dn", "-f", "f32le", "-ac", "1", "-acodec", "pcm_f32le", "-ar", "16000", "-",
         ],
         capture_output=True,
     )
-    if res.returncode != 0 or not res.stdout:
+    raw_len = len(res.stdout) - (len(res.stdout) % 4)
+    raw = res.stdout[:raw_len] if raw_len > 0 else b""
+    if not raw or (res.returncode != 0 and raw_len < 16000 * 4 * 2):
         err = (res.stderr or b"").decode("utf-8", errors="ignore").strip()
         raise RuntimeError(f"FFmpeg 16kHz decode failed: {err[-300:]}")
-    return np.frombuffer(res.stdout, dtype=np.float32).copy()
+    y = np.frombuffer(raw, dtype=np.float32).copy()
+    return np.nan_to_num(y, nan=0.0, posinf=1.0, neginf=-1.0)
 
 
 def _transcribe_with_faster_whisper(audio_path: Path, model_size: str, dev: str, ctype: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -222,6 +226,31 @@ def _transcribe_cuda_isolated(audio_path: Path, model_size: str) -> tuple[list[d
             out_json.unlink()
 
 
+def _ensure_manifest_duration(manifest: dict[str, Any], lines: list[dict[str, Any]]) -> float:
+    """Keep track/analysis duration >= latest spoken line end and guarantee clip_end > clip_start."""
+    track = manifest.setdefault("track", {})
+    cur_dur = float(track.get("duration_sec", 30.0) or 30.0)
+    max_spoken = max(
+        (float(line.get("speak_end", line.get("end", 0.0))) for line in lines),
+        default=0.0,
+    )
+    duration = round(max(cur_dur, max_spoken + 0.25 if max_spoken > 0 else 0.0, 0.5), 3)
+    track["duration_sec"] = duration
+    analysis = manifest.get("audio_analysis")
+    if isinstance(analysis, dict) and float(analysis.get("duration_sec", 0.0) or 0.0) < duration:
+        analysis["duration_sec"] = duration
+    c_start = max(0.0, float(track.get("clip_start", 0.0) or 0.0))
+    c_end = float(track.get("clip_end", duration) or duration)
+    if c_start >= duration - 0.5:
+        c_start = max(0.0, round(duration - 30.0, 3))
+    c_end = min(duration, max(round(c_start + min(0.5, duration - c_start), 3), round(c_end, 3)))
+    if c_end <= c_start:
+        c_start, c_end = 0.0, duration
+    track["clip_start"] = round(c_start, 3)
+    track["clip_end"] = round(c_end, 3)
+    return duration
+
+
 def whisper_align(manifest: dict[str, Any], audio_path: Path, model_size: str = "base", device_pref: str = "auto") -> bool:
     """Align manifest lyrics (or auto-transcribe if empty) using faster-whisper or openai-whisper."""
     spoken_words: list[dict[str, Any]] = []
@@ -280,11 +309,11 @@ def whisper_align(manifest: dict[str, Any], audio_path: Path, model_size: str = 
 
     # If manifest has no LRC lyrics yet, populate from Whisper segments automatically
     if not manifest.get("lyrics") and seg_lines:
-        duration = float(manifest.get("track", {}).get("duration_sec", 30.0))
+        duration = _ensure_manifest_duration(manifest, seg_lines)
         for idx, line in enumerate(seg_lines):
             line["index"] = idx
             next_start = seg_lines[idx + 1]["start"] if idx + 1 < len(seg_lines) else duration
-            line["end"] = round(max(line["start"] + 0.35, next_start), 3)
+            line["end"] = round(min(duration, max(line["start"] + 0.35, next_start)), 3)
         manifest["lyrics"] = seg_lines
         print(f"[whisper] Auto-transcribed {len(seg_lines)} lyric lines from audio.", flush=True)
         return True
@@ -316,10 +345,10 @@ def whisper_align(manifest: dict[str, Any], audio_path: Path, model_size: str = 
 
     # Fix end timestamps sequentially and repace words inside matched [start, speak_end]
     lines = manifest.get("lyrics", [])
-    duration = float(manifest.get("track", {}).get("duration_sec", 30.0))
+    duration = _ensure_manifest_duration(manifest, lines)
     for i, line in enumerate(lines):
         next_start = lines[i + 1]["start"] if i + 1 < len(lines) else duration
-        line["end"] = round(max(line["start"] + 0.35, next_start), 3)
+        line["end"] = round(min(duration, max(line["start"] + 0.35, next_start)), 3)
     repace_vocals(manifest)
     return True
 

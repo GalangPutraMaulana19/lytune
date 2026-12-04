@@ -14,10 +14,13 @@ import http.client
 import inspect
 import json
 import mimetypes
+import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
+import threading
 import time
 import traceback
 import urllib.parse
@@ -34,6 +37,84 @@ WORK.mkdir(parents=True, exist_ok=True)
 _VARIANTS_COUNT = len(json.loads((ROOT / "assets/variants.json").read_text(encoding="utf-8")))
 ALL_VARIANTS_LABEL = f"ALL ({_VARIANTS_COUNT} Variants -> ZIP)"
 FX_CHOICES = ["none", "typing-zoom", "keystroke-shake", "beat-punch", "gimbal-3d", "rec-viewfinder", "iphone-frame", "cinema-239"]
+
+_JOB_LOCK = threading.Lock()
+_ACTIVE_PROCS: set[subprocess.Popen[Any]] = set()
+_CANCEL_EVENT = threading.Event()
+
+
+class _JobCancelledError(RuntimeError):
+    """Raised when the user stops a running pipeline job from the UI."""
+
+
+def _untrack_proc(proc: subprocess.Popen[Any]) -> None:
+    with _JOB_LOCK:
+        _ACTIVE_PROCS.discard(proc)
+
+
+def _kill_proc_tree(proc: subprocess.Popen[Any]) -> None:
+    """Terminate a tracked subprocess along with any child worker processes (Chromium/FFmpeg)."""
+    _untrack_proc(proc)
+    if proc.poll() is not None:
+        return
+    try:
+        if os.name == "nt":
+            subprocess.run(
+                ["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=5,
+            )
+            if proc.poll() is None:
+                proc.kill()
+        else:
+            pgid = os.getpgid(proc.pid)
+            os.killpg(pgid, signal.SIGTERM)
+            try:
+                proc.wait(timeout=1.5)
+            except Exception:
+                os.killpg(pgid, signal.SIGKILL)
+    except Exception:
+        try:
+            proc.kill()
+        except Exception:
+            pass
+
+
+def _spawn_tracked(cmd: list[str], capture_only: bool = False) -> subprocess.Popen[str]:
+    """Spawn a subprocess in its own process group so Stop can cancel the whole tree instantly."""
+    if _CANCEL_EVENT.is_set():
+        raise _JobCancelledError("Stopped by user.")
+    kwargs: dict[str, Any] = {"text": True}
+    if capture_only:
+        kwargs["stdout"] = subprocess.PIPE
+        kwargs["stderr"] = subprocess.PIPE
+    else:
+        kwargs["stdout"] = subprocess.PIPE
+        kwargs["stderr"] = subprocess.STDOUT
+        kwargs["bufsize"] = 1
+    if os.name == "nt":
+        kwargs["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    else:
+        kwargs["start_new_session"] = True
+    proc = subprocess.Popen(cmd, **kwargs)
+    with _JOB_LOCK:
+        _ACTIVE_PROCS.add(proc)
+    if _CANCEL_EVENT.is_set():
+        _kill_proc_tree(proc)
+        raise _JobCancelledError("Stopped by user.")
+    return proc
+
+
+def stop_all_active_jobs() -> int:
+    """Signal cancellation and terminate all active pipeline subprocess trees."""
+    _CANCEL_EVENT.set()
+    with _JOB_LOCK:
+        procs = list(_ACTIVE_PROCS)
+        _ACTIVE_PROCS.clear()
+    for p in procs:
+        _kill_proc_tree(p)
+    return len(procs)
 
 
 def load_catalogs() -> tuple[dict[str, Any], dict[str, Any]]:
@@ -149,11 +230,23 @@ def manifest_to_rows(manifest: dict[str, Any]) -> list[list[Any]]:
 
 
 def run_step(cmd: list[str]) -> str:
-    res = subprocess.run(cmd, capture_output=True, text=True)
-    if res.returncode != 0:
-        err = (res.stderr or res.stdout or "Unknown error").strip()
-        raise RuntimeError(f"Command failed ({Path(cmd[1]).name}):\n{err[-1200:]}")
-    return res.stdout.strip()
+    proc = _spawn_tracked(cmd, capture_only=True)
+    try:
+        out, err = proc.communicate()
+    except BaseException:
+        _kill_proc_tree(proc)
+        raise
+    finally:
+        if proc.poll() is None:
+            _kill_proc_tree(proc)
+        else:
+            _untrack_proc(proc)
+    if _CANCEL_EVENT.is_set():
+        raise _JobCancelledError("Stopped by user.")
+    if proc.returncode != 0:
+        msg = (err or out or "Unknown error").strip()
+        raise RuntimeError(f"Command failed ({Path(cmd[1]).name}):\n{msg[-1200:]}")
+    return out.strip()
 
 
 def _append_log(log_lines: list[str], line: str, limit: int = 140) -> str:
@@ -165,24 +258,35 @@ def _append_log(log_lines: list[str], line: str, limit: int = 140) -> str:
 
 def stream_step(cmd: list[str], log_lines: list[str]):
     """Run subprocess, yielding live log text blocks as stdout/stderr lines arrive."""
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+    proc = _spawn_tracked(cmd)
     assert proc.stdout is not None
     step_lines: list[str] = []
     last_emit = 0.0
-    for raw in proc.stdout:
-        line = raw.rstrip("\r\n")
-        if not line.strip():
-            continue
-        step_lines.append(line)
-        txt = _append_log(log_lines, line)
-        now = time.perf_counter()
-        if now - last_emit >= 0.35 or any(k in line for k in ("[whisper]", "[sync]", "[warn]", "[chromium]", "[encoder]", "[mux]")):
-            last_emit = now
-            yield txt, step_lines
-    ret = proc.wait()
-    if ret != 0:
-        raise RuntimeError(f"Command failed ({Path(cmd[1]).name}):\n" + "\n".join(step_lines[-20:]))
-    yield "\n".join(log_lines), step_lines
+    try:
+        for raw in proc.stdout:
+            if _CANCEL_EVENT.is_set():
+                _kill_proc_tree(proc)
+                raise _JobCancelledError("Stopped by user.")
+            line = raw.rstrip("\r\n")
+            if not line.strip():
+                continue
+            step_lines.append(line)
+            txt = _append_log(log_lines, line)
+            now = time.perf_counter()
+            if now - last_emit >= 0.35 or any(k in line for k in ("[whisper]", "[sync]", "[warn]", "[chromium]", "[encoder]", "[mux]")):
+                last_emit = now
+                yield txt, step_lines
+        ret = proc.wait()
+        if _CANCEL_EVENT.is_set():
+            raise _JobCancelledError("Stopped by user.")
+        if ret != 0:
+            raise RuntimeError(f"Command failed ({Path(cmd[1]).name}):\n" + "\n".join(step_lines[-20:]))
+        yield "\n".join(log_lines), step_lines
+    finally:
+        if proc.poll() is None:
+            _kill_proc_tree(proc)
+        else:
+            _untrack_proc(proc)
 
 
 def stream_prepare_project(
@@ -481,49 +585,60 @@ def _render_single_variant_stream(
         "--max-duration", "0",
         "--variant", variant_id, "--theme", theme, "--fx", fx,
     ]
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+    proc = _spawn_tracked(cmd)
     assert proc.stdout is not None
     tail: list[str] = []
     enc_label = "auto"
     chrome_label = ""
     frame_re = re.compile(r"\[render\]\s+(\d+)/(\d+)\s+frames\s+\(([\d.]+)%\)")
     last_yield = 0.0
-    for raw_line in proc.stdout:
-        line = raw_line.rstrip("\r\n")
-        if not line.strip():
-            continue
-        tail.append(line)
-        if len(tail) > 25:
-            tail.pop(0)
-        log_txt = _append_log(log_lines, line)
-        if line.startswith("[chromium]"):
-            chrome_label = line.replace("[chromium]", "").strip()
-        elif line.startswith("[encoder]"):
-            enc_label = line.replace("[encoder]", "").split("|")[0].strip()
-        elif line.startswith("[mux]"):
-            if progress is not None:
-                progress(min(0.99, pct_offset + pct_span * 0.96), desc=f"{label_prefix}Muxing ({enc_label})...")
-            yield f"{label_prefix}Muxing ({enc_label})...", log_txt, chrome_label, enc_label
-            continue
-        m = frame_re.search(line)
-        now = time.perf_counter()
-        if m:
-            frac = min(0.95, max(0.02, float(m.group(3)) / 100.0))
-            tag = f"{chrome_label} · {enc_label}" if chrome_label else enc_label
-            st = f"{label_prefix}Rendering ({tag}) {m.group(1)}/{m.group(2)} frames ({m.group(3)}%)"
-            if progress is not None:
-                progress(pct_offset + pct_span * frac, desc=st)
-            if now - last_yield >= 0.45:
+    try:
+        for raw_line in proc.stdout:
+            if _CANCEL_EVENT.is_set():
+                _kill_proc_tree(proc)
+                raise _JobCancelledError("Stopped by user.")
+            line = raw_line.rstrip("\r\n")
+            if not line.strip():
+                continue
+            tail.append(line)
+            if len(tail) > 25:
+                tail.pop(0)
+            log_txt = _append_log(log_lines, line)
+            if line.startswith("[chromium]"):
+                chrome_label = line.replace("[chromium]", "").strip()
+            elif line.startswith("[encoder]"):
+                enc_label = line.replace("[encoder]", "").split("|")[0].strip()
+            elif line.startswith("[mux]"):
+                if progress is not None:
+                    progress(min(0.99, pct_offset + pct_span * 0.96), desc=f"{label_prefix}Muxing ({enc_label})...")
+                yield f"{label_prefix}Muxing ({enc_label})...", log_txt, chrome_label, enc_label
+                continue
+            m = frame_re.search(line)
+            now = time.perf_counter()
+            if m:
+                frac = min(0.95, max(0.02, float(m.group(3)) / 100.0))
+                tag = f"{chrome_label} · {enc_label}" if chrome_label else enc_label
+                st = f"{label_prefix}Rendering ({tag}) {m.group(1)}/{m.group(2)} frames ({m.group(3)}%)"
+                if progress is not None:
+                    progress(pct_offset + pct_span * frac, desc=st)
+                if now - last_yield >= 0.45:
+                    last_yield = now
+                    yield st, log_txt, chrome_label, enc_label
+            elif now - last_yield >= 0.45 or any(k in line for k in ("[chromium]", "[encoder]", "Rendered")):
                 last_yield = now
-                yield st, log_txt, chrome_label, enc_label
-        elif now - last_yield >= 0.45 or any(k in line for k in ("[chromium]", "[encoder]", "Rendered")):
-            last_yield = now
-            yield f"{label_prefix}{line}", log_txt, chrome_label, enc_label
+                yield f"{label_prefix}{line}", log_txt, chrome_label, enc_label
 
-    ret = proc.wait()
-    if ret != 0:
-        raise RuntimeError("Render MP4 failed:\n" + "\n".join(tail[-15:]))
-    return "\n".join(log_lines), chrome_label, enc_label
+        ret = proc.wait()
+        if _CANCEL_EVENT.is_set():
+            raise _JobCancelledError("Stopped by user.")
+        if ret != 0:
+            raise RuntimeError("Render MP4 failed:\n" + "\n".join(tail[-15:]))
+        return "\n".join(log_lines), chrome_label, enc_label
+    finally:
+        if proc.poll() is None:
+            _kill_proc_tree(proc)
+        else:
+            _untrack_proc(proc)
 
 
 def stream_render_mp4(
@@ -566,6 +681,8 @@ def stream_render_mp4(
             logs, f"[batch] Rendering ALL {n_total} variants | theme={theme} | {dur:.1f}s @ {w}x{h} {fps}fps"
         )
         for idx, vid_id in enumerate(all_vars):
+            if _CANCEL_EVENT.is_set():
+                raise _JobCancelledError("Stopped by user.")
             out_mp4 = batch_dir / f"{idx + 1:02d}_{vid_id}.mp4"
             pref = f"[{idx + 1}/{n_total} {vid_id}] "
             log_txt = _append_log(logs, f"[batch {idx + 1}/{n_total}] Rendering {vid_id}...")
@@ -1016,8 +1133,18 @@ STUDIO_CSS = """
 /* Buttons */
 .lyt-actions { align-items: flex-end !important; }
 .lyt-actions button { white-space: nowrap !important; min-height: 40px !important; border-radius: 9px !important; font-weight: 600 !important; }
+button.lyt-primary,
 .lyt-primary button { background: #f8fafc !important; color: #06090e !important; border: 1px solid #f8fafc !important; }
+button.lyt-primary:hover,
 .lyt-primary button:hover { background: #7dd3fc !important; border-color: #7dd3fc !important; }
+button.lyt-stop,
+button.lyt-stop:focus,
+.lyt-stop button,
+.lyt-stop button:focus { background: rgba(239, 68, 68, 0.16) !important; color: #fca5a5 !important; border: 1px solid rgba(239, 68, 68, 0.48) !important; }
+button.lyt-stop:hover,
+button.lyt-stop:active,
+.lyt-stop button:hover,
+.lyt-stop button:active { background: #dc2626 !important; color: #ffffff !important; border-color: #ef4444 !important; }
 .lyt-status textarea {
   font-family: "JetBrains Mono", monospace !important;
   font-size: 12px !important;
@@ -1230,8 +1357,9 @@ def build_app():
                     """
                 )
                 with gr.Row(elem_classes=["lyt-actions"]):
-                    btn_one_click = gr.Button("Load & Render MP4", variant="primary", scale=2, elem_classes=["lyt-primary"])
-                    btn_prepare = gr.Button("Load Lyrics Only", variant="secondary", scale=1)
+                    btn_one_click = gr.Button("Load & Render MP4", variant="primary", scale=3, elem_classes=["lyt-primary"])
+                    btn_prepare = gr.Button("Load Lyrics", variant="secondary", scale=2)
+                    btn_stop = gr.Button("■ Stop", variant="secondary", scale=1, min_width=86, elem_classes=["lyt-stop"])
 
             # RIGHT RAIL: Studio Monitor & Inspector
             with gr.Column(scale=7, elem_classes=["lyt-rail"]):
@@ -1268,8 +1396,9 @@ def build_app():
                             elem_classes=["lyt-media"],
                         )
                         with gr.Row(elem_classes=["lyt-actions"]):
-                            btn_render = gr.Button("Re-render MP4", variant="secondary")
-                            btn_qa = gr.Button("Capture 5 QA Frames", variant="secondary")
+                            btn_render = gr.Button("Re-render MP4", variant="secondary", scale=2)
+                            btn_qa = gr.Button("Capture 5 QA Frames", variant="secondary", scale=2)
+                            btn_stop_stage = gr.Button("■ Stop Render", variant="secondary", scale=1, min_width=118, elem_classes=["lyt-stop"])
                         out_file = gr.File(label="Download Output (MP4 / ZIP)", visible=False, elem_classes=["lyt-media"])
                         with gr.Row(visible=False, elem_classes=["lyt-actions"]) as row_temp_box:
                             temp_expiry = gr.Dropdown(["1h", "12h", "24h", "72h"], value="24h", label="Retention", scale=1, min_width=95)
@@ -1348,6 +1477,7 @@ def build_app():
                 return gr.update(), gr.update(), gr.update(), f"Error: {exc}"
 
         def ui_prepare(*args, progress=gr.Progress()):
+            _CANCEL_EVENT.clear()
             logs: list[str] = []
             try:
                 for done, audio_out, rows, msg, log_txt in stream_prepare_project(*args, progress=progress, log_lines=logs):
@@ -1355,12 +1485,15 @@ def build_app():
                         yield gr.update(value=audio_out, visible=bool(audio_out)), rows, msg, log_txt
                     else:
                         yield gr.update(), gr.update(), msg, log_txt
+            except _JobCancelledError:
+                yield gr.update(), gr.update(), "Stopped by user.", _append_log(logs, "[stopped] Cancelled by user.")
             except Exception as exc:
                 traceback.print_exc()
                 err_txt = _append_log(logs, f"[error] {exc}")
                 yield gr.update(), gr.update(), f"Error: {exc}", err_txt
 
         def ui_render(variant_v, theme_v, fx_v, aspect_v, quality_v, fps_v, preset_v, do_temp, expiry_v, progress=gr.Progress()):
+            _CANCEL_EVENT.clear()
             logs: list[str] = []
             try:
                 final_vid, final_dl, final_msg, final_log = None, None, "", ""
@@ -1401,6 +1534,8 @@ def build_app():
                     final_msg,
                     final_log,
                 )
+            except _JobCancelledError:
+                yield gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), "Stopped by user.", _append_log(logs, "[stopped] Render cancelled by user.")
             except Exception as exc:
                 traceback.print_exc()
                 err_txt = _append_log(logs, f"[error] {exc}")
@@ -1413,6 +1548,7 @@ def build_app():
             whisper_sync_v, whisper_model_v, snap_beats_v, do_temp, expiry_v,
             progress=gr.Progress(),
         ):
+            _CANCEL_EVENT.clear()
             logs: list[str] = []
             try:
                 audio_out, rows, prep_msg, log_txt = None, [], "", ""
@@ -1483,6 +1619,8 @@ def build_app():
                     target_upload,
                     log_txt,
                 )
+            except _JobCancelledError:
+                yield gr.update(), gr.update(), "Stopped by user.", gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), _append_log(logs, "[stopped] Pipeline stopped by user.")
             except Exception as exc:
                 traceback.print_exc()
                 err_txt = _append_log(logs, f"[error] {exc}")
@@ -1507,20 +1645,29 @@ def build_app():
                 return gr.update(), f"Error: {exc}", _append_log(logs, f"[error] {exc}")
 
         def ui_qa(variant_v, theme_v, fx_v, aspect_v, quality_v, cur_log: str):
+            _CANCEL_EVENT.clear()
             logs = cur_log.splitlines() if cur_log else []
             try:
                 imgs, msg = preview_keyframes(variant_v, theme_v, aspect_v, quality_v, fx=fx_v)
                 return imgs, msg, _append_log(logs, f"[qa] {msg}")
+            except _JobCancelledError:
+                return gr.update(), "Stopped by user.", _append_log(logs, "[stopped] QA capture cancelled by user.")
             except Exception as exc:
                 traceback.print_exc()
                 return gr.update(), f"Error: {exc}", _append_log(logs, f"[error] QA: {exc}")
+
+        def ui_stop(cur_log: str):
+            logs = cur_log.splitlines() if cur_log else []
+            killed = stop_all_active_jobs()
+            msg = f"Stopped {killed} active process group(s)." if killed else "Stopped — no active subprocesses running."
+            return msg, _append_log(logs, f"[stopped] {msg}")
 
         btn_search_audio.click(
             ui_search_audio,
             inputs=[query, title, artist],
             outputs=[audio_player, title, artist, status_box],
         )
-        btn_prepare.click(
+        ev_prepare = btn_prepare.click(
             ui_prepare,
             inputs=[
                 input_source, local_audio, sidebar_audio, query, title, artist, custom_lrc,
@@ -1530,12 +1677,12 @@ def build_app():
             ],
             outputs=[audio_player, lyric_table, status_box, log_box],
         )
-        btn_render.click(
+        ev_render = btn_render.click(
             ui_render,
             inputs=[variant, theme, fx, aspect, quality, fps, preset, auto_temp_box, temp_expiry],
             outputs=[out_video, out_file, stage_empty, row_temp_box, temp_url_box, temp_link_html, last_mp4_state, status_box, log_box],
         )
-        btn_one_click.click(
+        ev_one_click = btn_one_click.click(
             ui_one_click,
             inputs=[
                 input_source, local_audio, sidebar_audio, query, title, artist, custom_lrc,
@@ -1551,7 +1698,17 @@ def build_app():
             outputs=[temp_url_box, temp_link_html, status_box, log_box],
         )
         btn_save_sync.click(ui_save_sync, inputs=[offset_slider, lyric_table, log_box], outputs=[lyric_table, status_box, log_box])
-        btn_qa.click(ui_qa, inputs=[variant, theme, fx, aspect, quality, log_box], outputs=[qa_gallery, status_box, log_box])
+        ev_qa = btn_qa.click(ui_qa, inputs=[variant, theme, fx, aspect, quality, log_box], outputs=[qa_gallery, status_box, log_box])
+
+        stop_kwargs: dict[str, Any] = {
+            "inputs": [log_box],
+            "outputs": [status_box, log_box],
+            "cancels": [ev_one_click, ev_render, ev_prepare, ev_qa],
+        }
+        if "queue" in inspect.signature(btn_stop.click).parameters:
+            stop_kwargs["queue"] = False
+        btn_stop.click(ui_stop, **stop_kwargs)
+        btn_stop_stage.click(ui_stop, **stop_kwargs)
 
     return demo
 

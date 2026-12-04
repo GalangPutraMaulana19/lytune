@@ -34,13 +34,100 @@ def recommend_theme(bpm: float, energy_avg: float, centroid_hz: float) -> tuple[
     return "dreamy_modern", "liquid-glass"
 
 
+def probe_duration_opt(audio_path: Path) -> float | None:
+    """Determine audio duration via ffprobe, returning None if unavailable."""
+    ffprobe = shutil.which("ffprobe")
+    if ffprobe:
+        try:
+            out = subprocess.check_output(
+                [
+                    ffprobe,
+                    "-v",
+                    "error",
+                    "-show_entries",
+                    "format=duration",
+                    "-of",
+                    "default=noprint_wrappers=1:nokey=1",
+                    str(audio_path),
+                ],
+                text=True,
+                stderr=subprocess.DEVNULL,
+            ).strip()
+            if out:
+                val = float(out)
+                if math.isfinite(val) and val > 0:
+                    return val
+        except Exception:
+            pass
+    return None
+
+
+def decode_pcm_ffmpeg(audio_path: Path, sr: int = 22050):
+    """Decode audio via FFmpeg to mono float32 PCM, ignoring corrupt MP3 frame headers."""
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        return None
+    import numpy as np  # type: ignore
+
+    res = subprocess.run(
+        [
+            ffmpeg,
+            "-v",
+            "error",
+            "-nostdin",
+            "-threads",
+            "0",
+            "-err_detect",
+            "ignore_err",
+            "-i",
+            str(audio_path),
+            "-vn",
+            "-sn",
+            "-dn",
+            "-f",
+            "f32le",
+            "-ac",
+            "1",
+            "-acodec",
+            "pcm_f32le",
+            "-ar",
+            str(sr),
+            "-",
+        ],
+        capture_output=True,
+    )
+    raw_len = len(res.stdout) - (len(res.stdout) % 4)
+    if raw_len <= 0:
+        return None
+    raw = res.stdout[:raw_len]
+    y = np.frombuffer(raw, dtype=np.float32).copy()
+    if len(y) == 0:
+        return None
+    return np.nan_to_num(y, nan=0.0, posinf=1.0, neginf=-1.0)
+
+
+def _validate_decoded_audio(audio_path: Path, y, sr: int) -> float:
+    """Validate decoded samples against ffprobe duration and return canonical duration."""
+    decoded_dur = float(len(y)) / float(sr)
+    probed = probe_duration_opt(audio_path)
+    if len(y) < 512 or (probed is not None and probed > 2.0 and decoded_dur < probed * 0.5):
+        probed_str = f"{probed:.3f}s" if probed is not None else "unknown"
+        raise RuntimeError(f"Truncated audio decode ({decoded_dur:.3f}s vs probed {probed_str})")
+    if probed is not None and 0.0 < (probed - decoded_dur) <= 2.0:
+        return max(decoded_dur, probed)
+    return decoded_dur
+
+
 def analyze_with_librosa(audio_path: Path, envelope_hz: int = 20) -> dict[str, Any]:
     """Run full MIR analysis using librosa + numpy."""
     import librosa  # type: ignore
     import numpy as np  # type: ignore
 
-    y, sr = librosa.load(str(audio_path), sr=22050, mono=True)
-    duration = float(librosa.get_duration(y=y, sr=sr))
+    sr = 22050
+    y = decode_pcm_ffmpeg(audio_path, sr=sr)
+    if y is None:
+        y, sr = librosa.load(str(audio_path), sr=sr, mono=True)
+    duration = _validate_decoded_audio(audio_path, y, sr)
 
     tempo, beat_frames = librosa.beat.beat_track(y=y, sr=sr)
     bpm = float(np.atleast_1d(tempo)[0]) if tempo is not None else 120.0
@@ -51,8 +138,9 @@ def analyze_with_librosa(audio_path: Path, envelope_hz: int = 20) -> dict[str, A
     onset_frames = librosa.onset.onset_detect(y=y, sr=sr, backtrack=False)
     onsets = [round(float(t), 3) for t in librosa.frames_to_time(onset_frames, sr=sr)]
 
-    hop_length = max(256, int(sr / envelope_hz))
-    rms = librosa.feature.rms(y=y, hop_length=hop_length)[0]
+    n_fft = 2048 if len(y) >= 2048 else max(64, 1 << max(6, len(y).bit_length() - 1))
+    hop_length = min(max(256, int(sr / envelope_hz)), max(64, n_fft // 2))
+    rms = librosa.feature.rms(y=y, frame_length=n_fft, hop_length=hop_length)[0]
     max_rms = float(np.max(rms)) if len(rms) and float(np.max(rms)) > 0 else 1.0
     rms_norm = rms / max_rms
     rms_times = librosa.frames_to_time(np.arange(len(rms_norm)), sr=sr, hop_length=hop_length)
@@ -62,7 +150,7 @@ def analyze_with_librosa(audio_path: Path, envelope_hz: int = 20) -> dict[str, A
         for t, e in zip(rms_times, rms_norm)
     ]
 
-    centroid = librosa.feature.spectral_centroid(y=y, sr=sr)[0]
+    centroid = librosa.feature.spectral_centroid(y=y, sr=sr, n_fft=n_fft)[0]
     centroid_hz = float(np.mean(centroid)) if len(centroid) else 2000.0
     energy_avg = float(np.mean(rms_norm)) if len(rms_norm) else 0.4
 
@@ -98,30 +186,16 @@ def analyze_with_librosa(audio_path: Path, envelope_hz: int = 20) -> dict[str, A
 
 
 def analyze_with_ffmpeg_numpy(audio_path: Path, envelope_hz: int = 20) -> dict[str, Any]:
-    """Run real acoustic analysis using FFmpeg -> WAV + NumPy (no librosa needed)."""
-    import tempfile
-    import wave
+    """Run real acoustic analysis using FFmpeg PCM + NumPy (no librosa needed)."""
     import numpy as np  # type: ignore
 
-    ffmpeg = shutil.which("ffmpeg")
-    if not ffmpeg:
-        raise RuntimeError("ffmpeg not found on PATH")
+    sr = 22050
+    y = decode_pcm_ffmpeg(audio_path, sr=sr)
+    if y is None:
+        raise RuntimeError("ffmpeg not found or audio decode returned empty stream")
 
-    with tempfile.TemporaryDirectory(prefix="lcs_wav_") as tmp_dir:
-        wav_path = Path(tmp_dir) / "mono.wav"
-        subprocess.run(
-            [ffmpeg, "-y", "-i", str(audio_path), "-ac", "1", "-ar", "22050", str(wav_path)],
-            check=True,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        with wave.open(str(wav_path), "rb") as wf:
-            sr = wf.getframerate()
-            raw = wf.readframes(wf.getnframes())
-            y = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
-
-    duration = float(len(y)) / sr
-    hop = max(256, int(sr / envelope_hz))
+    duration = _validate_decoded_audio(audio_path, y, sr)
+    hop = min(max(256, int(sr / envelope_hz)), max(64, len(y) // 2))
     n_frames = max(1, (len(y) - hop) // hop)
     frames = np.lib.stride_tricks.as_strided(
         y[: n_frames * hop], shape=(n_frames, hop), strides=(hop * y.strides[0], y.strides[0])
@@ -161,7 +235,7 @@ def analyze_with_ffmpeg_numpy(audio_path: Path, envelope_hz: int = 20) -> dict[s
         t += beat_interval
 
     # Average spectral centroid via FFT chunks
-    win = 2048
+    win = 2048 if len(y) >= 2048 else max(64, 1 << max(6, len(y).bit_length() - 1))
     freqs = np.fft.rfftfreq(win, 1.0 / sr)
     centroids = []
     step = max(win, len(y) // 40)
@@ -205,28 +279,8 @@ def analyze_with_ffmpeg_numpy(audio_path: Path, envelope_hz: int = 20) -> dict[s
 
 def probe_duration_fallback(audio_path: Path) -> float:
     """Determine audio duration via ffprobe or default 180s."""
-    ffprobe = shutil.which("ffprobe")
-    if ffprobe:
-        try:
-            out = subprocess.check_output(
-                [
-                    ffprobe,
-                    "-v",
-                    "error",
-                    "-show_entries",
-                    "format=duration",
-                    "-of",
-                    "default=noprint_wrappers=1:nokey=1",
-                    str(audio_path),
-                ],
-                text=True,
-                stderr=subprocess.DEVNULL,
-            ).strip()
-            if out:
-                return float(out)
-        except Exception:
-            pass
-    return 180.0
+    probed = probe_duration_opt(audio_path)
+    return probed if probed is not None else 180.0
 
 
 def analyze_fallback(audio_path: Path, bpm_hint: float = 110.0) -> dict[str, Any]:
@@ -387,18 +441,30 @@ def main() -> int:
     art_direction["aspect_ratio"] = args.aspect
     art_direction["variant"] = args.variant or art_direction.get("default_variant", "vscode-cinema")
 
-    duration = audio_features["duration_sec"]
+    duration = round(max(0.5, float(audio_features["duration_sec"])), 3)
+    audio_features["duration_sec"] = duration
     if args.clip_start >= 0:
-        clip_start = args.clip_start
-        clip_end = args.clip_end if args.clip_end > clip_start else (
-            min(duration, clip_start + args.clip_duration) if args.clip_duration > 0 else duration
+        clip_start = max(0.0, min(float(args.clip_start), max(0.0, duration - 0.5)))
+        raw_end = (
+            float(args.clip_end)
+            if args.clip_end > args.clip_start
+            else (clip_start + float(args.clip_duration) if args.clip_duration > 0 else duration)
         )
+        clip_end = min(duration, max(clip_start + min(0.5, duration - clip_start), raw_end))
     else:
         clip_start, clip_end = find_best_clip_window(
             audio_features.get("energy_envelope", []),
             duration,
             args.clip_duration,
         )
+        clip_start = max(0.0, min(float(clip_start), max(0.0, duration - 0.5)))
+        clip_end = min(duration, max(clip_start + min(0.5, duration - clip_start), float(clip_end)))
+
+    clip_start = round(clip_start, 3)
+    clip_end = round(clip_end, 3)
+    if clip_end <= clip_start:
+        clip_start = 0.0
+        clip_end = duration
 
     manifest = {
         "schema_version": "1.0.0",
@@ -407,8 +473,8 @@ def main() -> int:
             "artist": args.artist,
             "audio_file": args.audio.name,
             "duration_sec": duration,
-            "clip_start": round(clip_start, 3),
-            "clip_end": round(min(clip_end, duration), 3),
+            "clip_start": clip_start,
+            "clip_end": clip_end,
         },
         "audio_analysis": audio_features,
         "art_direction": art_direction,
