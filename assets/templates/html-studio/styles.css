@@ -16,6 +16,8 @@
   --accent-font: "Space Grotesk", sans-serif;
   --cam-x: 0px;
   --cam-y: 0px;
+  --cam-sx: 0px;
+  --cam-sy: 0px;
   --cam-scale: 1;
   --cam-rot: 0deg;
   --cam-rx: 0deg;
@@ -209,6 +211,7 @@ body.variant-spatial-vision-glass #host-visionos {
    ========================================================= */
 .macro-viewport {
   perspective: 1400px;
+  perspective-origin: 50% 50%;
   overflow: hidden;
 }
 
@@ -217,19 +220,19 @@ body.variant-spatial-vision-glass #host-visionos {
   left: 50%;
   top: 50%;
   width: 1120px;
-  min-height: 1320px;
-  margin-left: -560px;
-  margin-top: -660px;
+  min-height: 760px;
+  margin: 0;
   background: var(--surface);
   border: 1px solid color-mix(in srgb, var(--muted) 26%, transparent);
   border-radius: 12px;
   box-shadow: 0 40px 120px rgba(0, 0, 0, 0.9), 0 0 70px color-mix(in srgb, var(--accent) 12%, transparent);
   display: flex;
   flex-direction: column;
-  transform-origin: center center;
-  transform: translate3d(var(--cam-x), var(--cam-y), 0)
+  transform-origin: 0 0;
+  transform: translate3d(var(--cam-sx, 0px), var(--cam-sy, 0px), 0)
     rotateX(var(--cam-rx)) rotateY(var(--cam-ry)) rotateZ(var(--cam-rot))
-    scale(var(--cam-scale));
+    scale(var(--cam-scale))
+    translate3d(var(--cam-x), var(--cam-y), 0);
   will-change: transform;
 }
 
@@ -296,6 +299,7 @@ body.variant-spatial-vision-glass #host-visionos {
   gap: 7px;
   font-size: 25px;
   line-height: 1.5;
+  overflow: hidden;
 }
 .vsc-row {
   display: flex;
@@ -2988,7 +2992,7 @@ body.render-mode .play-overlay { display: none; }
   padding: clamp(38px, 6vh, 96px) clamp(24px, 4vw, 44px);
 }
 .mtz-rig, .gs-rig, .twc-paper, .arc-rig {
-  width: 100%; max-width: 680px; transition: transform 0.08s linear;
+  width: 100%; max-width: 680px;
   display: flex; flex-direction: column; gap: 16px;
 }
 .mtz-win, .twc-paper, .dsc-shell, .slc-card, .vos-glass {
@@ -2997,12 +3001,13 @@ body.render-mode .play-overlay { display: none; }
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
+.mtz-win { overflow: hidden; }
 .mtz-bar, .mmp-top, .cz-crops, .wvs-head, .ret-top, .fgz-bar, .vos-head {
   display: flex; justify-content: space-between; align-items: center;
   font-size: 13px; color: var(--muted); margin-bottom: 12px;
 }
 .mtz-lines { display: flex; flex-direction: column; gap: 8px; }
-.mtz-row { display: flex; gap: 12px; font-size: 16px; opacity: 0.78; white-space: nowrap; overflow: hidden; }
+.mtz-row { display: flex; gap: 12px; font-size: 16px; opacity: 0.78; white-space: pre; }
 .mtz-row.curr { opacity: 1; font-size: 18px; font-weight: 700; }
 .mtz-ln { color: var(--muted); min-width: 24px; }
 .mtz-caret { display: inline-block; width: 9px; height: 1.05em; background: var(--accent); margin-left: 3px; vertical-align: text-bottom; }
@@ -3147,7 +3152,7 @@ body.render-mode .play-overlay { display: none; }
 .mmp-mini { display: block; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.2); }
 .mmp-mini.active { background: var(--accent); }
 
-.cz-center { flex: 1; display: flex; align-items: center; justify-content: center; transition: transform 0.06s linear; }
+.cz-center { flex: 1; display: flex; align-items: center; justify-content: center; }
 .cz-lyric { font-family: var(--accent-font); font-size: clamp(36px, 5.6vw, 66px); font-weight: 900; text-align: center; line-height: 1.05; text-shadow: 0 0 28px color-mix(in srgb, var(--accent) 55%, transparent); }
 
 .psh-shell { background: rgba(0, 0, 0, 0.45); }

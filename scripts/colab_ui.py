@@ -523,10 +523,20 @@ def apply_sync_and_table(offset_sec: float, table_rows: Any) -> tuple[list[list[
     return manifest_to_rows(updated), f"Saved table & offset ({offset_sec:+.2f}s)."
 
 
+def _sync_studio_templates() -> None:
+    """Keep WORK/studio/html assets in sync with ROOT/assets/templates/html-studio."""
+    studio_dir = WORK / "studio"
+    studio_dir.mkdir(parents=True, exist_ok=True)
+    for f in (ROOT / "assets/templates/html-studio").glob("*"):
+        if f.is_file():
+            shutil.copy2(f, studio_dir / f.name)
+
+
 def preview_keyframes(variant: str, theme: str, aspect: str, quality: str, progress=None, fx: str = "none") -> tuple[list[tuple[str, str]], str]:
     manifest_path = WORK / "studio/song_manifest.json"
     if not manifest_path.exists():
         return [], "Load an audio track first."
+    _sync_studio_templates()
 
     v_eff = "vscode-cinema" if variant == ALL_VARIANTS_LABEL else variant
     if progress is not None:
@@ -659,6 +669,7 @@ def stream_render_mp4(
         msg = "Load an audio track first."
         yield True, None, None, msg, _append_log(logs, f"[idle] {msg}")
         return
+    _sync_studio_templates()
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     audio_file = WORK / "studio" / manifest["track"]["audio_file"]

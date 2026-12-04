@@ -2303,15 +2303,16 @@
         const hostId = VARIANT_HOSTS[activeVariant] || "host-vscode";
         const hostEl = getEl(hostId);
         if (hostEl) {
+          const vwScale = Math.min(1, (window.innerWidth || 1080) / 1080);
           if (activeFx === "typing-zoom") {
             const z = 1.06 + Math.sin(clamp01(typeProg) * Math.PI) * 0.24 + pulse * 0.03;
-            const px = (0.34 - typeProg * 0.68) * 90;
-            const py = -8 + Math.sin(t * 1.4) * 8;
+            const px = (0.34 - typeProg * 0.68) * 90 * vwScale;
+            const py = -8 + Math.sin(t * 1.4) * 8 * vwScale;
             hostEl.style.transformOrigin = "50% 48%";
             hostEl.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) scale(${z.toFixed(4)})`;
           } else if (activeFx === "keystroke-shake") {
-            const jx = Math.sin(activeChars * 3.7) * (3 + pulse * 5);
-            const jy = Math.cos(activeChars * 5.1) * (2.5 + pulse * 4);
+            const jx = Math.sin(activeChars * 3.7) * (3 + pulse * 5) * vwScale;
+            const jy = Math.cos(activeChars * 5.1) * (2.5 + pulse * 4) * vwScale;
             const z = 1.08 + pulse * 0.08;
             hostEl.style.transform = `translate3d(${jx.toFixed(1)}px, ${jy.toFixed(1)}px, 0) scale(${z.toFixed(4)})`;
           } else if (activeFx === "beat-punch") {
@@ -2342,47 +2343,106 @@
         }
       }
 
-      function applyMacroCamera(activeIdx, activeChars, activeEntry, t, pulse, isOutro, clipEnd, rowStep) {
-        function targetFor(idx, chars) {
-          const rowTop = 148 + idx * rowStep;
-          const colX = 110 + Math.min(chars * 14.2, 680);
-          const zoom = idx === 0 ? 1.46 : idx % 3 === 1 ? 1.70 : idx % 3 === 2 ? 1.54 : 1.64;
-          const x = Math.min(220, 480 - colX * 0.52);
-          const y = 660 - rowTop;
-          const rx = idx % 2 === 0 ? 4.2 : -2.2;
-          const ry = idx % 3 === 0 ? -7.0 : idx % 3 === 1 ? 6.0 : -3.5;
-          const rot = idx % 2 === 0 ? -1.5 : 1.3;
-          return { zoom, x, y, rx, ry, rot };
+      function offsetWithin(el, rootEl) {
+        let x = 0;
+        let y = 0;
+        let cur = el;
+        while (cur && cur !== rootEl && rootEl.contains(cur)) {
+          x += cur.offsetLeft || 0;
+          y += cur.offsetTop || 0;
+          cur = cur.offsetParent;
         }
+        return { x, y };
+      }
+
+      function applyMacroCamera(camId, activeIdx, activeEntry, t, pulse, isOutro, clipEnd) {
+        const camEl = getEl(camId);
+        const vw = window.innerWidth || 1080;
+        const vh = window.innerHeight || 1920;
+        const camW = camEl ? (camEl.offsetWidth || 1120) : 1120;
+        const camH = camEl ? (camEl.offsetHeight || 760) : 760;
+        const resScale = Math.min(vw, vh) / 1080;
+
         const safeIdx = Math.max(0, Math.min(codeEntries.length - 1, Math.floor(activeIdx)));
         const prevIdx = Math.max(0, safeIdx - 1);
-        const prevCam = targetFor(prevIdx, (codeEntries[prevIdx] && codeEntries[prevIdx].code.length) || 20);
-        const currCam = targetFor(safeIdx, activeChars);
-        const glide = easeOutCubic(clamp01((t - activeEntry.start) / 0.45));
+        const baseZoomFor = (idx) => (idx === 0 ? 1.34 : idx % 3 === 1 ? 1.50 : idx % 3 === 2 ? 1.40 : 1.45);
+        const currZoomRaw = baseZoomFor(safeIdx) * resScale;
+        const prevZoomRaw = baseZoomFor(prevIdx) * resScale;
 
-        let zoom = lerp(prevCam.zoom, currCam.zoom, glide);
-        let x = lerp(prevCam.x, currCam.x, glide);
-        let y = lerp(prevCam.y, currCam.y, glide);
-        let rx = lerp(prevCam.rx, currCam.rx, glide);
-        let ry = lerp(prevCam.ry, currCam.ry, glide);
-        let rot = lerp(prevCam.rot, currCam.rot, glide);
+        const curEl = camEl ? camEl.querySelector(".vsc-cursor") : null;
+        const rowEl = camEl ? camEl.querySelector(".vsc-row.active-line, .diff-row.curr") : null;
+        const curPos = curEl && camEl ? offsetWithin(curEl, camEl) : null;
+        const rowPos = rowEl && camEl ? offsetWithin(rowEl, camEl) : null;
+        const curX = curPos ? curPos.x + (curEl.offsetWidth || 3) * 0.5 : 150;
+        const rowMidY = rowPos ? rowPos.y + (rowEl.offsetHeight || 42) * 0.5 : camH * 0.45;
+
+        const clampFocus = (fx, fy, z, targetX) => {
+          const visW = vw / z;
+          const visH = vh / z;
+          const padX = 26 / z;
+          const padY = 30 / z;
+          const minX = visW * 0.5 - padX;
+          const maxRight = Math.max(camW, targetX + 64);
+          const maxX = Math.max(minX, maxRight - visW * 0.5 + padX);
+          const cx = Math.max(minX, Math.min(maxX, fx));
+
+          const minY = visH * 0.5 - padY;
+          const maxY = camH - visH * 0.5 + padY;
+          let cy;
+          if (minY >= maxY) {
+            cy = camH * 0.5 + (fy - camH * 0.5) * 0.25;
+          } else {
+            cy = Math.max(minY, Math.min(maxY, fy));
+          }
+          return { x: cx, y: cy };
+        };
+
+        const visCurrW = vw / currZoomRaw;
+        const currTarget = clampFocus(curX - visCurrW * 0.08, rowMidY + 24, currZoomRaw, curX);
+
+        const prevCodeLen = (codeEntries[prevIdx] && codeEntries[prevIdx].code.length) || 20;
+        const prevColX = 110 + Math.min(prevCodeLen * 14.5, 760);
+        const visPrevW = vw / prevZoomRaw;
+        const prevTarget = clampFocus(prevColX - visPrevW * 0.08, rowMidY - 22, prevZoomRaw, prevColX);
+
+        const angleFor = (idx) => ({
+          rx: idx % 2 === 0 ? 2.2 : -1.4,
+          ry: idx % 3 === 0 ? -3.4 : idx % 3 === 1 ? 3.2 : -1.8,
+          rot: idx % 2 === 0 ? -0.7 : 0.6,
+        });
+        const prevAng = angleFor(prevIdx);
+        const currAng = angleFor(safeIdx);
+
+        const glide = easeOutCubic(clamp01((t - activeEntry.start) / 0.42));
+        let zoom = lerp(prevZoomRaw, currZoomRaw, glide);
+        let focusX = lerp(prevTarget.x, currTarget.x, glide);
+        let focusY = lerp(prevTarget.y, currTarget.y, glide);
+        let rx = lerp(prevAng.rx, currAng.rx, glide);
+        let ry = lerp(prevAng.ry, currAng.ry, glide);
+        let rot = lerp(prevAng.rot, currAng.rot, glide);
+        let sx = 0;
+        let sy = 0;
 
         if (isOutro) {
-          const zOut = easeOutCubic((t - (clipEnd - 2.6)) / 1.1);
-          zoom = lerp(zoom, 0.90, zOut);
-          x = lerp(x, 0, zOut);
-          y = lerp(y, 150, zOut);
-          rx = lerp(rx, 1.4, zOut);
-          ry = lerp(ry, -1.4, zOut);
+          const zOut = easeOutCubic(clamp01((t - (clipEnd - 2.6)) / 1.1));
+          const fitZoom = Math.min(zoom, (vw * 0.90) / camW, (vh * 0.82) / camH);
+          zoom = lerp(zoom, fitZoom, zOut);
+          focusX = lerp(focusX, camW * 0.5, zOut);
+          focusY = lerp(focusY, camH * 0.5, zOut);
+          rx = lerp(rx, 1.2, zOut);
+          ry = lerp(ry, -1.2, zOut);
           rot = lerp(rot, 0, zOut);
         } else {
-          zoom += pulse * 0.04;
-          x += Math.sin(t * 1.1) * 10;
-          y += Math.cos(t * 0.9) * 8;
+          zoom += pulse * 0.03 * resScale;
+          sx = Math.sin(t * 1.1) * 5 * resScale;
+          sy = Math.cos(t * 0.9) * 4 * resScale;
         }
+
         const root = document.documentElement;
-        root.style.setProperty("--cam-x", `${x.toFixed(1)}px`);
-        root.style.setProperty("--cam-y", `${y.toFixed(1)}px`);
+        root.style.setProperty("--cam-x", `${(-focusX).toFixed(1)}px`);
+        root.style.setProperty("--cam-y", `${(-focusY).toFixed(1)}px`);
+        root.style.setProperty("--cam-sx", `${sx.toFixed(1)}px`);
+        root.style.setProperty("--cam-sy", `${sy.toFixed(1)}px`);
         root.style.setProperty("--cam-scale", zoom.toFixed(4));
         root.style.setProperty("--cam-rx", `${rx.toFixed(2)}deg`);
         root.style.setProperty("--cam-ry", `${ry.toFixed(2)}deg`);
@@ -2413,16 +2473,25 @@
         const activeChars = Math.max(1, Math.round(activeEntry.code.length * typeProg));
 
         if (activeVariant === "vscode-cinema") {
-          document.getElementById("vsc-editor").innerHTML = codeEntries.map((entry, idx) => {
-            if (idx > activeIdx) return `<div class="vsc-row" style="opacity:0.08;"><span class="vsc-ln">${entry.ln}</span><span class="vsc-gutter"></span><div class="vsc-code"></div></div>`;
+          const winStart = isOutro ? Math.max(0, codeEntries.length - 10) : Math.max(0, activeIdx - 6);
+          const winEnd = isOutro ? codeEntries.length : Math.min(codeEntries.length, Math.max(winStart + 9, activeIdx + 3));
+          const rowsHtml = [];
+          for (let idx = winStart; idx < winEnd; idx++) {
+            const entry = codeEntries[idx];
+            if (idx > activeIdx) {
+              const preview = entry.text ? `<span class="s-cmt">// ${escapeHtml(entry.text)}</span>` : "";
+              rowsHtml.push(`<div class="vsc-row" style="opacity:0.28;"><span class="vsc-ln">${entry.ln}</span><span class="vsc-gutter"></span><div class="vsc-code">${preview}</div></div>`);
+              continue;
+            }
             const isCurr = idx === activeIdx && !isOutro;
             const chars = idx < activeIdx ? entry.code.length : activeChars;
             const errWord = entry.diagnostic && entry.diagnostic.type === "err" ? entry.diagnostic.word : null;
             const html = highlightSnippet(entry.code, chars, errWord);
             const showDiag = entry.diagnostic && (idx < activeIdx || typeProg > 0.78);
             const diagHtml = showDiag ? `<span class="diag-pill ${entry.diagnostic.type}">${escapeHtml(entry.diagnostic.message)}</span>` : "";
-            return `<div class="vsc-row ${isCurr ? "active-line" : ""}"><span class="vsc-ln">${entry.ln}</span><span class="vsc-gutter ${entry.gutter}"></span><div class="vsc-code">${html}${isCurr ? '<span class="vsc-cursor"></span>' : ""}${diagHtml}</div></div>`;
-          }).join("");
+            rowsHtml.push(`<div class="vsc-row ${isCurr ? "active-line" : ""}"><span class="vsc-ln">${entry.ln}</span><span class="vsc-gutter ${entry.gutter}"></span><div class="vsc-code">${html}${isCurr ? '<span class="vsc-cursor"></span>' : ""}${diagHtml}</div></div>`);
+          }
+          document.getElementById("vsc-editor").innerHTML = rowsHtml.join("");
 
           if (isOutro) {
             const outProg = clamp01((t - (clipEnd - 2.6)) / 2.2);
@@ -2436,23 +2505,31 @@
           } else {
             document.getElementById("vsc-term-lines").innerHTML = `<span class="term-user">dev@lytune</span> <span class="term-cmd">$ npm run watch --bpm=${Math.round(manifest.audio_analysis.bpm)}</span><span class="term-out">[sync] line ${activeEntry.ln}/${codeEntries.length} • energy ${Math.round(energy * 100)}%</span>`;
           }
-          applyMacroCamera(activeIdx, activeChars, activeEntry, t, pulse, isOutro, clipEnd, 47);
+          applyMacroCamera("vscode-camera", activeIdx, activeEntry, t, pulse, isOutro, clipEnd);
 
         } else if (activeVariant === "git-diff-story") {
           const rows = [];
-          codeEntries.slice(1, -1).forEach((entry, i) => {
+          const bodyEntries = codeEntries.slice(1, -1);
+          const relActive = Math.max(0, Math.min(bodyEntries.length - 1, activeIdx - 1));
+          const dStart = isOutro ? Math.max(0, bodyEntries.length - 5) : Math.max(0, relActive - 3);
+          const dEnd = isOutro ? bodyEntries.length : Math.min(bodyEntries.length, Math.max(dStart + 4, relActive + 2));
+          for (let i = dStart; i < dEnd; i++) {
+            const entry = bodyEntries[i];
             const realIdx = i + 1;
-            if (realIdx > activeIdx) return;
+            if (realIdx > activeIdx) {
+              rows.push(`<div class="diff-row" style="opacity:0.25;"><span class="diff-sign"> </span><div class="diff-code"><span class="s-cmt">// ${escapeHtml(entry.text || "")}</span></div></div>`);
+              continue;
+            }
             const isCurr = realIdx === activeIdx && !isOutro;
             const chars = realIdx < activeIdx ? entry.code.length : activeChars;
             rows.push(`<div class="diff-row del"><span class="diff-sign">-</span><div class="diff-code">${escapeHtml(entry.diffOld)}</div></div>`);
-            rows.push(`<div class="diff-row add"><span class="diff-sign">+</span><div class="diff-code">${highlightSnippet(entry.code, chars, null)}${isCurr ? '<span class="vsc-cursor"></span>' : ""}</div></div>`);
-          });
+            rows.push(`<div class="diff-row add ${isCurr ? "curr" : ""}"><span class="diff-sign">+</span><div class="diff-code">${highlightSnippet(entry.code, chars, null)}${isCurr ? '<span class="vsc-cursor"></span>' : ""}</div></div>`);
+          }
           document.getElementById("diff-editor").innerHTML = rows.join("");
           document.getElementById("diff-adds").textContent = `+${Math.max(1, activeIdx)}`;
           document.getElementById("diff-dels").textContent = `-${Math.max(1, activeIdx)}`;
           document.getElementById("diff-term-lines").innerHTML = `<span class="term-user">git diff</span> <span class="term-cmd">HEAD~1..HEAD -- ${slug}.ts</span><span class="term-out">commit 9a4f2c • ${manifest.track.artist} — ${manifest.track.title}</span>`;
-          applyMacroCamera(Math.min(activeIdx * 1.4, codeEntries.length - 1), activeChars, activeEntry, t, pulse, isOutro, clipEnd, 54);
+          applyMacroCamera("diff-camera", activeIdx, activeEntry, t, pulse, isOutro, clipEnd);
 
         } else if (activeVariant === "terminal-cli-stream") {
           const visible = codeEntries.slice(Math.max(0, activeIdx - 5), activeIdx + 1);
@@ -3404,9 +3481,20 @@
           }).join(""));
           setText("mtz-lyric", activeEntry.text || manifest.track.title);
           const rig = getEl("mtz-rig");
-          const zoom = 1.24 + Math.sin(typeProg * Math.PI) * 0.28 + pulse * 0.04;
-          const panX = (0.38 - typeProg * 0.78) * 120;
-          if (rig) rig.style.transform = `translate3d(${panX.toFixed(1)}px, 0, 0) scale(${zoom.toFixed(4)})`;
+          const linesEl = getEl("mtz-lines");
+          const winEl = rig ? rig.querySelector(".mtz-win") : null;
+          const vw = window.innerWidth || 1080;
+          const resScale = Math.min(1.0, vw / 820);
+          const zoom = (1.18 + Math.sin(typeProg * Math.PI) * 0.22 + pulse * 0.03) * resScale;
+          const winW = winEl ? (winEl.clientWidth - 44 || 580) : 580;
+          const caretEl = linesEl ? linesEl.querySelector(".mtz-caret") : null;
+          const caretX = caretEl && linesEl ? offsetWithin(caretEl, linesEl).x + 10 : 120;
+          const innerPanX = Math.min(0, winW * 0.72 - caretX);
+          if (linesEl) linesEl.style.transform = `translate3d(${innerPanX.toFixed(1)}px, 0, 0)`;
+          const rigW = rig ? (rig.offsetWidth || 680) : 680;
+          const maxShift = Math.max(0, (rigW * zoom - (vw - 44)) / (2 * zoom)) + 20 * Math.min(1, vw / 1080);
+          const rigPanX = Math.max(-maxShift, Math.min(maxShift, (0.32 - typeProg * 0.64) * 70 * Math.min(1, vw / 1080)));
+          if (rig) rig.style.transform = `translate3d(${rigPanX.toFixed(1)}px, 0, 0) scale(${zoom.toFixed(4)})`;
           setText("mtz-zoom-pill", `ZOOM ${zoom.toFixed(2)}x`);
 
         } else if (activeVariant === "google-search-zoom") {
@@ -3421,8 +3509,10 @@
             <div class="gs-item"><span>⌕</span><span>${escapeHtml((prevE && prevE.text) || manifest.track.artist)}</span></div>`);
           setHtmlKeyed("gs-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
           const rig = getEl("gs-rig");
-          const panX = (0.32 - typeProg * 0.64) * 95;
-          const z = 1.12 + Math.sin(typeProg * Math.PI) * 0.20 + pulse * 0.03;
+          const vw = window.innerWidth || 1080;
+          const vwScale = Math.min(1, vw / 1080);
+          const panX = (0.32 - typeProg * 0.64) * 95 * vwScale;
+          const z = (1.12 + Math.sin(typeProg * Math.PI) * 0.20 + pulse * 0.03) * Math.min(1, vw / 820);
           if (rig) rig.style.transform = `translate3d(${panX.toFixed(1)}px, 0, 0) scale(${z.toFixed(4)})`;
 
         } else if (activeVariant === "typewriter-carriage-zoom") {
@@ -3433,9 +3523,11 @@
           setHtmlKeyed("twc-curr", `${activeIdx}:${lChars}`, () => `${escapeHtml(full.slice(0, lChars))}<span class="twc-caret"></span>`);
           setHtmlKeyed("twc-foot", `${activeIdx}:${activeChars}`, () => `${escapeHtml(activeEntry.code.trim().slice(0, activeChars))}`);
           const paper = getEl("twc-paper");
-          const carriageX = (0.28 - typeProg * 0.56) * 85;
+          const vw = window.innerWidth || 1080;
+          const vwScale = Math.min(1, vw / 1080);
+          const carriageX = (0.28 - typeProg * 0.56) * 85 * vwScale;
           const bump = Math.sin(lChars * 2.4) * 1.5;
-          if (paper) paper.style.transform = `translate3d(${carriageX.toFixed(1)}px, ${bump.toFixed(1)}px, 0) scale(${(1.06 + pulse * 0.025).toFixed(4)})`;
+          if (paper) paper.style.transform = `translate3d(${carriageX.toFixed(1)}px, ${bump.toFixed(1)}px, 0) scale(${((1.06 + pulse * 0.025) * Math.min(1, vw / 760)).toFixed(4)})`;
 
         } else if (activeVariant === "whatsapp-dark-chat") {
           const prevE = activeIdx > 0 ? codeEntries[activeIdx - 1] : null;
@@ -3474,8 +3566,9 @@
           setText("arc-lyric", activeEntry.text || manifest.track.title);
           setHtmlKeyed("arc-code", `${activeIdx}:${activeChars}`, () => `${highlightSnippet(activeEntry.code.trim(), activeChars, null)}<span class="vsc-cursor"></span>`);
           const rig = getEl("arc-rig");
-          const panX = (0.3 - typeProg * 0.6) * 85;
-          const z = 1.06 + Math.sin(typeProg * Math.PI) * 0.16;
+          const vw = window.innerWidth || 1080;
+          const panX = (0.3 - typeProg * 0.6) * 85 * Math.min(1, vw / 1080);
+          const z = (1.06 + Math.sin(typeProg * Math.PI) * 0.16) * Math.min(1, vw / 760);
           if (rig) rig.style.transform = `translate3d(${panX.toFixed(1)}px, 0, 0) scale(${z.toFixed(4)})`;
 
         } else if (activeVariant === "handycam-rec-viewfinder") {
