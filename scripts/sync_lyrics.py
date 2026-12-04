@@ -136,6 +136,79 @@ def _decode_audio_16k(audio_path: Path):
     return np.nan_to_num(y, nan=0.0, posinf=1.0, neginf=-1.0)
 
 
+_TRAILING_JOINERS = {
+    "a", "an", "and", "at", "but", "by", "for", "from", "in", "into",
+    "my", "of", "on", "or", "our", "the", "to", "with", "your",
+}
+_CLAUSE_STARTERS = {"and", "but", "so", "when", "while", "until", "cause", "'cause", "because"}
+
+
+def _split_words_into_phrases(
+    seg_words: list[dict[str, Any]],
+    max_words: int = 7,
+    max_chars: int = 42,
+) -> list[dict[str, Any]]:
+    """Split a long Whisper word list into natural 4-7 word vocal phrases."""
+    if not seg_words:
+        return []
+    phrases: list[dict[str, Any]] = []
+    chunk: list[dict[str, Any]] = []
+    char_len = 0
+
+    for idx, w in enumerate(seg_words):
+        txt = str(w.get("text", "")).strip()
+        if not txt:
+            continue
+        chunk.append(w)
+        char_len += (1 if len(chunk) > 1 else 0) + len(txt)
+
+        if idx + 1 >= len(seg_words):
+            break
+        nxt = seg_words[idx + 1]
+        nxt_txt = str(nxt.get("text", "")).strip()
+        gap = float(nxt["start"]) - float(w["end"])
+        cur_clean = re.sub(r"[^\w']", "", txt).lower()
+        nxt_clean = re.sub(r"[^\w']", "", nxt_txt)
+        nxt_low = nxt_clean.lower()
+
+        punct_break = len(chunk) >= 3 and bool(re.search(r"[.!?,;:]$", txt))
+        pause_break = len(chunk) >= 2 and gap >= 0.28
+        cap_break = (
+            len(chunk) >= 4
+            and bool(nxt_clean)
+            and nxt_clean[0].isupper()
+            and nxt_clean not in ("I", "I'm", "I'll", "I've", "I'd")
+            and cur_clean not in _TRAILING_JOINERS
+        )
+        conj_break = len(chunk) >= 5 and nxt_low in _CLAUSE_STARTERS
+        cap_len_break = len(chunk) >= max_words or (len(chunk) >= 3 and (char_len + 1 + len(nxt_txt)) > max_chars)
+
+        if punct_break or pause_break or cap_break or conj_break or cap_len_break:
+            st = round(float(chunk[0]["start"]), 3)
+            sp_end = round(max(st + 0.35, float(chunk[-1]["end"])), 3)
+            phrases.append({
+                "start": st,
+                "end": sp_end,
+                "speak_end": sp_end,
+                "text": " ".join(str(x["text"]).strip() for x in chunk),
+                "words": chunk,
+            })
+            chunk = []
+            char_len = 0
+
+    if chunk:
+        st = round(float(chunk[0]["start"]), 3)
+        sp_end = round(max(st + 0.35, float(chunk[-1]["end"])), 3)
+        phrases.append({
+            "start": st,
+            "end": sp_end,
+            "speak_end": sp_end,
+            "text": " ".join(str(x["text"]).strip() for x in chunk),
+            "words": chunk,
+        })
+    return phrases
+
+
 def _transcribe_with_faster_whisper(audio_path: Path, model_size: str, dev: str, ctype: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     from faster_whisper import WhisperModel  # type: ignore
 
@@ -168,13 +241,7 @@ def _transcribe_with_faster_whisper(audio_path: Path, model_size: str, dev: str,
                 spoken_words.append({"word": tok.lower(), "text": tok, "start": ws, "end": we})
                 seg_words.append({"text": tok, "start": ws, "end": we, "emphasis": len(tok) >= 6})
         if txt and seg_words:
-            seg_lines.append({
-                "start": round(seg_words[0]["start"], 3),
-                "end": round(seg_words[-1]["end"], 3),
-                "speak_end": round(seg_words[-1]["end"], 3),
-                "text": txt,
-                "words": seg_words,
-            })
+            seg_lines.extend(_split_words_into_phrases(seg_words))
     return spoken_words, seg_lines
 
 
@@ -292,13 +359,7 @@ def whisper_align(manifest: dict[str, Any], audio_path: Path, model_size: str = 
                     seg_words.append({"text": wt, "start": round(float(w["start"]), 3), "end": round(float(w["end"]), 3), "emphasis": len(wt) >= 6})
                 txt = str(seg.get("text", "")).strip()
                 if txt and seg_words:
-                    seg_lines.append({
-                        "start": round(seg_words[0]["start"], 3),
-                        "end": round(seg_words[-1]["end"], 3),
-                        "speak_end": round(seg_words[-1]["end"], 3),
-                        "text": txt,
-                        "words": seg_words,
-                    })
+                    seg_lines.extend(_split_words_into_phrases(seg_words))
         except ImportError:
             print("[warn] Whisper not installed; skipping Whisper sync.", file=sys.stderr)
             return False

@@ -1601,14 +1601,14 @@
         if (sliced.trimStart().startsWith("//")) {
           result = `<span class="s-cmt">${escapeHtml(sliced)}</span>`;
         } else {
-          const tokenRe = /(\b(?:async|function|let|const|await|if|return|while|yield|def|import|from)\b|"[^"]*"?|\b\d+\b|\/\/.*$|\b[a-zA-Z_][a-zA-Z0-9_]*(?=\s*\()|\.[a-zA-Z_][a-zA-Z0-9_]*|\b[a-zA-Z_][a-zA-Z0-9_]*\b|[^\s\w]+)/g;
+          const tokenRe = /(\b(?:async|function|let|const|await|if|return|while|yield|def|import|from|pub|fn|func|void|auto|True|SELECT|FROM|INSERT|INTO|VALUES|AS|BEGIN|COMMIT|TRANSACTION)\b|"[^"]*"?|'[^']*'|\b\d+\b|\/\/.*$|\b[a-zA-Z_][a-zA-Z0-9_]*(?=\s*[!(])|\.[a-zA-Z_][a-zA-Z0-9_]*|\b[a-zA-Z_][a-zA-Z0-9_]*\b|[^\s\w]+)/g;
           let out = "", lastIdx = 0, match;
           while ((match = tokenRe.exec(sliced)) !== null) {
             if (match.index > lastIdx) out += escapeHtml(sliced.slice(lastIdx, match.index));
             const tok = match[0];
             let cls = "s-op";
-            if (/^(async|function|let|const|await|if|return|while|yield|def|import|from)$/.test(tok)) cls = "s-kw";
-            else if (tok.startsWith('"')) cls = "s-str";
+            if (/^(async|function|let|const|await|if|return|while|yield|def|import|from|pub|fn|func|void|auto|True|SELECT|FROM|INSERT|INTO|VALUES|AS|BEGIN|COMMIT|TRANSACTION)$/.test(tok)) cls = "s-kw";
+            else if (tok.startsWith('"') || tok.startsWith("'")) cls = "s-str";
             else if (tok.startsWith("//")) cls = "s-cmt";
             else if (/^\d+$/.test(tok)) cls = "s-num";
             else if (tok.startsWith(".")) {
@@ -1652,14 +1652,126 @@
         root.style.setProperty("--accent-font", `"${art.typography.accent_font}", sans-serif`);
       }
 
+      const TRAILING_JOINERS = new Set([
+        "a", "an", "and", "at", "but", "by", "for", "from", "in", "into",
+        "my", "of", "on", "or", "our", "the", "to", "with", "your",
+      ]);
+      const CLAUSE_STARTERS = new Set(["and", "but", "so", "when", "while", "until", "cause", "'cause", "because"]);
+
+      function splitLineWords(words, maxWords = 7, maxChars = 42) {
+        const out = [];
+        let chunk = [];
+        let charLen = 0;
+        for (let i = 0; i < words.length; i++) {
+          const w = words[i];
+          const txt = (w.text || "").trim();
+          if (!txt) continue;
+          chunk.push(w);
+          charLen += (chunk.length > 1 ? 1 : 0) + txt.length;
+          if (i + 1 >= words.length) break;
+
+          const nxt = words[i + 1];
+          const nxtTxt = (nxt.text || "").trim();
+          const gap = (nxt.start || 0) - (w.end || 0);
+          const curClean = txt.replace(/[^\w']/g, "").toLowerCase();
+          const nxtClean = nxtTxt.replace(/[^\w']/g, "");
+          const nxtLow = nxtClean.toLowerCase();
+
+          const punctBreak = chunk.length >= 3 && /[.!?,;:]$/.test(txt);
+          const pauseBreak = chunk.length >= 2 && gap >= 0.28;
+          const capBreak = chunk.length >= 4 && /^[A-Z]/.test(nxtClean) && !/^I($|')/.test(nxtClean) && !TRAILING_JOINERS.has(curClean);
+          const conjBreak = chunk.length >= 5 && CLAUSE_STARTERS.has(nxtLow);
+          const lenBreak = chunk.length >= maxWords || (chunk.length >= 3 && (charLen + 1 + nxtTxt.length) > maxChars);
+
+          if (punctBreak || pauseBreak || capBreak || conjBreak || lenBreak) {
+            const st = chunk[0].start;
+            const en = Math.max(st + 0.35, chunk[chunk.length - 1].end);
+            out.push({ start: st, end: en, speak_end: en, text: chunk.map((x) => x.text).join(" "), words: chunk });
+            chunk = [];
+            charLen = 0;
+          }
+        }
+        if (chunk.length) {
+          const st = chunk[0].start;
+          const en = Math.max(st + 0.35, chunk[chunk.length - 1].end);
+          out.push({ start: st, end: en, speak_end: en, text: chunk.map((x) => x.text).join(" "), words: chunk });
+        }
+        return out;
+      }
+
+      function normalizeManifestLyrics(rawLyrics) {
+        if (!Array.isArray(rawLyrics) || !rawLyrics.length) return [];
+        const out = [];
+        rawLyrics.forEach((line, idx) => {
+          const rawText = String(line.text || "").trim();
+          const rawWords = Array.isArray(line.words) ? line.words.filter((w) => String(w.text || "").trim()) : [];
+          const nextLine = rawLyrics[idx + 1];
+          const lineStart = Number(line.start || 0);
+          const lineEnd = Number(line.end || (lineStart + 2.5));
+          const speakEnd = Number(line.speak_end || (rawWords.length ? rawWords[rawWords.length - 1].end : Math.max(lineStart + 0.5, lineEnd - 0.15)));
+
+          if (line.code_line || (rawWords.length <= 8 && rawText.length <= 46)) {
+            out.push({ ...line, text: rawText, words: rawWords });
+            return;
+          }
+
+          let words = rawWords;
+          if (!words.length) {
+            const toks = rawText.split(/\s+/).filter(Boolean);
+            const span = Math.max(0.4, speakEnd - lineStart);
+            const totalChars = toks.reduce((s, t) => s + t.length, 0) || 1;
+            let cursor = lineStart;
+            words = toks.map((tok) => {
+              const dur = span * (tok.length / totalChars);
+              const item = { text: tok, start: Number(cursor.toFixed(3)), end: Number((cursor + dur).toFixed(3)), emphasis: tok.length >= 6 };
+              cursor += dur;
+              return item;
+            });
+          }
+
+          const chunks = splitLineWords(words, 7, 42);
+          chunks.forEach((ch, ci) => {
+            const nextChStart = ci + 1 < chunks.length ? chunks[ci + 1].start : (nextLine ? Number(nextLine.start) : lineEnd);
+            out.push({
+              ...line,
+              start: Number(ch.start.toFixed(3)),
+              speak_end: Number(Math.max(ch.start + 0.35, ch.speak_end).toFixed(3)),
+              end: Number(Math.max(ch.start + 0.35, nextChStart).toFixed(3)),
+              text: ch.text,
+              words: ch.words,
+            });
+          });
+        });
+        return out.map((ln, idx) => ({ ...ln, index: idx }));
+      }
+
+      function langExtension(lang) {
+        return { py: "py", rs: "rs", go: "go", cpp: "cpp", sql: "sql", js: "js" }[lang] || "ts";
+      }
+
       function buildCodeEntries(m) {
         const fnName = toCamelSlug(m.track.title);
+        const snake = fnName.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`).replace(/^_/, "") || "track";
+        const pascal = fnName[0].toUpperCase() + fnName.slice(1);
+        const lang = ((m.art_direction && m.art_direction.motion && m.art_direction.motion.code_language) || "ts").toLowerCase();
         const startT = m.track.clip_start || 0;
+        const headerCode = {
+          py: `async def ${snake}():`,
+          rs: `pub fn ${snake}() {`,
+          go: `func ${pascal}() {`,
+          cpp: `void ${fnName}() {`,
+          sql: `BEGIN TRANSACTION;`,
+        }[lang] || `async function ${fnName}() {`;
+        const footerCode = {
+          py: `  return True`,
+          sql: `COMMIT;`,
+        }[lang] || `}`;
+
         const entries = [{
           ln: 1,
-          code: `async function ${fnName}(kamu: Heart) {`,
+          code: headerCode,
           text: `${m.track.title} — ${m.track.artist}`,
-          diffOld: `// old_state: ${m.track.title.toLowerCase()}`,
+          diffOld: `// ${m.track.title.toLowerCase()}`,
           start: startT,
           end: startT + 0.55,
           gutter: "added",
@@ -1669,11 +1781,48 @@
         (m.lyrics || []).forEach((line, idx) => {
           let code = line.code_line;
           if (!code) {
-            const words = (line.text || "").split(/\s+/).filter(Boolean);
-            if (idx % 4 === 0) code = `  let aku = await ${fnName}("${line.text}");`;
-            else if (idx % 4 === 1) code = `  ${(words[0] || "hati").toLowerCase().replace(/[^a-z]/g, "") || "hati"}.rasa(() => "${words.slice(1).join(" ")}");`;
-            else if (idx % 4 === 2) code = `  while (!selesai) await tahan("${line.text}");`;
-            else code = `  return evaluasi("${line.text}");`;
+            const safe = (line.text || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+            const sqlTxt = (line.text || "").replace(/'/g, "''");
+            if (lang === "py") {
+              code = [
+                `  yield "${safe}"`,
+                `  await sing("${safe}")`,
+                `  verse = "${safe}"`,
+                `  echo("${safe}")`,
+              ][idx % 4];
+            } else if (lang === "rs") {
+              code = [
+                `  emit!("${safe}");`,
+                `  let verse = "${safe}";`,
+                `  sing("${safe}");`,
+                `  println!("${safe}");`,
+              ][idx % 4];
+            } else if (lang === "go") {
+              code = [
+                `  ch <- "${safe}"`,
+                `  verse := "${safe}"`,
+                `  sing("${safe}")`,
+                `  emit("${safe}")`,
+              ][idx % 4];
+            } else if (lang === "cpp") {
+              code = [
+                `  co_yield "${safe}";`,
+                `  auto verse = "${safe}";`,
+                `  sing("${safe}");`,
+                `  emit("${safe}");`,
+              ][idx % 4];
+            } else if (lang === "sql") {
+              code = idx % 2 === 0
+                ? `  SELECT '${sqlTxt}' AS lyric;`
+                : `  INSERT INTO verse VALUES ('${sqlTxt}');`;
+            } else {
+              code = [
+                `  yield "${safe}";`,
+                `  await sing("${safe}");`,
+                `  const verse = "${safe}";`,
+                `  echo("${safe}");`,
+              ][idx % 4];
+            }
           }
           const words = line.words || [];
           const speakEnd = line.speak_end || (words.length ? words[words.length - 1].end : line.end);
@@ -1681,7 +1830,7 @@
             ln: idx + 2,
             code,
             text: line.text,
-            diffOld: line.diff_old || `  // sebelum: "${(line.text || "").toLowerCase()}"`,
+            diffOld: line.diff_old || `  // prev: "${(line.text || "").toLowerCase()}"`,
             start: line.start,
             end: line.end,
             speakEnd: Math.max(line.start + 0.35, Math.min(line.end, speakEnd)),
@@ -1694,7 +1843,7 @@
         const endT = m.track.clip_end || m.track.duration_sec;
         entries.push({
           ln: entries.length + 1,
-          code: `}`,
+          code: footerCode,
           text: "",
           diffOld: "",
           start: Math.max(startT, endT - 2.4),
@@ -2355,87 +2504,70 @@
         return { x, y };
       }
 
-      function applyMacroCamera(camId, activeIdx, activeEntry, t, pulse, isOutro, clipEnd) {
+      function applyMacroCamera(camId, activeIdx, activeEntry, typeProg, t, pulse, isOutro, clipEnd) {
         const camEl = getEl(camId);
         const vw = window.innerWidth || 1080;
         const vh = window.innerHeight || 1920;
-        const camW = camEl ? (camEl.offsetWidth || 1120) : 1120;
-        const camH = camEl ? (camEl.offsetHeight || 760) : 760;
+        const camW = camEl ? (camEl.offsetWidth || 880) : 880;
+        const camH = camEl ? (camEl.offsetHeight || 640) : 640;
         const resScale = Math.min(vw, vh) / 1080;
+        const fitZoom = Math.min((vw * 0.92) / camW, (vh * 0.82) / camH);
 
         const safeIdx = Math.max(0, Math.min(codeEntries.length - 1, Math.floor(activeIdx)));
-        const prevIdx = Math.max(0, safeIdx - 1);
-        const baseZoomFor = (idx) => (idx === 0 ? 1.34 : idx % 3 === 1 ? 1.50 : idx % 3 === 2 ? 1.40 : 1.45);
-        const currZoomRaw = baseZoomFor(safeIdx) * resScale;
-        const prevZoomRaw = baseZoomFor(prevIdx) * resScale;
+        const breath = Math.sin(clamp01(typeProg) * Math.PI) * 0.06;
+        let zoom = fitZoom * (1.15 + breath + pulse * 0.025);
 
         const curEl = camEl ? camEl.querySelector(".vsc-cursor") : null;
         const rowEl = camEl ? camEl.querySelector(".vsc-row.active-line, .diff-row.curr") : null;
         const curPos = curEl && camEl ? offsetWithin(curEl, camEl) : null;
         const rowPos = rowEl && camEl ? offsetWithin(rowEl, camEl) : null;
-        const curX = curPos ? curPos.x + (curEl.offsetWidth || 3) * 0.5 : 150;
-        const rowMidY = rowPos ? rowPos.y + (rowEl.offsetHeight || 42) * 0.5 : camH * 0.45;
+        const curX = curPos ? curPos.x + (curEl.offsetWidth || 3) * 0.5 : camW * 0.35;
+        const curY = curPos ? curPos.y + (curEl.offsetHeight || 24) * 0.5 : (rowPos ? rowPos.y + (rowEl.offsetHeight || 40) * 0.5 : camH * 0.45);
+        const rowMidY = rowPos ? rowPos.y + (rowEl.offsetHeight || 40) * 0.5 : camH * 0.45;
 
-        const clampFocus = (fx, fy, z, targetX) => {
+        const clampX = (fx, z) => {
           const visW = vw / z;
-          const visH = vh / z;
-          const padX = 26 / z;
-          const padY = 30 / z;
-          const minX = visW * 0.5 - padX;
-          const maxRight = Math.max(camW, targetX + 64);
-          const maxX = Math.max(minX, maxRight - visW * 0.5 + padX);
-          const cx = Math.max(minX, Math.min(maxX, fx));
-
-          const minY = visH * 0.5 - padY;
-          const maxY = camH - visH * 0.5 + padY;
-          let cy;
-          if (minY >= maxY) {
-            cy = camH * 0.5 + (fy - camH * 0.5) * 0.25;
-          } else {
-            cy = Math.max(minY, Math.min(maxY, fy));
-          }
-          return { x: cx, y: cy };
+          if (visW >= camW) return camW * 0.5;
+          const edgePad = 14 / z;
+          const minX = visW * 0.5 - edgePad;
+          const maxX = Math.max(minX, camW - visW * 0.5 + edgePad);
+          return Math.max(minX, Math.min(maxX, fx));
         };
 
-        const visCurrW = vw / currZoomRaw;
-        const currTarget = clampFocus(curX - visCurrW * 0.08, rowMidY + 24, currZoomRaw, curX);
+        const visW = vw / zoom;
+        const targetX = clampX(curX - visW * 0.04, zoom);
+        const startX = clampX(camW * 0.48, zoom);
+        const u = clamp01((t - activeEntry.start) / 0.50);
+        const glide = u * u * (3 - 2 * u);
+        let focusX = lerp(startX, targetX, safeIdx > 0 ? glide : 1);
 
-        const prevCodeLen = (codeEntries[prevIdx] && codeEntries[prevIdx].code.length) || 20;
-        const prevColX = 110 + Math.min(prevCodeLen * 14.5, 760);
-        const visPrevW = vw / prevZoomRaw;
-        const prevTarget = clampFocus(prevColX - visPrevW * 0.08, rowMidY - 22, prevZoomRaw, prevColX);
+        const visH = vh / zoom;
+        const padY = 24 / zoom;
+        let focusY;
+        if (visH >= camH + padY * 2) {
+          focusY = camH * 0.5 + (curY - camH * 0.5) * 0.22;
+        } else {
+          const minY = visH * 0.5 - padY;
+          const maxY = Math.max(minY, camH - visH * 0.5 + padY);
+          focusY = Math.max(minY, Math.min(maxY, rowMidY));
+        }
 
-        const angleFor = (idx) => ({
-          rx: idx % 2 === 0 ? 2.2 : -1.4,
-          ry: idx % 3 === 0 ? -3.4 : idx % 3 === 1 ? 3.2 : -1.8,
-          rot: idx % 2 === 0 ? -0.7 : 0.6,
-        });
-        const prevAng = angleFor(prevIdx);
-        const currAng = angleFor(safeIdx);
-
-        const glide = easeOutCubic(clamp01((t - activeEntry.start) / 0.42));
-        let zoom = lerp(prevZoomRaw, currZoomRaw, glide);
-        let focusX = lerp(prevTarget.x, currTarget.x, glide);
-        let focusY = lerp(prevTarget.y, currTarget.y, glide);
-        let rx = lerp(prevAng.rx, currAng.rx, glide);
-        let ry = lerp(prevAng.ry, currAng.ry, glide);
-        let rot = lerp(prevAng.rot, currAng.rot, glide);
-        let sx = 0;
-        let sy = 0;
+        let rx = Math.sin(t * 0.55) * 1.5;
+        let ry = Math.cos(t * 0.42) * 2.1;
+        let rot = Math.sin(t * 0.30) * 0.35;
+        let sx = Math.sin(t * 0.9) * 3.5 * resScale;
+        let sy = Math.cos(t * 0.75) * 3.0 * resScale;
 
         if (isOutro) {
           const zOut = easeOutCubic(clamp01((t - (clipEnd - 2.6)) / 1.1));
-          const fitZoom = Math.min(zoom, (vw * 0.90) / camW, (vh * 0.82) / camH);
           zoom = lerp(zoom, fitZoom, zOut);
           focusX = lerp(focusX, camW * 0.5, zOut);
           focusY = lerp(focusY, camH * 0.5, zOut);
-          rx = lerp(rx, 1.2, zOut);
-          ry = lerp(ry, -1.2, zOut);
+          rx = lerp(rx, 1.0, zOut);
+          ry = lerp(ry, -1.0, zOut);
           rot = lerp(rot, 0, zOut);
-        } else {
-          zoom += pulse * 0.03 * resScale;
-          sx = Math.sin(t * 1.1) * 5 * resScale;
-          sy = Math.cos(t * 0.9) * 4 * resScale;
+          sx = lerp(sx, 0, zOut);
+          sy = lerp(sy, 0, zOut);
         }
 
         const root = document.documentElement;
@@ -2457,6 +2589,8 @@
         const clipEnd = manifest.track.clip_end || manifest.track.duration_sec;
         const isOutro = t >= clipEnd - 2.6;
         const slug = toCamelSlug(manifest.track.title);
+        const lang = ((manifest.art_direction && manifest.art_direction.motion && manifest.art_direction.motion.code_language) || "ts").toLowerCase();
+        const ext = langExtension(lang);
 
         drawBackground(t, energy, pulse);
 
@@ -2473,8 +2607,8 @@
         const activeChars = Math.max(1, Math.round(activeEntry.code.length * typeProg));
 
         if (activeVariant === "vscode-cinema") {
-          const winStart = isOutro ? Math.max(0, codeEntries.length - 10) : Math.max(0, activeIdx - 6);
-          const winEnd = isOutro ? codeEntries.length : Math.min(codeEntries.length, Math.max(winStart + 9, activeIdx + 3));
+          const winStart = isOutro ? Math.max(0, codeEntries.length - 8) : Math.max(0, activeIdx - 4);
+          const winEnd = isOutro ? codeEntries.length : Math.min(codeEntries.length, Math.max(winStart + 7, activeIdx + 3));
           const rowsHtml = [];
           for (let idx = winStart; idx < winEnd; idx++) {
             const entry = codeEntries[idx];
@@ -2496,22 +2630,23 @@
           if (isOutro) {
             const outProg = clamp01((t - (clipEnd - 2.6)) / 2.2);
             document.getElementById("vsc-term-lines").innerHTML = [
-              `<span class="term-user">dev@lytune</span> <span class="term-cmd">$ git add ${slug}.ts</span>`,
+              `<span class="term-user">dev@lytune</span> <span class="term-cmd">$ git add ${slug}.${ext}</span>`,
               outProg > 0.25 ? `<span class="term-user">dev@lytune</span> <span class="term-cmd">$ git commit -m "feat: ${manifest.track.title.toLowerCase()}"</span>` : "",
               outProg > 0.45 ? `<span class="term-out">[main 133f0a] 1 file changed, ${codeEntries.length} insertions(+)</span>` : "",
               outProg > 0.65 ? `<span class="term-user">dev@lytune</span> <span class="term-cmd">$ git push -u origin main</span>` : "",
               outProg > 0.85 ? `<span class="term-url">→ github.com/lytune/${slug}.git</span>` : "",
             ].filter(Boolean).join("");
           } else {
-            document.getElementById("vsc-term-lines").innerHTML = `<span class="term-user">dev@lytune</span> <span class="term-cmd">$ npm run watch --bpm=${Math.round(manifest.audio_analysis.bpm)}</span><span class="term-out">[sync] line ${activeEntry.ln}/${codeEntries.length} • energy ${Math.round(energy * 100)}%</span>`;
+            const lyricOut = activeEntry.text ? `▶ "${escapeHtml(activeEntry.text)}"` : `▶ ${escapeHtml(manifest.track.title)}`;
+            document.getElementById("vsc-term-lines").innerHTML = `<span class="term-user">dev@lytune</span> <span class="term-cmd">$ lytune play --bpm=${Math.round(manifest.audio_analysis.bpm)}</span><span class="term-out">${lyricOut}  [${activeEntry.ln}/${codeEntries.length}]</span>`;
           }
-          applyMacroCamera("vscode-camera", activeIdx, activeEntry, t, pulse, isOutro, clipEnd);
+          applyMacroCamera("vscode-camera", activeIdx, activeEntry, typeProg, t, pulse, isOutro, clipEnd);
 
         } else if (activeVariant === "git-diff-story") {
           const rows = [];
           const bodyEntries = codeEntries.slice(1, -1);
           const relActive = Math.max(0, Math.min(bodyEntries.length - 1, activeIdx - 1));
-          const dStart = isOutro ? Math.max(0, bodyEntries.length - 5) : Math.max(0, relActive - 3);
+          const dStart = isOutro ? Math.max(0, bodyEntries.length - 4) : Math.max(0, relActive - 2);
           const dEnd = isOutro ? bodyEntries.length : Math.min(bodyEntries.length, Math.max(dStart + 4, relActive + 2));
           for (let i = dStart; i < dEnd; i++) {
             const entry = bodyEntries[i];
@@ -2528,8 +2663,8 @@
           document.getElementById("diff-editor").innerHTML = rows.join("");
           document.getElementById("diff-adds").textContent = `+${Math.max(1, activeIdx)}`;
           document.getElementById("diff-dels").textContent = `-${Math.max(1, activeIdx)}`;
-          document.getElementById("diff-term-lines").innerHTML = `<span class="term-user">git diff</span> <span class="term-cmd">HEAD~1..HEAD -- ${slug}.ts</span><span class="term-out">commit 9a4f2c • ${manifest.track.artist} — ${manifest.track.title}</span>`;
-          applyMacroCamera("diff-camera", activeIdx, activeEntry, t, pulse, isOutro, clipEnd);
+          document.getElementById("diff-term-lines").innerHTML = `<span class="term-user">git diff</span> <span class="term-cmd">HEAD~1..HEAD -- ${slug}.${ext}</span><span class="term-out">commit 9a4f2c • ${manifest.track.artist} — ${manifest.track.title}</span>`;
+          applyMacroCamera("diff-camera", activeIdx, activeEntry, typeProg, t, pulse, isOutro, clipEnd);
 
         } else if (activeVariant === "terminal-cli-stream") {
           const visible = codeEntries.slice(Math.max(0, activeIdx - 5), activeIdx + 1);
@@ -3720,18 +3855,21 @@
 
         await loadTargetedFonts(art.typography || {});
 
+        manifest.lyrics = normalizeManifestLyrics(manifest.lyrics);
         codeEntries = buildCodeEntries(manifest);
         const slug = toCamelSlug(manifest.track.title);
+        const lang = ((art && art.motion && art.motion.code_language) || "ts").toLowerCase();
+        const ext = langExtension(lang);
         const bpmLabel = `${Math.round(manifest.audio_analysis.bpm)} BPM`;
 
-        setText("vsc-window-title", `${slug}.ts — Lytune Studio`);
-        setText("vsc-tab-name", `${slug}.ts`);
-        setText("vsc-crumb-file", `${slug}.ts`);
+        setText("vsc-window-title", `${slug}.${ext} — Lytune Studio`);
+        setText("vsc-tab-name", `${slug}.${ext}`);
+        setText("vsc-crumb-file", `${slug}.${ext}`);
         setText("vsc-crumb-fn", `ƒ ${slug}`);
         setText("vsc-bpm-tag", bpmLabel);
 
         setText("diff-title", `PR #42 — feat(${slug})`);
-        setText("diff-filename", `src/${slug}.ts`);
+        setText("diff-filename", `src/${slug}.${ext}`);
         setText("diff-bpm", bpmLabel);
 
         setText("cli-session", `[tmux:0] ${slug} — zsh`);
