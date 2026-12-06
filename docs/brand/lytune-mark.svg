@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Lytune brand mark">
-  <title>Lytune</title>
-  <rect x="8" y="8" width="240" height="240" rx="52" fill="#070b10"/>
-  <path d="M56 58 L74 44 L86 44 L86 180 L204 180 C209.5 180 214 184.5 214 190 L214 202 C214 207.5 209.5 212 204 212 L66 212 C60.5 212 56 207.5 56 202 Z" fill="#38bdf8"/>
-  <rect x="108" y="114" width="26" height="50" rx="8" fill="#38bdf8"/>
-  <rect x="146" y="56" width="26" height="108" rx="8" fill="#f472b6"/>
-  <rect x="184" y="92" width="26" height="72" rx="8" fill="#38bdf8"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" aria-label="Lytune brand mark" role="img" viewBox="0 0 256 256"><title>Lytune</title><rect width="240" height="240" x="8" y="8" fill="#070b10" rx="52"/><path fill="#38bdf8" d="M56 58 L74 44 L86 44 L86 180 L204 180 C209.5 180 214 184.5 214 190 L214 202 C214 207.5 209.5 212 204 212 L66 212 C60.5 212 56 207.5 56 202 Z"/><rect width="26" height="50" x="108" y="114" fill="#38bdf8" rx="8"/><rect width="26" height="108" x="146" y="56" fill="#f472b6" rx="8"/><rect width="26" height="72" x="184" y="92" fill="#38bdf8" rx="8"/></svg>
