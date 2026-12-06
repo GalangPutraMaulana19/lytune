@@ -90,6 +90,26 @@
     { id: "ai-slash-command-zoom", name: "Slash-Command /lyrics Zoom", desc: "Dark editor zooming onto a typed /lyrics command chip expanding an AI lyric card." },
     { id: "instant-polaroid-frame", name: "35mm Instant Film Frame", desc: "Gently swaying instant-film frame pairing a glowing window with EXIF code stamp." },
     { id: "spatial-vision-glass", name: "VisionOS Spatial Glass Stage", desc: "Frosted spatial glass window floating in 3D perspective with bottom grabber bar." },
+    { id: "wrapped-aura-photo", name: "Wrapped Top-Song Photo Card", desc: "#1 TOP SONG aura photo frame with bold stacked kinetic lyrics and listener percentile." },
+    { id: "wrapped-artist-persona", name: "Wrapped Sound-Era Persona Slide", desc: "Glowing circular aura portrait paired with SOUND ERA badge and word-pop lyrics." },
+    { id: "ios-lockscreen-player", name: "iOS 18 Lockscreen Wallpaper Player", desc: "Lockscreen clock over custom photo wallpaper, lyric banner, and frosted Now Playing dock." },
+    { id: "apple-music-sing-cover", name: "Apple Music Blurred Cover & Sing", desc: "Lush blurred photo backdrop with cover thumbnail and oversized word-glow lyrics." },
+    { id: "vogue-magazine-cover", name: "Editorial Fashion Magazine Cover", desc: "High-fashion LYTUNE ISSUE 09 magazine cover over framed photo + serif lyrics." },
+    { id: "kpop-hologram-photocard", name: "K-Pop 3D Holographic Photocard", desc: "3D tilting collector photocard with rainbow foil shimmer and synced caption." },
+    { id: "y2k-cyber-digicam", name: "Y2K CyberShot Digicam LCD", desc: "Digicam viewfinder with green AF brackets, 5.0MP HUD, orange date stamp & subtitles." },
+    { id: "kodak-film-contact", name: "35mm Kodak Film Strip Roll", desc: "Perforated analog film strip with dual photo exposures and cinema lyrics." },
+    { id: "scrapbook-ransom-collage", name: "Paper Cutout Zine & Tape Collage", desc: "Tactile scrapbook print taped with masking tape and cutout highlight lyric words." },
+    { id: "newspaper-front-headline", name: "Vintage Broadsheet Front Page", desc: "Midnight Chronicle newspaper front page featuring framed photo and serif headline." },
+    { id: "vinyl-gatefold-sleeve", name: "Vinyl Record Emerging from Sleeve", desc: "Square photo cover sleeve with spinning vinyl disc sliding halfway out." },
+    { id: "museum-gallery-plaque", name: "Fine-Art Museum Frame & Placard", desc: "Spotlighted museum matted photo frame above exhibition placard lyrics." },
+    { id: "spotify-canvas-loop", name: "Full-Bleed Vertical Canvas Story", desc: "Ken Burns full-bleed photo backdrop with vignette and floating synced lyrics." },
+    { id: "polaroid-clothesline-drop", name: "Hanging Instant Photo Memory", desc: "Swaying instant photo clipped to a string line with handwritten-feel caption." },
+    { id: "couple-chat-wallpaper", name: "Photo Wallpaper + Glass Chat Bubbles", desc: "Custom photo wallpaper behind midnight frosted-glass chat lyric bubbles." },
+    { id: "festival-tour-poster", name: "Concert Lineup & Tour Poster", desc: "Swiss music festival tour poster framing central photo and chorus headline." },
+    { id: "vhs-camcorder-memory", name: "1998 VHS Home-Video Memory", desc: "PLAY ▶ 1998 VHS tape HUD over photo with yellow broadcast subtitles." },
+    { id: "cd-jewel-case-insert", name: "Y2K Clear CD Jewel Case Booklet", desc: "Clear CD jewel-case spine framing photo booklet and synced liner-note lyrics." },
+    { id: "pinterest-moodboard-grid", name: "Aesthetic Bento Moodboard Collage", desc: "Curated bento moodboard combining portrait photo, swatches, BPM & lyric card." },
+    { id: "cinema-imax-poster", name: "Theatrical Movie Poster & Credits", desc: "IMAX theatrical poster framing photo with italic tagline and billing block." },
   ];
 
   const THEMES = {
@@ -123,6 +143,16 @@
     "crimson-velvet-noir": { bg: "#120608", surface: "#210c11", text: "#ffe4e6", muted: "#9f7078", accent: "#f43f5e", accent2: "#fb923c", kw: "#f43f5e", fn: "#fb7185", str: "#fecdd3" },
     "arctic-aurora-borealis": { bg: "#06101a", surface: "#0d1d2c", text: "#ecfeff", muted: "#6e8ca0", accent: "#2dd4bf", accent2: "#a78bfa", kw: "#a78bfa", fn: "#2dd4bf", str: "#5eead4" },
     "sunset-miami-drive": { bg: "#14091d", surface: "#231130", text: "#fff7ed", muted: "#9d7bb0", accent: "#fb923c", accent2: "#ec4899", kw: "#ec4899", fn: "#fb923c", str: "#fdba74" },
+    "wrapped-acid-lime": { bg: "#090a0f", surface: "#131620", text: "#f8fafc", muted: "#94a3b8", accent: "#b8ff01", accent2: "#ff3b9a", kw: "#ff3b9a", fn: "#b8ff01", str: "#d9f99d" },
+    "wrapped-ultraviolet-aura": { bg: "#0e0718", surface: "#190e2b", text: "#f5f3ff", muted: "#a78bfa", accent: "#c084fc", accent2: "#fb7185", kw: "#fb7185", fn: "#c084fc", str: "#f5d0fe" },
+    "wrapped-tangerine-pop": { bg: "#140b07", surface: "#22130c", text: "#fff7ed", muted: "#fdba74", accent: "#ff6b2c", accent2: "#facc15", kw: "#ff6b2c", fn: "#facc15", str: "#fde68a" },
+    "vogue-ivory-noir": { bg: "#0c0c0e", surface: "#17171b", text: "#fafaf9", muted: "#a8a29e", accent: "#e5c185", accent2: "#d6d3d1", kw: "#e5c185", fn: "#fafaf9", str: "#fde68a" },
+    "kodak-portra-warm": { bg: "#16110d", surface: "#241c15", text: "#fef3c7", muted: "#d6b88c", accent: "#f59e0b", accent2: "#fb923c", kw: "#f59e0b", fn: "#fbbf24", str: "#fde68a" },
+    "kpop-pastel-holo": { bg: "#0d1021", surface: "#171c36", text: "#fdf2f8", muted: "#cbd5e1", accent: "#f9a8d4", accent2: "#7dd3fc", kw: "#f9a8d4", fn: "#7dd3fc", str: "#fbcfe8" },
+    "y2k-chrome-silver": { bg: "#0b101b", surface: "#151e30", text: "#f8fafc", muted: "#94a3b8", accent: "#60a5fa", accent2: "#e2e8f0", kw: "#60a5fa", fn: "#38bdf8", str: "#bfdbfe" },
+    "vinyl-warm-walnut": { bg: "#17100c", surface: "#261a14", text: "#fefce8", muted: "#d6bfa9", accent: "#eab308", accent2: "#f97316", kw: "#f97316", fn: "#eab308", str: "#fde68a" },
+    "newspaper-ink-sepia": { bg: "#121110", surface: "#1e1c1a", text: "#f5f0e6", muted: "#a8a29e", accent: "#f59e0b", accent2: "#ef4444", kw: "#ef4444", fn: "#f59e0b", str: "#fde68a" },
+    "polaroid-golden-hour": { bg: "#181014", surface: "#261920", text: "#fff1f2", muted: "#fda4af", accent: "#fb923c", accent2: "#f472b6", kw: "#f472b6", fn: "#fb923c", str: "#fed7aa" },
   };
 
   const ASPECTS = {
@@ -159,6 +189,8 @@
   let isRecording = false;
   let recStartTime = 0;
   let objectUrl = null;
+  let userPhotoImg = null;
+  let userPhotoUrl = null;
 
   const canvas = document.getElementById("pg-canvas");
   const ctx = canvas.getContext("2d");
@@ -181,6 +213,10 @@
   const audioBtn = document.getElementById("pg-audio-btn");
   const audioNameEl = document.getElementById("pg-audio-name");
   const audioClearBtn = document.getElementById("pg-audio-clear");
+  const photoInput = document.getElementById("pg-photo-input");
+  const photoBtn = document.getElementById("pg-photo-btn");
+  const photoNameEl = document.getElementById("pg-photo-name");
+  const photoClearBtn = document.getElementById("pg-photo-clear");
   const trackTitleEl = document.getElementById("pg-track-title");
   const trackArtistEl = document.getElementById("pg-track-artist");
   const lyricsInputEl = document.getElementById("pg-lyrics-input");
@@ -347,6 +383,39 @@
       c.shadowBlur = 0;
     });
     c.textAlign = "left";
+  }
+
+  function drawPhotoCover(c, x, y, w, h, radius, th, pulse, artist) {
+    c.save();
+    rr(c, x, y, w, h, radius);
+    c.clip();
+    if (userPhotoImg && userPhotoImg.complete && userPhotoImg.naturalWidth > 0) {
+      const iw = userPhotoImg.naturalWidth, ih = userPhotoImg.naturalHeight;
+      const scale = Math.max(w / iw, h / ih);
+      const dw = iw * scale, dh = ih * scale;
+      c.drawImage(userPhotoImg, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    } else {
+      const ag = c.createLinearGradient(x, y, x + w, y + h);
+      ag.addColorStop(0, `${th.accent}55`);
+      ag.addColorStop(0.5, th.surface);
+      ag.addColorStop(1, `${th.accent2}55`);
+      c.fillStyle = ag;
+      c.fillRect(x, y, w, h);
+      const rg = c.createRadialGradient(x + w * 0.5, y + h * 0.45, 10, x + w * 0.5, y + h * 0.45, Math.max(w, h) * (0.45 + pulse * 0.1));
+      rg.addColorStop(0, `${th.accent}88`);
+      rg.addColorStop(1, "transparent");
+      c.fillStyle = rg;
+      c.fillRect(x, y, w, h);
+      const init = (artist || "LY").trim().split(/\s+/).slice(0, 2).map((s) => s[0] || "").join("").toUpperCase() || "LY";
+      c.fillStyle = th.text;
+      c.font = `800 ${Math.max(28, Math.round(Math.min(w, h) * 0.24))}px "Bricolage Grotesque", sans-serif`;
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(init, x + w / 2, y + h / 2);
+      c.textAlign = "left";
+    }
+    c.restore();
+    rr(c, x, y, w, h, radius);
+    c.strokeStyle = `${th.accent}88`; c.lineWidth = 2; c.stroke();
   }
 
   function applyCanvasCameraFx(c, w, h, t, prog, pulse, energy) {
@@ -982,6 +1051,40 @@
       return;
     }
 
+    const PHOTO_VARIANTS = new Set([
+      "wrapped-aura-photo", "wrapped-artist-persona", "ios-lockscreen-player", "apple-music-sing-cover",
+      "vogue-magazine-cover", "kpop-hologram-photocard", "y2k-cyber-digicam", "kodak-film-contact",
+      "scrapbook-ransom-collage", "newspaper-front-headline", "vinyl-gatefold-sleeve", "museum-gallery-plaque",
+      "spotify-canvas-loop", "polaroid-clothesline-drop", "couple-chat-wallpaper", "festival-tour-poster",
+      "vhs-camcorder-memory", "cd-jewel-case-insert", "pinterest-moodboard-grid", "cinema-imax-poster",
+    ]);
+    if (PHOTO_VARIANTS.has(activeVariant)) {
+      const fullBleed = activeVariant === "ios-lockscreen-player" || activeVariant === "spotify-canvas-loop" || activeVariant === "vhs-camcorder-memory" || activeVariant === "couple-chat-wallpaper" || activeVariant === "apple-music-sing-cover";
+      if (fullBleed) {
+        drawPhotoCover(ctx, 0, 0, w, h, 0, th, pulse, artist);
+        const sc = ctx.createLinearGradient(0, 0, 0, h);
+        sc.addColorStop(0, "rgba(2,6,23,0.48)"); sc.addColorStop(0.5, "rgba(2,6,23,0.25)"); sc.addColorStop(1, "rgba(2,6,23,0.88)");
+        ctx.fillStyle = sc; ctx.fillRect(0, 0, w, h);
+        if (activeVariant === "ios-lockscreen-player") {
+          ctx.fillStyle = "#f8fafc"; ctx.textAlign = "center";
+          ctx.font = `800 ${Math.round(w * 0.14)}px "Bricolage Grotesque", sans-serif`;
+          ctx.fillText("02:17", w / 2, pad + Math.round(h * 0.12)); ctx.textAlign = "left";
+        } else if (activeVariant === "vhs-camcorder-memory") {
+          ctx.fillStyle = "#f8fafc"; ctx.font = '800 20px "JetBrains Mono", monospace';
+          ctx.fillText(`PLAY ▶   ${fmtTime(t)}:00`, pad, pad + 32);
+        }
+        drawLyricCenter(ctx, w / 2, Math.round(h * (activeVariant === "ios-lockscreen-player" ? 0.58 : 0.72)), cw - 36, entry.text, th, pulse, Math.round(heroSize * 0.96));
+        drawTopBar(ctx, w, pad, `${artist} · ${title}`, fmtTime(t), th);
+      } else {
+        const badge = activeVariant === "wrapped-aura-photo" ? "#1 TOP SONG" : activeVariant === "vogue-magazine-cover" ? "LYTUNE ISSUE 09" : activeVariant === "y2k-cyber-digicam" ? "FINE 5.0MP · '26 12 06" : activeVariant === "newspaper-front-headline" ? "THE MIDNIGHT CHRONICLE" : `${title.toUpperCase()}`;
+        drawTopBar(ctx, w, pad, badge, fmtTime(t), th);
+        const py = pad + 72, ph = Math.round(h * 0.44);
+        drawPhotoCover(ctx, pad + 18, py, cw - 36, ph, activeVariant === "wrapped-artist-persona" ? Math.round((cw - 36) / 2) : 20, th, pulse, artist);
+        drawLyricCenter(ctx, w / 2, py + ph + Math.round((h - pad - (py + ph)) * 0.48), cw - 24, entry.text, th, pulse, Math.round(heroSize * 0.94));
+      }
+      return;
+    }
+
     // Default adaptable studio blueprint for code-IDE / diff / terminal / pipeline / dashboard variants
     drawTopBar(ctx, w, pad, `${activeVariant} · ${slug}.ts`, `${fmtTime(t)} / ${fmtTime(totalDur)}`, th);
     const bodyY = pad + 68;
@@ -1344,6 +1447,35 @@
       demoTime = 7.2;
       renderStage();
       if (genStatusEl) genStatusEl.textContent = "Ready · Canvas2D + WebAudio · exports locally with zero upload";
+    });
+  }
+
+  if (photoBtn && photoInput) {
+    photoBtn.addEventListener("click", () => photoInput.click());
+    photoInput.addEventListener("change", () => {
+      const f = photoInput.files && photoInput.files[0];
+      if (!f) return;
+      if (userPhotoUrl) URL.revokeObjectURL(userPhotoUrl);
+      userPhotoUrl = URL.createObjectURL(f);
+      const img = new Image();
+      img.onload = () => {
+        userPhotoImg = img;
+        if (photoNameEl) photoNameEl.textContent = f.name;
+        if (photoClearBtn) photoClearBtn.hidden = false;
+        renderStage();
+      };
+      img.src = userPhotoUrl;
+    });
+  }
+
+  if (photoClearBtn) {
+    photoClearBtn.addEventListener("click", () => {
+      userPhotoImg = null;
+      if (userPhotoUrl) { URL.revokeObjectURL(userPhotoUrl); userPhotoUrl = null; }
+      if (photoInput) photoInput.value = "";
+      if (photoNameEl) photoNameEl.textContent = "Optional: Photo / Cover (Wrapped, Lockscreen, Magazine)";
+      photoClearBtn.hidden = true;
+      renderStage();
     });
   }
 

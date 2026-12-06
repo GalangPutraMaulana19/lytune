@@ -406,6 +406,7 @@ def main() -> int:
     parser.add_argument("--clip-end", type=float, default=0.0, help="Manual clip end in seconds (0 = use --clip-duration).")
     parser.add_argument("--clip-duration", type=float, default=30.0, help="Default lightweight clip length in seconds (0 = full track).")
     parser.add_argument("--snap-beats", action="store_true", help="Optionally nudge lyric starts to nearest beat (off by default to preserve vocal sync).")
+    parser.add_argument("--photo", type=Path, default=None, help="Optional portrait/cover photo path for photo-Wrapped variants.")
     parser.add_argument("--out", type=Path, required=True, help="Output song_manifest.json path.")
     args = parser.parse_args()
 
@@ -466,16 +467,20 @@ def main() -> int:
         clip_start = 0.0
         clip_end = duration
 
+    track_obj: dict[str, Any] = {
+        "title": args.title,
+        "artist": args.artist,
+        "audio_file": args.audio.name,
+        "duration_sec": duration,
+        "clip_start": clip_start,
+        "clip_end": clip_end,
+    }
+    if args.photo and args.photo.exists():
+        track_obj["photo_file"] = args.photo.name
+
     manifest = {
         "schema_version": "1.0.0",
-        "track": {
-            "title": args.title,
-            "artist": args.artist,
-            "audio_file": args.audio.name,
-            "duration_sec": duration,
-            "clip_start": clip_start,
-            "clip_end": clip_end,
-        },
+        "track": track_obj,
         "audio_analysis": audio_features,
         "art_direction": art_direction,
         "lyrics": lyrics_lines,

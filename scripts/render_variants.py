@@ -113,6 +113,26 @@ DEFAULT_COMBOS = [
     "ai-slash-command-zoom:imessage-midnight-blue",
     "instant-polaroid-frame:matcha-latte-zen",
     "spatial-vision-glass:vscode-kanagawa-wave",
+    "wrapped-aura-photo:wrapped-acid-lime",
+    "wrapped-artist-persona:wrapped-ultraviolet-aura",
+    "ios-lockscreen-player:imessage-midnight-blue",
+    "apple-music-sing-cover:crimson-velvet-noir",
+    "vogue-magazine-cover:vogue-ivory-noir",
+    "kpop-hologram-photocard:kpop-pastel-holo",
+    "y2k-cyber-digicam:y2k-chrome-silver",
+    "kodak-film-contact:kodak-portra-warm",
+    "scrapbook-ransom-collage:polaroid-golden-hour",
+    "newspaper-front-headline:newspaper-ink-sepia",
+    "vinyl-gatefold-sleeve:vinyl-warm-walnut",
+    "museum-gallery-plaque:editorial-film",
+    "spotify-canvas-loop:spotify-emerald-stage",
+    "polaroid-clothesline-drop:polaroid-golden-hour",
+    "couple-chat-wallpaper:cherry-blossom-night",
+    "festival-tour-poster:wrapped-tangerine-pop",
+    "vhs-camcorder-memory:amber-crt-vintage",
+    "cd-jewel-case-insert:y2k-chrome-silver",
+    "pinterest-moodboard-grid:matcha-latte-zen",
+    "cinema-imax-poster:vogue-ivory-noir",
 ]
 
 
@@ -133,6 +153,7 @@ def main() -> int:
     parser.add_argument("--fps", type=int, default=30)
     parser.add_argument("--max-duration", type=float, default=30.0)
     parser.add_argument("--workers", type=int, default=1, help="Number of parallel variant workers (default: 1).")
+    parser.add_argument("--photo", type=Path, default=None, help="Optional photo/cover image path for photo-Wrapped variants.")
     parser.add_argument("--keyframes-only", action="store_true", help="Export QA keyframes per combo instead of MP4s.")
     args = parser.parse_args()
 
@@ -174,6 +195,8 @@ def main() -> int:
             "--variant", variant,
             "--theme", theme,
         ]
+        if args.photo and args.photo.exists():
+            cmd += ["--photo", str(args.photo)]
         if args.keyframes_only:
             cmd.append("--keyframes-only")
         subprocess.run(cmd, check=True)

@@ -281,6 +281,7 @@ def main() -> int:
     parser.add_argument("--jpeg-quality", type=int, default=86, help="JPEG capture quality 1-100 (default: 86).")
     parser.add_argument("--chromium-gl", type=str, default="auto", choices=["auto", "vulkan", "egl", "cpu"], help="Chromium GPU raster backend probe (default: auto).")
     parser.add_argument("--fx", type=str, default="none", choices=["none", "typing-zoom", "keystroke-shake", "beat-punch", "gimbal-3d", "rec-viewfinder", "iphone-frame", "cinema-239"], help="Universal camera zoom/motion or frame overlay FX.")
+    parser.add_argument("--photo", type=Path, default=None, help="Optional photo/cover image path for photo-Wrapped variants.")
     parser.add_argument("--no-cdp", action="store_true", help="Disable Chromium CDP fast capture and use Playwright screenshot().")
     parser.add_argument("--keyframes-only", action="store_true", help="Only capture 5 representative PNG keyframes for QA.")
     parser.add_argument("--lossless-png", action="store_true", help="Use temp PNG files instead of fast in-memory JPEG pipe.")
@@ -351,6 +352,12 @@ def main() -> int:
         q.append(f"theme={args.theme}")
     if args.fx and args.fx != "none":
         q.append(f"fx={args.fx}")
+    if args.photo and args.photo.exists():
+        ext = args.photo.suffix.lower() or ".jpg"
+        staged_photo = args.studio_dir / f"custom_photo{ext}"
+        if args.photo.resolve() != staged_photo.resolve():
+            shutil.copy2(args.photo, staged_photo)
+        q.append(f"photo={staged_photo.name}")
     url = f"http://127.0.0.1:{port}/index.html?{'&'.join(q)}"
 
     try:

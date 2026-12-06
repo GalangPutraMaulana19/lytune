@@ -13,6 +13,7 @@
         "artist": { "type": "string", "minLength": 1 },
         "album": { "type": "string" },
         "audio_file": { "type": "string", "minLength": 1 },
+        "photo_file": { "type": "string" },
         "artwork_url": { "type": "string" },
         "duration_sec": { "type": "number", "exclusiveMinimum": 0 },
         "clip_start": { "type": "number", "minimum": 0 },
@@ -90,7 +91,17 @@
             "amber-crt-vintage",
             "crimson-velvet-noir",
             "arctic-aurora-borealis",
-            "sunset-miami-drive"
+            "sunset-miami-drive",
+            "wrapped-acid-lime",
+            "wrapped-ultraviolet-aura",
+            "wrapped-tangerine-pop",
+            "vogue-ivory-noir",
+            "kodak-portra-warm",
+            "kpop-pastel-holo",
+            "y2k-chrome-silver",
+            "vinyl-warm-walnut",
+            "newspaper-ink-sepia",
+            "polaroid-golden-hour"
           ]
         },
         "variant": {
@@ -185,7 +196,27 @@
             "figma-infinite-canvas",
             "ai-slash-command-zoom",
             "instant-polaroid-frame",
-            "spatial-vision-glass"
+            "spatial-vision-glass",
+            "wrapped-aura-photo",
+            "wrapped-artist-persona",
+            "ios-lockscreen-player",
+            "apple-music-sing-cover",
+            "vogue-magazine-cover",
+            "kpop-hologram-photocard",
+            "y2k-cyber-digicam",
+            "kodak-film-contact",
+            "scrapbook-ransom-collage",
+            "newspaper-front-headline",
+            "vinyl-gatefold-sleeve",
+            "museum-gallery-plaque",
+            "spotify-canvas-loop",
+            "polaroid-clothesline-drop",
+            "couple-chat-wallpaper",
+            "festival-tour-poster",
+            "vhs-camcorder-memory",
+            "cd-jewel-case-insert",
+            "pinterest-moodboard-grid",
+            "cinema-imax-poster"
           ]
         },
         "fx": {
@@ -237,7 +268,7 @@
             "curve": { "type": "string" },
             "beat_pulse": { "type": "number", "minimum": 0, "maximum": 0.35 },
             "particles": { "type": "string" },
-            "code_language": { "type": "string", "enum": ["ts", "py", "rs", "bash"] }
+            "code_language": { "type": "string", "enum": ["ts", "py", "rs", "bash", "go", "cpp", "sql"] }
           }
         }
       }

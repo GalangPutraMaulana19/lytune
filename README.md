@@ -8,23 +8,23 @@
 
 [![Live Site](https://img.shields.io/badge/GitHub%20Pages-Live%20Playground-38bdf8?style=flat-square&logo=github)](https://josskixg.github.io/lytune/)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/josskixg/lytune/blob/main/lytune_colab.ipynb)
-![Variants](https://img.shields.io/badge/Visual%20Variants-90-38bdf8?style=flat-square)
-![Themes](https://img.shields.io/badge/Color%20Themes-30-f472b6?style=flat-square)
-![Combos](https://img.shields.io/badge/Combinations-2700-4ade80?style=flat-square)
+![Variants](https://img.shields.io/badge/Visual%20Variants-110-38bdf8?style=flat-square)
+![Themes](https://img.shields.io/badge/Color%20Themes-40-f472b6?style=flat-square)
+![Combos](https://img.shields.io/badge/Combinations-4400-4ade80?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-94a3b8?style=flat-square)
 
 </div>
 
 ---
 
-![Lytune 90 Visual Variants Showcase](./docs/variants_showcase.png)
+![Lytune 110 Visual Variants Showcase](./docs/variants_showcase.png)
 
 ---
 
 ## Kenapa Lytune?
 
-- **Dual Input Mode**: Masukkan file audio lokal (`.mp3`, `.m4a`, `.wav`, `.flac`) **atau** cukup beri judul lagu & artis, lalu pipeline otomatis mencari lirik tersinkronisasi (`.lrc`) via LRCLIB dan audio via `yt-dlp` (dengan fallback preview 30 detik iTunes).
-- **90 Varian Layout × 30 Tema Warna × 8 Camera/Frame FX (`2,700` kombinasi dasar)**: Dari **VS Code Cinema 3D Macro**, **Macro Cursor-Follow Zoom Type**, **Google Search Zoom**, **Typewriter Carriage Pan**, **WhatsApp Dark Chat**, **CapCut 3D Tilt Bounce**, **TikTok LIVE**, **90s Handycam REC**, **IG Close Friends**, hingga **VisionOS Spatial Glass**.
+- **Dual Input Mode + Photo Mode**: Masukkan file audio lokal (`.mp3`, `.m4a`, `.wav`, `.flac`) **atau** cukup beri judul lagu & artis — plus opsional **Foto / Cover Art (`--photo`)** (otomatis ekstrak cover MP3 atau fallback aura gradasi) untuk format Spotify Wrapped, iOS Lockscreen, Vogue Cover, Photocard, Polaroid, Digicam, & Vinyl.
+- **110 Varian Layout × 40 Tema Warna × 8 Camera/Frame FX (`4,400` kombinasi dasar)**: Dari **VS Code Cinema 3D Macro**, **Macro Cursor-Follow Zoom Type**, **Google Search Zoom**, **Wrapped Top-Song Photo**, **iOS 18 Lockscreen**, **Vogue Magazine Cover**, **K-Pop Holographic Photocard**, **Y2K Digicam**, hingga **VisionOS Spatial Glass**.
 - **Engine & Pipeline Teroptimasi**:
   - **CDP Fast Frame Capture**: `render_html_to_mp4.py` memakai Chromium `Page.captureScreenshot` via CDP (`--preset fast`, `--crf 18`, `--jpeg-quality 92`) langsung ke FFmpeg `image2pipe`, plus opsi `--workers N` di `render_variants.py` untuk batch paralel.
   - **HTML5 Studio Ringan**: Memuat Google Fonts secara dinamis hanya untuk font tema aktif, memangkas 49 host DOM varian yang tidak dipakai saat `boot()`, memoize syntax highlighter, binary-search beat/lyric lookup, dan dirty-key DOM guard.
@@ -36,7 +36,7 @@
 
 ---
 
-## 90 Varian Layout Visual ([`assets/variants.json`](./assets/variants.json))
+## 110 Varian Layout Visual ([`assets/variants.json`](./assets/variants.json))
 
 | # | Variant ID | Gaya Visual | Cocok Untuk |
 | :-: | :--- | :--- | :--- |
@@ -130,15 +130,35 @@
 | 88 | `ai-slash-command-zoom` | Zoom ke command chip `/lyrics` yang membuka output sparkle & kode live | AI Reels, Dev Memes |
 | 89 | `instant-polaroid-frame` | Frame instant-film berayun halus dengan jendela eksposur & stamp EXIF | Acoustic, Memories, Folk |
 | 90 | `spatial-vision-glass` | Jendela kaca spasial 3D mengambang di depan terminal kode buram | Dream Pop, Future Bass |
+| 91 | `wrapped-aura-photo` | Kartu foto `#1 TOP SONG` gaya Spotify Wrapped + lirik bertumpuk & percentile | Pop, R&B, Wrapped, Foto |
+| 92 | `wrapped-artist-persona` | Slide `SOUND ERA` potret lingkaran halo + statistik audio 3 kartu | Indie Pop, TikTok, Wrapped |
+| 93 | `ios-lockscreen-player` | Wallpaper foto Lockscreen iOS `02:17` + notifikasi lirik & Now Playing dock | Galau, R&B, Romantic |
+| 94 | `apple-music-sing-cover` | Backdrop foto blur Apple Music + cover persegi & word-glow Sing mode | Karaoke, Pop, Ballad |
+| 95 | `vogue-magazine-cover` | Sampul majalah fashion `LYTUNE ISSUE 09` di atas foto potret + barcode | Editorial, Fashion, Hip-Hop |
+| 96 | `kpop-hologram-photocard` | Photocard kolektor 3D berayun dengan kilau foil hologram pelangi | K-Pop, Pop, Fandom Edit |
+| 97 | `y2k-cyber-digicam` | LCD viewfinder digicam 2000-an `FINE 5.0MP`, AF hijau, & stamp tanggal | Y2K, Nostalgia, City Pop |
+| 98 | `kodak-film-contact` | Roll film 35mm berlubang sprocket dengan dual exposure foto & subtitle | Film, Acoustic, Indie Folk |
+| 99 | `scrapbook-ransom-collage` | Kolase zine kertas & masking tape dengan foto miring + kata potongan | Indie Pop, Alt, Collage |
+| 100 | `newspaper-front-headline` | Halaman depan koran `THE MIDNIGHT CHRONICLE` dengan foto berita & tajuk serif | Storytelling, Indie Rock |
+| 101 | `vinyl-gatefold-sleeve` | Sampul album foto + piringan vinyl beralur keluar berputar sesuai BPM | Vinyl, Lo-Fi, Jazzhop |
+| 102 | `museum-gallery-plaque` | Dinding galeri sorotan bingkai foto museum + plakat pameran lirik serif | Classical, Ambient, Fine Art |
+| 103 | `spotify-canvas-loop` | Story Canvas 9:16 foto full-bleed dengan Ken Burns zoom & lirik bawah | Pop, Chill, Spotify Canvas |
+| 104 | `polaroid-clothesline-drop` | Foto instan tergantung berayun di tali jepit dengan tulisan lirik hangat | Memories, Folk, Romantic |
+| 105 | `couple-chat-wallpaper` | Wallpaper foto redup di balik bubble chat kaca buram dua arah | Couple, Romantic, R&B |
+| 106 | `festival-tour-poster` | Poster konser `WORLD TOUR` gaya Swiss membingkai foto & headline chorus | Rock, EDM, Live Tour |
+| 107 | `vhs-camcorder-memory` | HUD rekaman VHS `PLAY ▶` 1998 di atas foto + subtitle kuning klasik | Retro 90s, Lo-Fi, Synthwave |
+| 108 | `cd-jewel-case-insert` | Kotak mika CD transparan dengan spine engsel bergerigi & booklet foto | Y2K, Alt Rock, 2000s |
+| 109 | `pinterest-moodboard-grid` | Moodboard bento vertikal memadukan foto potret, swatch warna, & BPM | Aesthetic, Dream Pop, Indie |
+| 110 | `cinema-imax-poster` | Poster film IMAX dramatis dengan foto, kutipan miring, & blok kredit bawah | Soundtrack, Cinematic, Epic |
 
 ## 8 Camera & Frame FX Universal (`--fx`)
 
-Bisa digabung ke **semua 90 varian**: `none`, `typing-zoom` (kamera zoom & geser mengikuti ketikan), `keystroke-shake`, `beat-punch`, `gimbal-3d`, `rec-viewfinder` (overlay kamera REC), `iphone-frame` (bezel iPhone + Dynamic Island), dan `cinema-239` (bingkai letterbox 2.39:1).
+Bisa digabung ke **semua 110 varian**: `none`, `typing-zoom` (kamera zoom & geser mengikuti ketikan), `keystroke-shake`, `beat-punch`, `gimbal-3d`, `rec-viewfinder` (overlay kamera REC), `iphone-frame` (bezel iPhone + Dynamic Island), dan `cinema-239` (bingkai letterbox 2.39:1).
 
-## 30 Tema Warna ([`assets/themes.json`](./assets/themes.json))
+## 40 Tema Warna ([`assets/themes.json`](./assets/themes.json))
 
 - **Dev / IDE Palettes (16)**: `vscode-neon-tokyo`, `vscode-catppuccin`, `vscode-dracula`, `vscode-gruvbox`, `vscode-nord-frost`, `vscode-monokai-pro`, `code-terminal`, `vscode-rose-pine`, `vscode-kanagawa-wave`, `vscode-github-dark`, `vscode-one-dark-pro`, `vscode-ayu-mirage`, `vscode-solarized-osaka`, `vscode-everforest`, `vscode-synthwave-84`, `vscode-vesper-amber`
-- **Viral Social, Retro CRT & Cinematic Mood Palettes (14)**: `cyberpunk-glitch`, `editorial-film`, `liquid-glass`, `vaporwave-crt`, `lofi-cassette`, `spotify-emerald-stage`, `imessage-midnight-blue`, `matcha-latte-zen`, `cherry-blossom-night`, `matrix-phosphor-green`, `amber-crt-vintage`, `crimson-velvet-noir`, `arctic-aurora-borealis`, `sunset-miami-drive`
+- **Wrapped, Editorial, Film & Lifestyle Mood Palettes (24)**: `cyberpunk-glitch`, `editorial-film`, `liquid-glass`, `vaporwave-crt`, `lofi-cassette`, `spotify-emerald-stage`, `imessage-midnight-blue`, `matcha-latte-zen`, `cherry-blossom-night`, `matrix-phosphor-green`, `amber-crt-vintage`, `crimson-velvet-noir`, `arctic-aurora-borealis`, `sunset-miami-drive`, `wrapped-acid-lime`, `wrapped-ultraviolet-aura`, `wrapped-tangerine-pop`, `vogue-ivory-noir`, `kodak-portra-warm`, `kpop-pastel-holo`, `y2k-chrome-silver`, `vinyl-warm-walnut`, `newspaper-ink-sepia`, `polaroid-golden-hour`
 
 ---
 

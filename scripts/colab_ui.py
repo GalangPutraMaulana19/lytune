@@ -310,6 +310,7 @@ def stream_prepare_project(
     snap_beats: bool,
     progress=None,
     log_lines: list[str] | None = None,
+    photo_path: str | None = None,
 ):
     """Generator yielding `(done, audio_out, rows, status, log_text)` updates for Prepare step."""
     logs = log_lines if log_lines is not None else []
@@ -432,6 +433,18 @@ def stream_prepare_project(
     studio_dir.mkdir(parents=True, exist_ok=True)
     for f in (ROOT / "assets/templates/html-studio").glob("*"):
         shutil.copy2(f, studio_dir / f.name)
+    src_photo = None
+    if photo_path and Path(photo_path).exists():
+        src_photo = Path(photo_path)
+    elif meta.get("artwork_path") and Path(str(meta["artwork_path"])).exists():
+        src_photo = Path(str(meta["artwork_path"]))
+    if src_photo is not None:
+        ext = src_photo.suffix.lower() or ".jpg"
+        staged = studio_dir / f"custom_photo{ext}"
+        shutil.copy2(src_photo, staged)
+        manifest["track"]["photo_file"] = staged.name
+        manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+        _append_log(logs, f"[photo] Staged cover/photo -> {staged.name}")
     shutil.copy2(manifest_path, studio_dir / "song_manifest.json")
     shutil.copy2(audio_path, studio_dir / audio_path.name)
 
@@ -523,20 +536,31 @@ def apply_sync_and_table(offset_sec: float, table_rows: Any) -> tuple[list[list[
     return manifest_to_rows(updated), f"Saved table & offset ({offset_sec:+.2f}s)."
 
 
-def _sync_studio_templates() -> None:
-    """Keep WORK/studio/html assets in sync with ROOT/assets/templates/html-studio."""
+def _sync_studio_templates(photo_path: str | None = None) -> None:
+    """Keep WORK/studio/html assets (and optional custom photo) in sync."""
     studio_dir = WORK / "studio"
     studio_dir.mkdir(parents=True, exist_ok=True)
     for f in (ROOT / "assets/templates/html-studio").glob("*"):
         if f.is_file():
             shutil.copy2(f, studio_dir / f.name)
+    if photo_path and Path(photo_path).exists():
+        src = Path(photo_path)
+        ext = src.suffix.lower() or ".jpg"
+        staged = studio_dir / f"custom_photo{ext}"
+        if src.resolve() != staged.resolve():
+            shutil.copy2(src, staged)
+        m_path = studio_dir / "song_manifest.json"
+        if m_path.exists():
+            m = json.loads(m_path.read_text(encoding="utf-8"))
+            m.setdefault("track", {})["photo_file"] = staged.name
+            m_path.write_text(json.dumps(m, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
-def preview_keyframes(variant: str, theme: str, aspect: str, quality: str, progress=None, fx: str = "none") -> tuple[list[tuple[str, str]], str]:
+def preview_keyframes(variant: str, theme: str, aspect: str, quality: str, progress=None, fx: str = "none", photo_path: str | None = None) -> tuple[list[tuple[str, str]], str]:
     manifest_path = WORK / "studio/song_manifest.json"
     if not manifest_path.exists():
         return [], "Load an audio track first."
-    _sync_studio_templates()
+    _sync_studio_templates(photo_path)
 
     v_eff = "vscode-cinema" if variant == ALL_VARIANTS_LABEL else variant
     if progress is not None:
@@ -661,6 +685,7 @@ def stream_render_mp4(
     progress=None,
     log_lines: list[str] | None = None,
     fx: str = "none",
+    photo_path: str | None = None,
 ):
     """Generator yielding `(done, vid_preview, dl_file, status, log_text)` for single or ALL variants."""
     logs = log_lines if log_lines is not None else []
@@ -669,7 +694,7 @@ def stream_render_mp4(
         msg = "Load an audio track first."
         yield True, None, None, msg, _append_log(logs, f"[idle] {msg}")
         return
-    _sync_studio_templates()
+    _sync_studio_templates(photo_path)
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     audio_file = WORK / "studio" / manifest["track"]["audio_file"]
@@ -1320,7 +1345,12 @@ def build_app():
                     title = gr.Textbox(label="Track Title (auto if blank)", value="", placeholder="e.g. Evaluasi / GMHX")
                     artist = gr.Textbox(label="Artist Name (auto if blank)", value="", placeholder="e.g. Hindia")
 
-                with gr.Accordion("Custom LRC Lyrics (optional override)", open=False):
+                with gr.Accordion("Photo / Cover Art & Custom LRC (optional — Wrapped, Lockscreen, Magazine, Vinyl)", open=False):
+                    photo_input = gr.Image(
+                        label="Upload Photo / Cover Art (leave blank to auto-use MP3 cover or aura gradient)",
+                        type="filepath",
+                        height=136,
+                    )
                     custom_lrc = gr.Textbox(label="Paste Timed LRC", lines=3, placeholder="[00:01.00] Paste synced lyrics")
 
                 gr.HTML(
@@ -1491,7 +1521,9 @@ def build_app():
             _CANCEL_EVENT.clear()
             logs: list[str] = []
             try:
-                for done, audio_out, rows, msg, log_txt in stream_prepare_project(*args, progress=progress, log_lines=logs):
+                prep_args = args[:-1]
+                photo_v = args[-1]
+                for done, audio_out, rows, msg, log_txt in stream_prepare_project(*prep_args, progress=progress, log_lines=logs, photo_path=photo_v):
                     if done:
                         yield gr.update(value=audio_out, visible=bool(audio_out)), rows, msg, log_txt
                     else:
@@ -1503,13 +1535,13 @@ def build_app():
                 err_txt = _append_log(logs, f"[error] {exc}")
                 yield gr.update(), gr.update(), f"Error: {exc}", err_txt
 
-        def ui_render(variant_v, theme_v, fx_v, aspect_v, quality_v, fps_v, preset_v, do_temp, expiry_v, progress=gr.Progress()):
+        def ui_render(variant_v, theme_v, fx_v, aspect_v, quality_v, fps_v, preset_v, do_temp, expiry_v, photo_v, progress=gr.Progress()):
             _CANCEL_EVENT.clear()
             logs: list[str] = []
             try:
                 final_vid, final_dl, final_msg, final_log = None, None, "", ""
                 for done, vid, dl, msg, log_txt in stream_render_mp4(
-                    variant_v, theme_v, aspect_v, quality_v, fps_v, preset=preset_v, progress=progress, log_lines=logs, fx=fx_v
+                    variant_v, theme_v, aspect_v, quality_v, fps_v, preset=preset_v, progress=progress, log_lines=logs, fx=fx_v, photo_path=photo_v
                 ):
                     if not done:
                         if vid:
@@ -1556,7 +1588,7 @@ def build_app():
             input_src_v, local_aud_v, side_aud_v, query_v, title_v, artist_v, custom_lrc_v,
             clip_mode_v, clip_dur_v, clip_s_v, clip_e_v,
             variant_v, theme_v, fx_v, code_lang_v, aspect_v, quality_v, fps_v, preset_v,
-            whisper_sync_v, whisper_model_v, snap_beats_v, do_temp, expiry_v,
+            whisper_sync_v, whisper_model_v, snap_beats_v, do_temp, expiry_v, photo_v,
             progress=gr.Progress(),
         ):
             _CANCEL_EVENT.clear()
@@ -1567,7 +1599,7 @@ def build_app():
                     input_src_v, local_aud_v, side_aud_v, query_v, title_v, artist_v, custom_lrc_v,
                     clip_mode_v, clip_dur_v, clip_s_v, clip_e_v,
                     variant_v, theme_v, code_lang_v, aspect_v,
-                    whisper_sync_v, whisper_model_v, snap_beats_v, progress=progress, log_lines=logs,
+                    whisper_sync_v, whisper_model_v, snap_beats_v, progress=progress, log_lines=logs, photo_path=photo_v,
                 ):
                     if not done:
                         yield gr.update(), gr.update(), pm, gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), lt
@@ -1582,7 +1614,7 @@ def build_app():
 
                 final_vid, final_dl, ren_msg = None, None, ""
                 for done, vid, dl, rm, lt in stream_render_mp4(
-                    variant_v, theme_v, aspect_v, quality_v, fps_v, preset=preset_v, progress=progress, log_lines=logs, fx=fx_v
+                    variant_v, theme_v, aspect_v, quality_v, fps_v, preset=preset_v, progress=progress, log_lines=logs, fx=fx_v, photo_path=photo_v
                 ):
                     log_txt = lt
                     if not done:
@@ -1655,11 +1687,11 @@ def build_app():
                 traceback.print_exc()
                 return gr.update(), f"Error: {exc}", _append_log(logs, f"[error] {exc}")
 
-        def ui_qa(variant_v, theme_v, fx_v, aspect_v, quality_v, cur_log: str):
+        def ui_qa(variant_v, theme_v, fx_v, aspect_v, quality_v, photo_v, cur_log: str):
             _CANCEL_EVENT.clear()
             logs = cur_log.splitlines() if cur_log else []
             try:
-                imgs, msg = preview_keyframes(variant_v, theme_v, aspect_v, quality_v, fx=fx_v)
+                imgs, msg = preview_keyframes(variant_v, theme_v, aspect_v, quality_v, fx=fx_v, photo_path=photo_v)
                 return imgs, msg, _append_log(logs, f"[qa] {msg}")
             except _JobCancelledError:
                 return gr.update(), "Stopped by user.", _append_log(logs, "[stopped] QA capture cancelled by user.")
@@ -1684,13 +1716,13 @@ def build_app():
                 input_source, local_audio, sidebar_audio, query, title, artist, custom_lrc,
                 clip_mode, clip_duration, clip_start, clip_end,
                 variant, theme, code_lang, aspect,
-                whisper_sync, whisper_model, snap_beats,
+                whisper_sync, whisper_model, snap_beats, photo_input,
             ],
             outputs=[audio_player, lyric_table, status_box, log_box],
         )
         ev_render = btn_render.click(
             ui_render,
-            inputs=[variant, theme, fx, aspect, quality, fps, preset, auto_temp_box, temp_expiry],
+            inputs=[variant, theme, fx, aspect, quality, fps, preset, auto_temp_box, temp_expiry, photo_input],
             outputs=[out_video, out_file, stage_empty, row_temp_box, temp_url_box, temp_link_html, last_mp4_state, status_box, log_box],
         )
         ev_one_click = btn_one_click.click(
@@ -1699,7 +1731,7 @@ def build_app():
                 input_source, local_audio, sidebar_audio, query, title, artist, custom_lrc,
                 clip_mode, clip_duration, clip_start, clip_end,
                 variant, theme, fx, code_lang, aspect, quality, fps, preset,
-                whisper_sync, whisper_model, snap_beats, auto_temp_box, temp_expiry,
+                whisper_sync, whisper_model, snap_beats, auto_temp_box, temp_expiry, photo_input,
             ],
             outputs=[audio_player, lyric_table, status_box, out_video, out_file, stage_empty, row_temp_box, temp_url_box, temp_link_html, last_mp4_state, log_box],
         )
@@ -1709,7 +1741,7 @@ def build_app():
             outputs=[temp_url_box, temp_link_html, status_box, log_box],
         )
         btn_save_sync.click(ui_save_sync, inputs=[offset_slider, lyric_table, log_box], outputs=[lyric_table, status_box, log_box])
-        ev_qa = btn_qa.click(ui_qa, inputs=[variant, theme, fx, aspect, quality, log_box], outputs=[qa_gallery, status_box, log_box])
+        ev_qa = btn_qa.click(ui_qa, inputs=[variant, theme, fx, aspect, quality, photo_input, log_box], outputs=[qa_gallery, status_box, log_box])
 
         stop_kwargs: dict[str, Any] = {
             "inputs": [log_box],

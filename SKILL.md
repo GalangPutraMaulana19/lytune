@@ -1,7 +1,7 @@
 ---
 name: lyric-code-studio
 description: >-
-  Generate code-driven music and lyric video content (Reels/TikTok 9:16, YouTube 16:9, Square 1:1, or interactive web players) locally or on Google Colab from a local audio file (.mp3/.wav/.flac/.m4a) OR by searching for a song title and artist automatically. Supports 90 distinct code-lyric visual variants × 30 curated color themes × 8 camera/frame FX (2,700 base combinations), CDP-accelerated rendering, Whisper/offset vocal sync calibration, and lightweight 30-second default compilation. Make sure to use this skill whenever the user asks to create music/song content using code, coding-themed lyric videos, kinetic typography edits, audio visualizers, or wants to turn an MP3 or song title into a stylized programmed video.
+  Generate code-driven music and lyric video content (Reels/TikTok 9:16, YouTube 16:9, Square 1:1, or interactive web players) locally or on Google Colab from a local audio file (.mp3/.wav/.flac/.m4a) OR by searching for a song title and artist automatically. Supports 110 distinct code-lyric visual variants × 40 curated color themes × 8 camera/frame FX (4,400 base combinations), CDP-accelerated rendering, Whisper/offset vocal sync calibration, and lightweight 30-second default compilation. Make sure to use this skill whenever the user asks to create music/song content using code, coding-themed lyric videos, kinetic typography edits, audio visualizers, or wants to turn an MP3 or song title into a stylized programmed video.
 ---
 
 # Lytune — Lyric Code Studio
@@ -21,7 +21,7 @@ If the user asks you to **install** or **update** Lytune (or pasted `https://raw
    - **If `<skill_dir>/.git` exists**: run `git -C "<skill_dir>" pull --ff-only origin main`.
    - **Else if `git` is installed and `<skill_dir>` is missing**: run `git clone --depth 1 https://github.com/josskixg/lytune.git "<skill_dir>"`.
    - **Zero-Git Python Fallback** (works even without `git` installed): download `https://github.com/josskixg/lytune/archive/refs/heads/main.zip` with `urllib.request` + `zipfile` and extract/overwrite `lytune-main/*` directly into `<skill_dir>`.
-3. **Verify & Confirm**: Inspect `<skill_dir>/assets/variants.json` and `<skill_dir>/assets/themes.json` to confirm the installed variant/theme counts (currently 90 variants × 30 themes × 8 FX), check `python` / `ffmpeg` availability if the user wants to render locally, and confirm ready status.
+3. **Verify & Confirm**: Inspect `<skill_dir>/assets/variants.json` and `<skill_dir>/assets/themes.json` to confirm the installed variant/theme counts (currently 110 variants × 40 themes × 8 FX), check `python` / `ffmpeg` availability if the user wants to render locally, and confirm ready status.
 - **Google Colab (`lytune_colab.ipynb`)**: **Step 1** automatically pulls updates from GitHub (`git -C /content/lytune pull origin main`).
 - **Repo Maintainer Sync**: When adding presets directly in this repository, run `python scripts/validate_manifest.py --sync-skill-md --check-catalogs` to auto-refresh `SKILL.md` and validate parity.
 
@@ -39,15 +39,16 @@ If the user asks you to **install** or **update** Lytune (or pasted `https://raw
    - **Local Audio (`.mp3`/`.wav`/`.m4a`/`.flac`)**: Pass `--input <file>` to `acquire_audio.py`. Optionally pass `--query "<Artist - Title>"` to fetch matching `.lrc` from LRCLIB.
    - **Auto-Search ("Dicariin")**: Pass `--query "<Artist - Title>"` to fetch synced `.lrc` via LRCLIB and audio via `yt-dlp` (with iTunes 30s preview fallback).
    - **Custom / Pasted Lyrics**: If no `.lrc` exists or the user provides custom lines, write a `.lrc` (or inject lines into `song_manifest.json`) and align with `sync_lyrics.py --whisper-align` or `--anchor-line`.
+   - **Photo & Cover Art Mode (`--photo`)**: Pass `--photo <image>` to `analyze_audio.py`, `render_html_to_mp4.py`, or `render_variants.py` (or upload in Colab UI / Browser Studio) for photo-first Wrapped, Lockscreen, Magazine, Polaroid, Vinyl, and VHS layouts. If omitted, `acquire_audio.py` auto-extracts embedded MP3 cover art (`cover.jpg`) or falls back to a procedural aura gradient.
 
 3. **Duration & Aspect Ratio**:
    - **Lightweight Default**: `--clip-duration 30` (auto-selects the highest-energy 30s chorus highlight so compiling stays fast). Pass `--clip-duration 0` for the full track, or `--clip-start` / `--clip-end` for an exact window.
    - **Aspect Ratios**: `9:16` (`1080x1920`, Reels/TikTok/Shorts), `16:9` (`1920x1080`, YouTube), `1:1` (`1080x1080`, Feed).
 
 <!-- AUTO-CATALOG:START -->
-4. **Visual Variant × Theme × Camera/Frame FX Pairing (90 Variants × 30 Themes × 8 FX = 2,700 Base Combos)**:
+4. **Visual Variant × Theme × Camera/Frame FX Pairing (110 Variants × 40 Themes × 8 FX = 4,400 Base Combos)**:
    - Mix and match freely—or combine any variant with `--fx` (`none`, `typing-zoom`, `keystroke-shake`, `beat-punch`, `gimbal-3d`, `rec-viewfinder`, `iphone-frame`, `cinema-239`)!
-   - **90 Visual Variants (`assets/variants.json`)**:
+   - **110 Visual Variants (`assets/variants.json`)**:
      - `vscode-cinema` — Full-bleed VS Code workspace with 3D macro gimbal camera tracking the live typing cursor, phosphor OLED syntax glow, inline error/ok diagnostics, git gutter bars, and zoomed-out git push terminal outro.
      - `git-diff-story` — Code-review diff view contrasting previous emotions (- red removed lines) against new realizations (+ green added lines), complete with commit hash header, diff counters, and 3D macro camera glide.
      - `terminal-cli-stream` — Full-screen zsh/tmux developer terminal streaming live commands, lyric stdout logs, animated ASCII progress bars, and real-time audio spectrum telemetry.
@@ -138,6 +139,26 @@ If the user asks you to **install** or **update** Lytune (or pasted `https://raw
      - `ai-slash-command-zoom` — Dark editor zooming closely onto a typed /lyrics slash command chip expanding an AI sparkle output card and syntax-highlighted code.
      - `instant-polaroid-frame` — Softly swaying instant-film frame featuring a developing gradient exposure window, bold handwritten-style lyric caption, and EXIF code stamp.
      - `spatial-vision-glass` — Frosted spatial glass window floating in 3D perspective above a glowing bottom grabber bar and angled background code terminal.
+     - `wrapped-aura-photo` — Spotify Wrapped-inspired photo stage with #1 TOP SONG pill, neon aura photo frame, bold stacked kinetic lyrics, and listener percentile footer.
+     - `wrapped-artist-persona` — Vibrant personality card pairing a glowing circular aura portrait, SOUND ERA badge, word-pop synced lyrics, and 4-bar audio stats.
+     - `ios-lockscreen-player` — Authentic iOS lockscreen pairing a 02:17 clock over a custom portrait wallpaper, glowing lyric notification card, and frosted Now Playing dock.
+     - `apple-music-sing-cover` — Lush blurred photo backdrop with floating square cover art, animated track bar, and oversized word-by-word glowing Apple Music Sing lyrics.
+     - `vogue-magazine-cover` — High-fashion magazine front cover (LYTUNE ISSUE 09) layering high-contrast serif headlines and synced lyrics over a framed portrait photo + barcode.
+     - `kpop-hologram-photocard` — Collectors rounded photocard tilting smoothly in 3D perspective with rainbow holographic foil shimmer sweep, star deco, and synced lyric badge.
+     - `y2k-cyber-digicam` — Nostalgic 2000s digital camera LCD viewfinder with green AF focus brackets, FINE 5.0MP readout, orange date stamp over photo, and subtitle lyrics.
+     - `kodak-film-contact` — Perforated analog film strip roll featuring dual photo exposures with frame numbers, light-leak glow, and warm cinema subtitle lyrics.
+     - `scrapbook-ransom-collage` — Tactile indie scrapbook collage pairing a masking-taped tilted photo print, cutout highlight lyric tiles, and inked artist stamp.
+     - `newspaper-front-headline` — Editorial newspaper front page (THE MIDNIGHT CHRONICLE) displaying a framed feature photo, bold serif lyric headline, and edition metadata.
+     - `vinyl-gatefold-sleeve` — Square photo album sleeve with a grooved vinyl disc sliding halfway out and spinning smoothly to BPM above warm synced liner lyrics.
+     - `museum-gallery-plaque` — Spotlighted gallery wall showcasing a matted museum photo frame above a crisp exhibition placard with serif synced lyrics and track provenance.
+     - `spotify-canvas-loop` — Full-bleed 9:16 photo Canvas with smooth Ken Burns zoom, deep vignette gradient, bold floating synced lyrics, and bottom scrub bar.
+     - `polaroid-clothesline-drop` — Swaying instant-film photo clipped to a warm string line with handwritten-feel caption lyrics and golden-hour ambient glow.
+     - `couple-chat-wallpaper` — Dimmed custom photo wallpaper behind frosted-glass midnight chat bubbles exchanging word-synced lyrics and live voice waveform.
+     - `festival-tour-poster` — Bold Swiss music-festival poster framing the central photo with WORLD TOUR banner, oversized chorus headline lyrics, and ticket barcode.
+     - `vhs-camcorder-memory` — Retro VHS tape playback HUD (PLAY ▶, SLP, DEC 06 1998) with subtle tracking scanlines over your photo and classic yellow broadcast subtitles.
+     - `cd-jewel-case-insert` — Transparent polycarbonate CD jewel case with ridged left spine hinge framing cover photo, spinning mini disc badge, and liner-note lyrics.
+     - `pinterest-moodboard-grid` — Curated vertical bento moodboard pairing a tall portrait photo tile, palette swatch chip, BPM telemetry card, and bold lyric block.
+     - `cinema-imax-poster` — IMAX theatrical film poster framing a dramatic portrait photo with top critic laurels, italic widescreen lyric tagline, and billing block.
    - **8 Universal Camera & Frame FX (`--fx` / `art_direction.fx`)**:
      - `none` — Clean native variant camera without extra global FX.
      - `typing-zoom` — Macro zoom-in (`~1.26x`) + horizontal cursor-tracking pan while typing each line.
@@ -147,9 +168,9 @@ If the user asks you to **install** or **update** Lytune (or pasted `https://raw
      - `rec-viewfinder` — Camcorder `[● REC]` HUD overlay with corner focus brackets and live ISO/zoom readout.
      - `iphone-frame` — Rounded smartphone bezel overlay + Dynamic Island live audio pill + bottom home indicator.
      - `cinema-239` — 2.39:1 anamorphic top/bottom letterbox mattes with SMPTE timecode.
-   - **30 Theme Palettes (`assets/themes.json`)**:
+   - **40 Theme Palettes (`assets/themes.json`)**:
      - Dev/IDE (16): `vscode-neon-tokyo`, `vscode-catppuccin`, `vscode-dracula`, `vscode-gruvbox`, `vscode-nord-frost`, `vscode-monokai-pro`, `code-terminal`, `vscode-rose-pine`, `vscode-kanagawa-wave`, `vscode-github-dark`, `vscode-one-dark-pro`, `vscode-ayu-mirage`, `vscode-solarized-osaka`, `vscode-everforest`, `vscode-synthwave-84`, `vscode-vesper-amber`.
-     - Viral Social, Retro CRT & Cinematic Mood (14): `cyberpunk-glitch`, `editorial-film`, `liquid-glass`, `vaporwave-crt`, `lofi-cassette`, `spotify-emerald-stage`, `imessage-midnight-blue`, `matcha-latte-zen`, `cherry-blossom-night`, `matrix-phosphor-green`, `amber-crt-vintage`, `crimson-velvet-noir`, `arctic-aurora-borealis`, `sunset-miami-drive`.
+     - Viral Social, Retro CRT & Cinematic Mood (24): `cyberpunk-glitch`, `editorial-film`, `liquid-glass`, `vaporwave-crt`, `lofi-cassette`, `spotify-emerald-stage`, `imessage-midnight-blue`, `matcha-latte-zen`, `cherry-blossom-night`, `matrix-phosphor-green`, `amber-crt-vintage`, `crimson-velvet-noir`, `arctic-aurora-borealis`, `sunset-miami-drive`, `wrapped-acid-lime`, `wrapped-ultraviolet-aura`, `wrapped-tangerine-pop`, `vogue-ivory-noir`, `kodak-portra-warm`, `kpop-pastel-holo`, `y2k-chrome-silver`, `vinyl-warm-walnut`, `newspaper-ink-sepia`, `polaroid-golden-hour`.
 <!-- AUTO-CATALOG:END -->
 
 ---
@@ -242,14 +263,14 @@ For React/TypeScript video codebases instead of HTML5 Studio, use `assets/templa
 | Resource | Purpose |
 | :--- | :--- |
 | [lytune_colab.ipynb](./lytune_colab.ipynb) | Ready-to-run Google Colab notebook (CUDA Whisper + Vulkan/NVENC + Gradio UI) |
-| [scripts/colab_ui.py](./scripts/colab_ui.py) | Gradio 4/5/6 Web Studio (90 variants / ALL->ZIP, 30 themes, 8 FX, live logs, 413 Gofile fallback) |
+| [scripts/colab_ui.py](./scripts/colab_ui.py) | Gradio 4/5/6 Web Studio (110 variants / ALL->ZIP, 40 themes, 8 FX, live logs, 413 Gofile fallback) |
 | [docs/index.html](./docs/index.html) | Browser-based Canvas2D + WebAudio + MediaRecorder generator (GitHub Pages) |
 | [references/architecture.md](./references/architecture.md) | `song_manifest.json` contract & pipeline architecture |
 | [references/visual-direction-matrix.md](./references/visual-direction-matrix.md) | Mapping song mood/BPM/genre to variants, palettes & FX |
 | [references/typography-pairing.md](./references/typography-pairing.md) | Font pairings, sizing, and 9:16 / 16:9 safe zones |
-| [references/engine-html-canvas.md](./references/engine-html-canvas.md) | Customizing the 90-variant HTML Studio renderer & FX overlay |
+| [references/engine-html-canvas.md](./references/engine-html-canvas.md) | Customizing the 110-variant HTML Studio renderer & FX overlay |
 | [references/engine-remotion.md](./references/engine-remotion.md) | Building modular Remotion React compositions |
 | [references/troubleshooting.md](./references/troubleshooting.md) | Fixing sync drift, Colab T4 Vulkan/PyAV/413 issues, fonts, or clipping |
-| `assets/variants.json` & `assets/themes.json` | Catalog of 90 visual variants & 30 curated color themes |
+| `assets/variants.json` & `assets/themes.json` | Catalog of 110 visual variants & 40 curated color themes |
 | `assets/manifest.schema.json` | JSON Schema validated by `scripts/validate_manifest.py` |
 | `examples/sample-manifest-code-lofi.json` | Reference manifest with `code_line` & `diagnostic` fields |

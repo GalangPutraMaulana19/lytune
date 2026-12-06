@@ -95,6 +95,26 @@ def probe_duration_ffprobe(audio_path: Path) -> float | None:
         return None
 
 
+def extract_embedded_cover(audio_path: Path, out_dir: Path) -> Path | None:
+    """Extract embedded ID3/MP4 album cover art to cover.jpg via FFmpeg if present."""
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg or not audio_path.exists():
+        return None
+    cover_path = out_dir / "cover.jpg"
+    try:
+        subprocess.run(
+            [ffmpeg, "-y", "-v", "error", "-nostdin", "-i", str(audio_path), "-an", "-vcodec", "mjpeg", "-frames:v", "1", str(cover_path)],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=10,
+        )
+        if cover_path.exists() and cover_path.stat().st_size > 512:
+            return cover_path
+    except Exception:
+        pass
+    return None
+
+
 def download_via_ytdlp(query: str, out_dir: Path) -> Path | None:
     """Attempt audio download via yt-dlp CLI if installed."""
     ytdlp = shutil.which("yt-dlp")
@@ -187,6 +207,17 @@ def main() -> int:
     if audio_path and audio_path.exists():
         result_meta["audio_path"] = str(audio_path)
         result_meta["duration_sec"] = probe_duration_ffprobe(audio_path)
+        cover_path = extract_embedded_cover(audio_path, args.out)
+        if cover_path:
+            result_meta["artwork_path"] = str(cover_path)
+        elif result_meta.get("artwork_url"):
+            try:
+                dl_cover = args.out / "cover.jpg"
+                download_file(str(result_meta["artwork_url"]), dl_cover)
+                if dl_cover.exists() and dl_cover.stat().st_size > 512:
+                    result_meta["artwork_path"] = str(dl_cover)
+            except Exception:
+                pass
 
     search_query = args.query or (args.input.stem.replace("_", " ").replace("-", " ") if args.input else "")
     if search_query:
